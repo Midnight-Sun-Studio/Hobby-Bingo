@@ -1,6 +1,6 @@
 # Hobby Bingo requirements
 
-Midnight Sun Studio · Last updated 12 December 2026 · Owner: Nick
+Midnight Sun Studio · Last updated 12 December 2026
 
 This file is the master copy of the requirements. Change it through pull requests.
 
