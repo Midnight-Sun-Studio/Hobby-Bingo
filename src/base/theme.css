@@ -1,0 +1,27 @@
+/*
+ * Hobby Bingo theme. Every colour the app uses is defined here, once for the light theme and once for the dark
+ * theme. Other style sheets use these variables and never a raw colour value.
+ * Text colours meet WCAG AA contrast (4.5:1) against both backgrounds.
+ */
+
+:root {
+	--colour-background: #fafaf7;
+	--colour-surface: #ffffff;
+	--colour-border: #d6d6d0;
+	--colour-text: #1d1e22;
+	--colour-text-muted: #545a66;
+	--colour-accent: #8a3b12;
+	--colour-focus: #1a5fb4;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root {
+		--colour-background: #15171c;
+		--colour-surface: #1f222a;
+		--colour-border: #3a3f4b;
+		--colour-text: #ecedf0;
+		--colour-text-muted: #b4b9c4;
+		--colour-accent: #f0a06a;
+		--colour-focus: #8cb8ff;
+	}
+}

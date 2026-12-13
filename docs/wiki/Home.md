@@ -4,7 +4,7 @@ Welcome to the Hobby Bingo wiki. Hobby Bingo is a web app from Midnight Sun Stud
 
 How to use Hobby Bingo, one page per part of the app. Pages are added here as each feature is released.
 
-- No guide pages yet. The first ones will appear when version 1 features are built.
+- [[Getting Started|Getting-Started]]: how to open Hobby Bingo, which browsers it works in, and where your data is kept
 
 ## For contributors
 
