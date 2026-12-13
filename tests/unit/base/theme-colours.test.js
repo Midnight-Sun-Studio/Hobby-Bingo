@@ -1,0 +1,165 @@
+/*
+ * Copyright (c) 2026 Midnight Sun Studio
+ *
+ * File:        theme-colours.test.js
+ * Description: Checks that every colour comes from the theme file and that text meets WCAG AA contrast in both themes.
+ *
+ * This file is part of Hobby Bingo.
+ */
+
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { dirname, join, relative } from 'node:path';
+import { describe, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+const SOURCE_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'src');
+const THEME_PATH = join(SOURCE_DIR, 'base', 'theme.css');
+// WCAG 2.2 AA: 4.5:1 for normal text (1.4.3) and 3:1 for focus outlines and control borders (1.4.11).
+const NON_TEXT_CONTRAST = 3;
+const TEXT_CONTRAST = 4.5;
+// Each text colour and the backgrounds it is drawn on.
+const TEXT_PAIRS = [
+	['--colour-text', '--colour-background'],
+	['--colour-text', '--colour-surface'],
+	['--colour-text', '--colour-surface-hover'],
+	['--colour-text-muted', '--colour-background'],
+	['--colour-text-muted', '--colour-surface'],
+	['--colour-accent', '--colour-surface'],
+	['--colour-accent-text', '--colour-accent'],
+];
+const NON_TEXT_PAIRS = [
+	['--colour-focus', '--colour-background'],
+	['--colour-focus', '--colour-surface'],
+	['--colour-control-border', '--colour-surface'],
+];
+// A hex colour, or a colour function such as rgb() or hsl(). Named colours are caught by the separate keyword check.
+const RAW_COLOUR_PATTERN = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(/i;
+const RAW_COLOUR_KEYWORD_PATTERN = /:\s*(?:black|white|red|green|blue|gray|grey|yellow|orange|purple)\s*[;!]/i;
+
+describe('theme colours', () => {
+	const palettes = readPalettes();
+
+	test('the theme file defines a light and a dark value for every colour', () => {
+		assert.ok(Object.keys(palettes.light).length > 0, 'theme.css defines no light-dark() colours');
+		assert.deepEqual(Object.keys(palettes.dark), Object.keys(palettes.light));
+	});
+
+	for (const themeName of ['light', 'dark']) {
+		for (const [foreground, background] of TEXT_PAIRS) {
+			test(`${foreground} on ${background} meets AA text contrast in the ${themeName} theme`, () => {
+				assertContrast(palettes[themeName], [foreground, background], TEXT_CONTRAST);
+			});
+		}
+
+		for (const [foreground, background] of NON_TEXT_PAIRS) {
+			test(`${foreground} on ${background} meets AA non-text contrast in the ${themeName} theme`, () => {
+				assertContrast(palettes[themeName], [foreground, background], NON_TEXT_CONTRAST);
+			});
+		}
+	}
+
+	test('no style sheet other than the theme file uses a raw colour value', () => {
+		const offenders = listCssFiles(SOURCE_DIR)
+			.filter((file) => file !== THEME_PATH)
+			.filter((file) => {
+				const css = stripComments(readFileSync(file, 'utf8'));
+
+				return RAW_COLOUR_PATTERN.test(css) || RAW_COLOUR_KEYWORD_PATTERN.test(css);
+			})
+			.map((file) => relative(SOURCE_DIR, file));
+
+		assert.deepEqual(offenders, []);
+	});
+
+	test('the theme file can be switched to light or dark by the page', () => {
+		const css = readFileSync(THEME_PATH, 'utf8');
+
+		assert.match(css, /\[data-theme=['"]light['"]\][^{]*\{[^}]*color-scheme:\s*light\s*;/);
+		assert.match(css, /\[data-theme=['"]dark['"]\][^{]*\{[^}]*color-scheme:\s*dark\s*;/);
+	});
+});
+
+/**
+ * Fails the test when two theme colours do not reach a contrast ratio.
+ * @param {Object<string, string>} palette - Hex colours keyed by variable name.
+ * @param {string[]} pair - The foreground and background variable names.
+ * @param {number} minimum - The lowest acceptable ratio.
+ */
+function assertContrast(palette, [foreground, background], minimum) {
+	assert.ok(palette[foreground], `${foreground} is not defined`);
+	assert.ok(palette[background], `${background} is not defined`);
+
+	const ratio = contrastRatio(palette[foreground], palette[background]);
+
+	assert.ok(ratio >= minimum, `${foreground} on ${background} is ${ratio.toFixed(2)}:1, below ${minimum}:1`);
+}
+
+/**
+ * Works out the WCAG contrast ratio between two colours.
+ * @param {string} first - A hex colour such as #1d1e22.
+ * @param {string} second - A hex colour.
+ * @returns {number} The ratio, from 1 to 21.
+ */
+function contrastRatio(first, second) {
+	const [lighter, darker] = [relativeLuminance(first), relativeLuminance(second)].sort((a, b) => b - a);
+
+	return (lighter + 0.05) / (darker + 0.05);
+}
+
+/**
+ * Lists the CSS files under a folder, including subfolders.
+ * @param {string} dir - The folder to search.
+ * @returns {string[]} Absolute file paths.
+ */
+function listCssFiles(dir) {
+	return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+		const path = join(dir, entry.name);
+
+		if (entry.isDirectory()) {
+			return listCssFiles(path);
+		}
+
+		return entry.name.endsWith('.css') ? [path] : [];
+	});
+}
+
+/**
+ * Reads the light and dark value of every light-dark() colour variable in the theme file.
+ * @returns {{light: Object<string, string>, dark: Object<string, string>}} Hex colours keyed by variable name.
+ */
+function readPalettes() {
+	const css = stripComments(readFileSync(THEME_PATH, 'utf8'));
+	const palettes = { dark: {}, light: {} };
+
+	for (const [, name, light, dark] of css.matchAll(/(--colour-[a-z-]+)\s*:\s*light-dark\(\s*(#[0-9a-f]{6})\s*,\s*(#[0-9a-f]{6})\s*\)/gi)) {
+		palettes.light[name] = light;
+		palettes.dark[name] = dark;
+	}
+
+	return palettes;
+}
+
+/**
+ * Works out the WCAG relative luminance of a colour.
+ * @param {string} hex - A six-digit hex colour such as #1d1e22.
+ * @returns {number} The luminance, from 0 for black to 1 for white.
+ */
+function relativeLuminance(hex) {
+	const [red, green, blue] = [1, 3, 5].map((start) => {
+		const channel = Number.parseInt(hex.slice(start, start + 2), 16) / 255;
+
+		return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+	});
+
+	return (0.2126 * red) + (0.7152 * green) + (0.0722 * blue);
+}
+
+/**
+ * Removes CSS comments, so colours named in comments are not mistaken for rules.
+ * @param {string} css - Style sheet text.
+ * @returns {string} The text without comments.
+ */
+function stripComments(css) {
+	return css.replace(/\/\*[\s\S]*?\*\//g, '');
+}

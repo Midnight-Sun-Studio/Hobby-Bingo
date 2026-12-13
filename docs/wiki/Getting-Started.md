@@ -3,7 +3,7 @@ Hobby Bingo runs in your web browser, so there is nothing to download or install
 ## Open Hobby Bingo
 
 1. Open your web browser on your phone, tablet or computer.
-2. Go to **https://midnight-sun-studio.github.io/Hobby-Bingo/**.
+2. Go to **https://hobbybingo.midnightsunstudio.uk/** or **https://midnight-sun-studio.github.io/Hobby-Bingo/**. Both addresses open the same app.
 3. The Hobby Bingo page opens. Bookmark it so you can find it again.
 
 Making and marking bingo cards is still being built. Until it is ready, the page shows "Card making is coming soon."
@@ -19,9 +19,27 @@ Hobby Bingo works in the latest two versions of these browsers:
 
 If something looks wrong, update your browser to its latest version first.
 
+## Phones, tablets and computers
+
+Hobby Bingo fits the screen you open it on. On a phone everything fits the width of the screen, so you never need to scroll sideways, and every button is big enough to tap with a finger. On a tablet or computer the page spreads out, and on a wide screen the content stays in a column down the middle so lines are easy to read.
+
+You can use Hobby Bingo with a mouse, a touch screen or a keyboard. With a keyboard, press **Tab** to move between buttons and the arrow keys to change a choice.
+
 ## Light and dark mode
 
-Hobby Bingo follows your device's light or dark setting. If your phone or computer is set to dark mode, the app opens in dark colours.
+Hobby Bingo can show light colours or dark colours. Dark colours are easier on the eyes in a dim room or late at night.
+
+The **Theme** buttons at the top of the page choose which colours you see:
+
+![The top of the Hobby Bingo page, with the Theme buttons Auto, Light and Dark under the title. Auto is chosen.](images/theme-buttons.png)
+
+- **Auto** follows your device's light or dark setting. If your phone or computer is set to dark mode, the app shows dark colours. This is how Hobby Bingo starts.
+- **Light** always shows light colours.
+- **Dark** always shows dark colours.
+
+Tap or click the one you want. The colours change straight away, and Hobby Bingo remembers your choice the next time you open it.
+
+Your theme choice is saved in this browser on this device only. If you use Hobby Bingo on another device or browser, choose the theme there too. If your browser is set to block site data, the theme you pick lasts only until you close the page.
 
 ## Your data stays on your device
 
