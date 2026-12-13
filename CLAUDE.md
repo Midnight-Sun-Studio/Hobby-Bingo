@@ -26,7 +26,9 @@ Follow all of these. Each line imports the file, so it is loaded with these inst
    branch and every repo, including feature and PR branches. Ask for each
    commit, and wait for a yes before you commit or push. Before each commit,
    write a draft commit message and have the user review it. Do not commit
-   until they have approved the message.
+   until they have approved the message. Make changes in the local clone and
+   leave them uncommitted so the user can review them first, and do not open
+   a pull request until the user has approved its title and description.
 2. **Never put links to Claude projects, threads or sessions** in commit
    messages, pull requests, wiki pages, code comments or documents.
 3. **Leave the "Requested by" line out of every pull request.**
@@ -36,6 +38,11 @@ Follow all of these. Each line imports the file, so it is loaded with these inst
    features, bugs and every other kind of issue. Write a draft of the title,
    description and labels, show it to the user, and create the issue only
    after they have approved it.
+6. **Follow the feature workflow** in `docs/standards/pull-requests.md`
+   whenever work starts on a Feature issue: assign it and its sub-issues,
+   set them to In progress, create and link the branch, make the changes
+   with their wiki pages, run all tests, then review the code and wait for
+   approval of the findings before applying them.
 
 ## Privacy and data
 

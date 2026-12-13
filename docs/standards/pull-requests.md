@@ -2,10 +2,14 @@
 
 ## Before You Commit or Push
 
+- Make changes in the local clone and leave them uncommitted, so that the
+  user can review them in their editor before anything is committed.
 - **Never commit or push without asking the user first.** This covers every
   branch and every repo. Ask for each commit and wait for a yes.
 - Before each commit, write a draft commit message and have the user review
   it. Do not commit until they have approved the message.
+- Before opening a pull request, show the user the draft title and
+  description. Do not open it until they have approved the text.
 - Never put links to Claude projects, threads or sessions in commit
   messages, pull requests, wiki pages or documents.
 - Leave the "Requested by" line out of every pull request.
@@ -28,6 +32,38 @@ they have approved it.
 | Build, tooling or other chores | `chore/{short-name}` |
 
 Branch from `main`, and keep branches short-lived.
+
+## Feature Workflow
+
+Follow these steps, in order, whenever work starts on a Feature issue.
+
+1. **Assign:** assign the Feature issue and each of its sub-issues to the
+   contributor picking up the work.
+2. **Set the status:** set the Status of the Feature issue and its sub-issues
+   to **In progress**. This is GitHub's built-in issue status, not a Projects
+   board.
+3. **Create the branch:** create `feature/{issue}-{short-name}` from `main`
+   for the Feature issue, push it while it is still empty, and link it to the
+   Feature issue (for example with `gh issue develop`). Then pull it to the
+   local clone and work there. A branch can be linked to only one issue, so
+   the sub-issues are linked by the pull request's `Closes` lines.
+4. **Make the changes:** carry out the changes for the Feature issue and all
+   of its sub-issues, test-first as `testing.md` requires. Create or update
+   the user guide pages in `docs/wiki/` for anything a user will see (see
+   "User guide wiki" in `CLAUDE.md`).
+5. **Run all tests:** run every unit and Playwright test with
+   `scripts/run-tests.ps1` (or `npm test`), and confirm that they pass and
+   that the changes do what the issues ask.
+6. **Review the code:** read the instruction documents that apply
+   (`CLAUDE.md`, the relevant files in `docs/standards/` and the relevant
+   FR and NFR items in `docs/requirements.md`), then review the changes for
+   the feature against them. Present the findings to the maintainer and
+   wait for their approval before applying any fix.
+
+After that, the rules in "Before You Commit or Push" apply: the maintainer
+approves each commit message and the pull request text before anything is
+committed, pushed or opened. Once the pull request is open, set the Status of
+the Feature issue and its sub-issues to **In review**.
 
 ## Title Format
 
