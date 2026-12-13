@@ -88,6 +88,29 @@ import validation, and image resizing maths.
 - A change is done when the unit and Playwright suites pass, and the new or
   changed behaviour has its own tests.
 
+## User guide wiki
+
+The user guide lives in the GitHub wiki at
+https://github.com/Midnight-Sun-Studio/Hobby-Bingo/wiki. The wiki is its own
+git repository, `Midnight-Sun-Studio/Hobby-Bingo.wiki.git`, and each page is a
+Markdown file at its root. A feature is not done until its user guide is.
+
+- When you implement a user-facing feature, create a wiki page that tells a
+  Hobby Bingo user how to use it. If a page already covers that part of the
+  app, update that page with the new functionality instead of adding another.
+- Write for model builders and painters, not developers: what the feature
+  does and why they would use it, step-by-step instructions using the button
+  and screen names the app shows, and any limits to watch for, such as data
+  that is only stored on this device. Add screenshots where they make a step
+  clearer. Leave out code and implementation details.
+- Link a new page from the wiki's `Home` page (and `_Sidebar`, if there is
+  one), and fix any wiki text the change makes out of date.
+- Wiki commits follow the same rules as code: show the user the draft page and
+  commit message, and wait for approval before committing or pushing.
+- Link the new or updated wiki page in the pull request's Notes section.
+- Changes with no visible effect for users, such as refactors, tests or build
+  setup, do not need a wiki page.
+
 ## Pull requests
 
 - Keep pull requests small, with one concern each.
