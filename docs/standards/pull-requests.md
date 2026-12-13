@@ -15,6 +15,11 @@
 Work is tracked as GitHub issues. Every pull request links to an issue,
 except small documentation fixes.
 
+**Never create a GitHub issue without the user's review.** This covers
+features, bugs and every other kind of issue. Write a draft of the title,
+description and labels, show it to the user, and create the issue only after
+they have approved it.
+
 | Work | Branch name |
 |---|---|
 | Feature | `feature/{issue}-{short-name}` |

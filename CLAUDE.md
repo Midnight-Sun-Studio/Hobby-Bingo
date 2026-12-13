@@ -21,6 +21,10 @@ behaviour, and do not build anything marked for a later version unless asked.
 3. **Leave the "Requested by" line out of every pull request.**
 4. **Do not hard-wrap commit messages, pull request descriptions or GitHub
    issue descriptions.** Write each paragraph and bullet as one line.
+5. **Never create a GitHub issue without the user's review.** This covers
+   features, bugs and every other kind of issue. Write a draft of the title,
+   description and labels, show it to the user, and create the issue only
+   after they have approved it.
 
 ## Privacy and data
 
