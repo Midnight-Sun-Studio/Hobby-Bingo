@@ -1,0 +1,78 @@
+/*
+ * Hobby Bingo theme picker: three joined buttons (Auto, Light, Dark) built from radio buttons, so they work with
+ * the keyboard's arrow keys and screen readers announce them as one group.
+ */
+
+.theme-picker {
+	min-inline-size: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.theme-picker-legend {
+	margin-bottom: 0.25rem;
+	padding: 0;
+	color: var(--colour-text-muted);
+	font-size: 0.875rem;
+}
+
+.theme-picker-options {
+	display: flex;
+}
+
+.theme-option {
+	position: relative;
+	display: flex;
+}
+
+/* The real radio button covers its label invisibly, so taps, clicks and keyboard focus all reach it. */
+.theme-option-input {
+	position: absolute;
+	inset: 0;
+	margin: 0;
+	opacity: 0;
+	cursor: pointer;
+}
+
+.theme-option-text {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 2.75rem;
+	min-height: 2.75rem;
+	padding: 0 1rem;
+	border: 0.0625rem solid var(--colour-control-border);
+	background-color: var(--colour-surface);
+	color: var(--colour-text);
+}
+
+.theme-option + .theme-option .theme-option-text {
+	border-left-width: 0;
+}
+
+.theme-option:first-child .theme-option-text {
+	border-radius: 0.5rem 0 0 0.5rem;
+}
+
+.theme-option:last-child .theme-option-text {
+	border-radius: 0 0.5rem 0.5rem 0;
+}
+
+.theme-option-input:hover + .theme-option-text {
+	background-color: var(--colour-surface-hover);
+}
+
+.theme-option-input:checked + .theme-option-text {
+	background-color: var(--colour-accent);
+	color: var(--colour-accent-text);
+	font-weight: 600;
+}
+
+.theme-option-input:focus-visible + .theme-option-text {
+	/* Lifts the focused option above its neighbour, whose border would otherwise cover part of the outline. */
+	position: relative;
+	z-index: 1;
+	outline: 0.1875rem solid var(--colour-focus);
+	outline-offset: 0.125rem;
+}

@@ -1,27 +1,28 @@
 /*
- * Hobby Bingo theme. Every colour the app uses is defined here, once for the light theme and once for the dark
- * theme. Other style sheets use these variables and never a raw colour value.
- * Text colours meet WCAG AA contrast (4.5:1) against both backgrounds.
+ * Hobby Bingo theme. Every colour the app uses is defined here, as a light-dark() pair of the light theme's value
+ * and the dark theme's value. Other style sheets use these variables and never a raw colour value.
+ * The page follows the device's setting until the user picks a theme, which sets data-theme on the html element.
+ * Text colours meet WCAG AA contrast (4.5:1); tests/unit/base/theme-colours.test.js checks every pair.
  */
 
 :root {
-	--colour-background: #fafaf7;
-	--colour-surface: #ffffff;
-	--colour-border: #d6d6d0;
-	--colour-text: #1d1e22;
-	--colour-text-muted: #545a66;
-	--colour-accent: #8a3b12;
-	--colour-focus: #1a5fb4;
+	color-scheme: light dark;
+	--colour-background: light-dark(#fafaf7, #15171c);
+	--colour-surface: light-dark(#ffffff, #1f222a);
+	--colour-surface-hover: light-dark(#efeee8, #2b2f39);
+	--colour-border: light-dark(#d6d6d0, #3a3f4b);
+	--colour-control-border: light-dark(#7a7d85, #858b98);
+	--colour-text: light-dark(#1d1e22, #ecedf0);
+	--colour-text-muted: light-dark(#545a66, #b4b9c4);
+	--colour-accent: light-dark(#8a3b12, #f0a06a);
+	--colour-accent-text: light-dark(#ffffff, #15171c);
+	--colour-focus: light-dark(#1a5fb4, #8cb8ff);
 }
 
-@media (prefers-color-scheme: dark) {
-	:root {
-		--colour-background: #15171c;
-		--colour-surface: #1f222a;
-		--colour-border: #3a3f4b;
-		--colour-text: #ecedf0;
-		--colour-text-muted: #b4b9c4;
-		--colour-accent: #f0a06a;
-		--colour-focus: #8cb8ff;
-	}
+:root[data-theme='light'] {
+	color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+	color-scheme: dark;
 }
