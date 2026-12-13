@@ -80,7 +80,7 @@ manifest. JavaScript rules are in `javascript.md`.
 - Every page, style, script, icon and font must be in the service worker's
   precache list, so the app works fully offline after the first visit.
 - Use relative paths throughout, because GitHub Pages serves the app from a
-  subfolder (`/hobby-bingo/`).
+  subfolder (`/Hobby-Bingo/`).
 - Never link to a resource on another site.
 
 ## Testing
