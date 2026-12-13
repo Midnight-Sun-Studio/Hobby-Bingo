@@ -11,7 +11,7 @@ Starts the Hobby Bingo site locally and runs every test against it.
 
 .DESCRIPTION
 1. Installs the npm packages and Playwright's browsers if they are missing.
-2. Starts the site at http://localhost:4173/Hobby-Bingo/, unless it is already running.
+2. Starts the site at http://localhost:4173/, unless it is already running.
 3. Runs the unit tests in tests/unit/.
 4. Runs the browser tests in tests/e2e/ in Chromium, Firefox and WebKit (Safari's engine), and in Google Chrome and Microsoft Edge when they are installed, each at phone and desktop sizes.
 5. Stops the site again, unless -KeepSiteRunning is given.
@@ -37,7 +37,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$SiteUrl = 'http://localhost:4173/Hobby-Bingo/'
+$SiteUrl = 'http://localhost:4173/'
 $RepoRoot = Split-Path -Parent $PSScriptRoot
 
 function Find-InstalledChannels {

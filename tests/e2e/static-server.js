@@ -2,7 +2,7 @@
  * Copyright (c) 2026 Midnight Sun Studio
  *
  * File:        static-server.js
- * Description: Serves src/ under /Hobby-Bingo/ for local use and Playwright, the same way GitHub Pages does.
+ * Description: Serves src/ from the site root for local use and Playwright, the same way GitHub Pages serves the custom domain.
  *
  * This file is part of Hobby Bingo.
  */
@@ -14,9 +14,7 @@ import { dirname, extname, join, normalize, sep } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 
-const BASE_PATH = '/Hobby-Bingo/';
-// GitHub Pages redirects the site root and the folder without its slash; every other path outside the app is a 404.
-const REDIRECT_PATHS = ['/', '/Hobby-Bingo'];
+const BASE_PATH = '/';
 const CONTENT_TYPES = {
 	'.css': 'text/css; charset=utf-8',
 	'.html': 'text/html; charset=utf-8',
@@ -59,24 +57,13 @@ function decodePath(encodedPath) {
 }
 
 /**
- * Serves one request from src/, as GitHub Pages would serve the app's subfolder.
+ * Serves one request from src/, as GitHub Pages would serve the site.
  * @param {import('node:http').IncomingMessage} request - The incoming request.
  * @param {import('node:http').ServerResponse} response - The response to write.
  * @returns {Promise<void>} Resolves once the response has started.
  */
 async function handleRequest(request, response) {
 	const { pathname } = new URL(request.url, `http://localhost:${PORT}`);
-
-	if (REDIRECT_PATHS.includes(pathname)) {
-		response.writeHead(302, { Location: BASE_PATH });
-		response.end();
-		return;
-	}
-
-	if (!pathname.startsWith(BASE_PATH)) {
-		sendText(response, 404, 'Not found');
-		return;
-	}
 
 	const relativePath = decodePath(pathname.slice(BASE_PATH.length));
 	if (relativePath === null) {
