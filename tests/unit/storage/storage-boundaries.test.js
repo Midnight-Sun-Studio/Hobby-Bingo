@@ -1,0 +1,66 @@
+/*
+ * Copyright (c) 2026 Midnight Sun Studio
+ *
+ * File:        storage-boundaries.test.js
+ * Description: Checks that only the storage modules touch the browser's storage, and that no code can send data off the device.
+ *
+ * This file is part of Hobby Bingo.
+ */
+
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { dirname, join, relative, sep } from 'node:path';
+import { describe, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+// Browser features that send data to a server or another site.
+const NETWORK_APIS = /\b(?:fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource|RTCPeerConnection)\b/;
+const SOURCE_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'src');
+// Browser storage features. The storage/ modules are the only place allowed to use them.
+const STORAGE_APIS = /\b(?:indexedDB|localStorage|sessionStorage|caches|IDBKeyRange|document\.cookie)\b/;
+const STORAGE_DIR = `storage${sep}`;
+
+describe('storage boundaries', () => {
+	test('only the storage modules use the browser storage features', () => {
+		const offenders = listScripts(SOURCE_DIR)
+			.filter((file) => !relative(SOURCE_DIR, file).startsWith(STORAGE_DIR))
+			.filter((file) => STORAGE_APIS.test(codeWithoutComments(file)))
+			.map((file) => relative(SOURCE_DIR, file));
+
+		assert.deepEqual(offenders, []);
+	});
+
+	test('no app code uses a feature that sends data to a server', () => {
+		const offenders = listScripts(SOURCE_DIR)
+			.filter((file) => NETWORK_APIS.test(codeWithoutComments(file)))
+			.map((file) => relative(SOURCE_DIR, file));
+
+		assert.deepEqual(offenders, []);
+	});
+});
+
+/**
+ * Reads a script with its comments removed, so a comment that names a feature is not mistaken for using it.
+ * @param {string} file - The script's path.
+ * @returns {string} The code alone.
+ */
+function codeWithoutComments(file) {
+	return readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
+}
+
+/**
+ * Lists the JavaScript files under a folder, including subfolders.
+ * @param {string} dir - The folder to search.
+ * @returns {string[]} Absolute file paths.
+ */
+function listScripts(dir) {
+	return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+		const path = join(dir, entry.name);
+
+		if (entry.isDirectory()) {
+			return listScripts(path);
+		}
+
+		return entry.name.endsWith('.js') ? [path] : [];
+	});
+}
