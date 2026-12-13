@@ -3,7 +3,7 @@ Hobby Bingo runs in your web browser, so there is nothing to download or install
 ## Open Hobby Bingo
 
 1. Open your web browser on your phone, tablet or computer.
-2. Go to **https://hobbybingo.midnightsunstudio.uk/** or **https://midnight-sun-studio.github.io/Hobby-Bingo/**. Both addresses open the same app.
+2. Go to **https://hobbybingo.midnightsunstudio.uk/**.
 3. The Hobby Bingo page opens. Bookmark it so you can find it again.
 
 Making and marking bingo cards is still being built. Until it is ready, the page shows "Card making is coming soon."
