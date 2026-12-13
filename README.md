@@ -2,8 +2,38 @@
 
 A web app from Midnight Sun Studio that gives model builders and painters a year of hobby goals as a bingo card.
 
+Use it at https://midnight-sun-studio.github.io/Hobby-Bingo/.
+
 ## Documentation
 
 - [Requirements](docs/requirements.md)
 - [User guide](https://github.com/Midnight-Sun-Studio/Hobby-Bingo/wiki)
 - [Coding standards](https://github.com/Midnight-Sun-Studio/Hobby-Bingo/wiki/Coding-Standard)
+
+## Development
+
+The app is plain HTML, CSS and JavaScript modules in `src/`, with no build step. Pushing changes to `src/` on `main` publishes it to GitHub Pages.
+
+You need Node.js 22 or later. Install the test tools once:
+
+```
+npm install
+npx playwright install
+```
+
+| Command | What it does |
+| --- | --- |
+| `npm start` | Serves the app at http://localhost:4173/Hobby-Bingo/, the same subfolder GitHub Pages uses |
+| `npm run test:unit` | Runs every unit test in `tests/unit/` with Node's built-in test runner |
+| `npm run test:e2e` | Runs the Playwright tests in `tests/e2e/` in Chromium, Firefox and WebKit, at phone and desktop sizes |
+| `npm test` | Runs the unit tests, then the Playwright tests |
+
+### Run everything on Windows
+
+`scripts/run-tests.ps1` installs anything missing, starts the site, runs the unit tests, then runs the browser tests in Chromium, Firefox and WebKit, plus Google Chrome and Microsoft Edge when they are installed, at phone and desktop sizes. It works even when PowerShell's execution policy blocks `npm`:
+
+```
+powershell -ExecutionPolicy Bypass -File .\scripts\run-tests.ps1
+```
+
+Add `-KeepSiteRunning` to leave the site open at http://localhost:4173/Hobby-Bingo/ afterwards, or `-SkipBrowserInstall` to skip the browser install check.
