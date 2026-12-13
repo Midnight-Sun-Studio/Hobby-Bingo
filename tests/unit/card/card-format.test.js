@@ -1,0 +1,207 @@
+/*
+ * Copyright (c) 2026 Midnight Sun Studio
+ *
+ * File:        card-format.test.js
+ * Description: Unit tests for the versioned card record: creating cards, checking them and stamping changed squares.
+ *
+ * This file is part of Hobby Bingo.
+ */
+
+import assert from 'node:assert/strict';
+import { describe, test } from 'node:test';
+
+import { CARD_FORMAT_VERSION, createCard, isValidCard, listPhotoIds, stampChangedSquares } from '../../../src/card/card-format.js';
+
+const EARLIER = '2027-01-02T10:00:00.000Z';
+const NOW = new Date('2027-03-04T05:06:07.000Z');
+
+describe('card format version', () => {
+	test('the card format starts at version 1', () => {
+		assert.equal(CARD_FORMAT_VERSION, 1);
+	});
+});
+
+describe('createCard', () => {
+	test('createCard gives the card the current format version', () => {
+		assert.equal(createCard({ goals: ['Terrain Piece'] }, createCountingId()).formatVersion, CARD_FORMAT_VERSION);
+	});
+
+	test('createCard gives the card its own ID', () => {
+		assert.equal(createCard({ goals: [] }, createCountingId()).id, 'id-1');
+	});
+
+	test('createCard makes one square per goal, in order', () => {
+		const card = createCard({ goals: ['Terrain Piece', 'Any Model'] }, createCountingId());
+
+		assert.deepEqual(card.squares.map((square) => square.goal), ['Terrain Piece', 'Any Model']);
+	});
+
+	test('createCard gives every square its own ID', () => {
+		const card = createCard({ goals: ['Terrain Piece', 'Terrain Piece'] }, createCountingId());
+
+		assert.deepEqual(card.squares.map((square) => square.id), ['id-2', 'id-3']);
+	});
+
+	test('createCard starts every square with no photo and no change time', () => {
+		const [square] = createCard({ goals: ['Terrain Piece'] }, createCountingId()).squares;
+
+		assert.equal(square.photoId, null);
+		assert.equal(square.updatedAt, null);
+	});
+
+	test('createCard keeps the other details, such as the title and year', () => {
+		const card = createCard({ goals: [], name: 'Sam', title: 'My Models 2027', year: 2027 }, createCountingId());
+
+		assert.equal(card.name, 'Sam');
+		assert.equal(card.title, 'My Models 2027');
+		assert.equal(card.year, 2027);
+	});
+
+	test('createCard does not store the goal list as a field of its own', () => {
+		assert.equal('goals' in createCard({ goals: ['Terrain Piece'] }, createCountingId()), false);
+	});
+
+	test('createCard uses random UUIDs when no ID maker is given', () => {
+		const card = createCard({ goals: ['Terrain Piece'] });
+
+		assert.match(card.id, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+		assert.notEqual(card.squares[0].id, card.id);
+	});
+});
+
+describe('isValidCard', () => {
+	test('isValidCard accepts a newly created card', () => {
+		assert.equal(isValidCard(createCard({ goals: ['Terrain Piece'] }, createCountingId())), true);
+	});
+
+	for (const value of [null, undefined, 'card', 7, []]) {
+		test(`isValidCard rejects ${JSON.stringify(value) ?? 'undefined'}, which is not an object`, () => {
+			assert.equal(isValidCard(value), false);
+		});
+	}
+
+	test('isValidCard rejects a card without a format version', () => {
+		assert.equal(isValidCard(validCard({ formatVersion: undefined })), false);
+	});
+
+	test('isValidCard rejects a card from a newer version of the app, which this version cannot read safely', () => {
+		assert.equal(isValidCard(validCard({ formatVersion: CARD_FORMAT_VERSION + 1 })), false);
+	});
+
+	test('isValidCard rejects a format version that is not a whole number', () => {
+		assert.equal(isValidCard(validCard({ formatVersion: 0.5 })), false);
+	});
+
+	test('isValidCard rejects a card without an ID', () => {
+		assert.equal(isValidCard(validCard({ id: '' })), false);
+	});
+
+	test('isValidCard rejects a card whose squares are not a list', () => {
+		assert.equal(isValidCard(validCard({ squares: {} })), false);
+	});
+
+	test('isValidCard rejects a square that is not an object', () => {
+		assert.equal(isValidCard(validCard({ squares: [null] })), false);
+	});
+
+	test('isValidCard rejects a square without an ID', () => {
+		assert.equal(isValidCard(validCard({ squares: [{ goal: 'Terrain Piece' }] })), false);
+	});
+
+	test('isValidCard rejects two squares with the same ID', () => {
+		const square = { goal: 'Terrain Piece', id: 'square-1' };
+
+		assert.equal(isValidCard(validCard({ squares: [square, { ...square }] })), false);
+	});
+});
+
+describe('listPhotoIds', () => {
+	test('listPhotoIds lists the photo on each square', () => {
+		const card = validCard({ squares: [{ id: 's1', photoId: 'p1' }, { id: 's2', photoId: null }, { id: 's3', photoId: 'p2' }] });
+
+		assert.deepEqual(listPhotoIds(card), ['p1', 'p2']);
+	});
+
+	test('listPhotoIds includes the watermark image', () => {
+		assert.deepEqual(listPhotoIds(validCard({ watermarkPhotoId: 'w1' })), ['w1']);
+	});
+
+	test('listPhotoIds lists a photo used twice only once', () => {
+		const card = validCard({ squares: [{ id: 's1', photoId: 'p1' }], watermarkPhotoId: 'p1' });
+
+		assert.deepEqual(listPhotoIds(card), ['p1']);
+	});
+
+	test('listPhotoIds gives an empty list when there is no card', () => {
+		assert.deepEqual(listPhotoIds(null), []);
+	});
+});
+
+describe('stampChangedSquares', () => {
+	test('stampChangedSquares stamps every square of a card that has not been saved before', () => {
+		const card = validCard({ squares: [{ id: 's1', updatedAt: null }, { id: 's2', updatedAt: null }] });
+
+		const stamped = stampChangedSquares(card, null, NOW);
+
+		assert.deepEqual(stamped.squares.map((square) => square.updatedAt), [NOW.toISOString(), NOW.toISOString()]);
+	});
+
+	test('stampChangedSquares keeps the time on a square that has not changed', () => {
+		const previous = validCard({ squares: [{ goal: 'Terrain Piece', id: 's1', photoId: null, updatedAt: EARLIER }] });
+
+		const stamped = stampChangedSquares(structuredClone(previous), previous, NOW);
+
+		assert.equal(stamped.squares[0].updatedAt, EARLIER);
+	});
+
+	test('stampChangedSquares stamps a square whose details changed', () => {
+		const previous = validCard({ squares: [{ goal: 'Terrain Piece', id: 's1', photoId: null, updatedAt: EARLIER }] });
+		const card = validCard({ squares: [{ goal: 'Terrain Piece', id: 's1', photoId: 'p1', updatedAt: EARLIER }] });
+
+		assert.equal(stampChangedSquares(card, previous, NOW).squares[0].updatedAt, NOW.toISOString());
+	});
+
+	test('stampChangedSquares treats the same details in a different order as unchanged', () => {
+		const previous = validCard({ squares: [{ goal: 'Terrain Piece', id: 's1', photoId: null, updatedAt: EARLIER }] });
+		const card = validCard({ squares: [{ updatedAt: EARLIER, photoId: null, id: 's1', goal: 'Terrain Piece' }] });
+
+		assert.equal(stampChangedSquares(card, previous, NOW).squares[0].updatedAt, EARLIER);
+	});
+
+	test('stampChangedSquares stamps a square the saved card did not have', () => {
+		const previous = validCard({ squares: [] });
+		const card = validCard({ squares: [{ goal: 'Terrain Piece', id: 's1', updatedAt: null }] });
+
+		assert.equal(stampChangedSquares(card, previous, NOW).squares[0].updatedAt, NOW.toISOString());
+	});
+
+	test('stampChangedSquares leaves the card it was given unchanged', () => {
+		const card = validCard({ squares: [{ id: 's1', updatedAt: null }] });
+
+		stampChangedSquares(card, null, NOW);
+
+		assert.equal(card.squares[0].updatedAt, null);
+	});
+});
+
+/**
+ * Builds an ID maker that gives id-1, id-2 and so on, so tests know which ID each item gets.
+ * @returns {function(): string} The ID maker.
+ */
+function createCountingId() {
+	let count = 0;
+
+	return () => {
+		count += 1;
+		return `id-${count}`;
+	};
+}
+
+/**
+ * Builds a valid card, with any fields replaced.
+ * @param {object} [fields] - Fields to set on the card.
+ * @returns {object} The card.
+ */
+function validCard(fields = {}) {
+	return { formatVersion: CARD_FORMAT_VERSION, id: 'card-1', squares: [], ...fields };
+}
