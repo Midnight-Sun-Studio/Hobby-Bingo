@@ -2,7 +2,7 @@
 
 A web app from Midnight Sun Studio that gives model builders and painters a year of hobby goals as a bingo card.
 
-Use it at https://midnight-sun-studio.github.io/Hobby-Bingo/.
+Use it at https://hobbybingo.midnightsunstudio.uk/.
 
 ## Documentation
 
