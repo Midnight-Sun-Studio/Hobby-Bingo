@@ -9,6 +9,17 @@ The requirements are in `docs/requirements.md`, with FR and NFR IDs and a
 target version for each item. Read the relevant requirements before changing
 behaviour, and do not build anything marked for a later version unless asked.
 
+## Standards documents
+
+Follow all of these. Each line imports the file, so it is loaded with these instructions.
+
+- Coding standard (also published to the wiki): @docs/wiki/Coding-Standard.md
+- General engineering: @docs/standards/general.md
+- JavaScript: @docs/standards/javascript.md
+- HTML, CSS and the PWA manifest: @docs/standards/web.md
+- Testing: @docs/standards/testing.md
+- Branches, commits and pull requests: @docs/standards/pull-requests.md
+
 ## Rules that always apply
 
 1. **Never commit or push without asking the user first.** This covers every
@@ -94,11 +105,16 @@ import validation, and image resizing maths.
 
 ## User guide wiki
 
-The user guide lives in the GitHub wiki at
-https://github.com/Midnight-Sun-Studio/Hobby-Bingo/wiki. The wiki is its own
-git repository, `Midnight-Sun-Studio/Hobby-Bingo.wiki.git`, and each page is a
-Markdown file at its root. A feature is not done until its user guide is.
+The user guide is published to the GitHub wiki at
+https://github.com/Midnight-Sun-Studio/Hobby-Bingo/wiki, but its source is
+`docs/wiki/` in this repository, with one Markdown file per page. The
+`Publish wiki` workflow copies `docs/wiki/` to the wiki whenever it changes on
+`main`. The wiki becomes an exact copy of that folder, so never edit the wiki
+directly: changes made there are overwritten. A feature is not done until its
+user guide is.
 
+- Add or update wiki pages in `docs/wiki/` in the same pull request as the
+  feature they describe.
 - When you implement a user-facing feature, create a wiki page that tells a
   Hobby Bingo user how to use it. If a page already covers that part of the
   app, update that page with the new functionality instead of adding another.
@@ -107,11 +123,9 @@ Markdown file at its root. A feature is not done until its user guide is.
   and screen names the app shows, and any limits to watch for, such as data
   that is only stored on this device. Add screenshots where they make a step
   clearer. Leave out code and implementation details.
-- Link a new page from the wiki's `Home` page (and `_Sidebar`, if there is
-  one), and fix any wiki text the change makes out of date.
-- Wiki commits follow the same rules as code: show the user the draft page and
-  commit message, and wait for approval before committing or pushing.
-- Link the new or updated wiki page in the pull request's Notes section.
+- Link a new page from `docs/wiki/Home.md` (and `docs/wiki/_Sidebar.md`, if
+  there is one), and fix any wiki text the change makes out of date.
+- Name the new or updated wiki page in the pull request's Notes section.
 - Changes with no visible effect for users, such as refactors, tests or build
   setup, do not need a wiki page.
 
