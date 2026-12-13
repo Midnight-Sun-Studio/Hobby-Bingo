@@ -43,7 +43,7 @@ describe('app shell files', () => {
 		assert.deepEqual(external, []);
 	});
 
-	test('no source file uses a root-relative path, which would break under the GitHub Pages subfolder', () => {
+	test('no source file uses a root-relative path, which would break if the app were served from a subfolder', () => {
 		const rootRelative = findReferences().filter(({ reference }) => reference.startsWith('/') && !reference.startsWith('//'));
 
 		assert.deepEqual(rootRelative, []);

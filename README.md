@@ -23,7 +23,7 @@ npx playwright install
 
 | Command | What it does |
 | --- | --- |
-| `npm start` | Serves the app at http://localhost:4173/Hobby-Bingo/, the same subfolder GitHub Pages uses |
+| `npm start` | Serves the app at http://localhost:4173/, from the site root as on the live site |
 | `npm run test:unit` | Runs every unit test in `tests/unit/` with Node's built-in test runner |
 | `npm run test:e2e` | Runs the Playwright tests in `tests/e2e/` in Chromium, Firefox and WebKit, at phone and desktop sizes |
 | `npm test` | Runs the unit tests, then the Playwright tests |
@@ -36,4 +36,4 @@ npx playwright install
 powershell -ExecutionPolicy Bypass -File .\scripts\run-tests.ps1
 ```
 
-Add `-KeepSiteRunning` to leave the site open at http://localhost:4173/Hobby-Bingo/ afterwards, or `-SkipBrowserInstall` to skip the browser install check.
+Add `-KeepSiteRunning` to leave the site open at http://localhost:4173/ afterwards, or `-SkipBrowserInstall` to skip the browser install check.

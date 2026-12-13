@@ -28,8 +28,8 @@ export default defineConfig({
 	retries: process.env.CI ? 2 : 0,
 	testDir: 'tests/e2e',
 	use: {
-		// The trailing slash lets tests open './' and mirrors the GitHub Pages subfolder.
-		baseURL: `http://localhost:${PORT}/Hobby-Bingo/`,
+		// The app is served from the site root, as on the custom domain; tests open './'.
+		baseURL: `http://localhost:${PORT}/`,
 		trace: 'on-first-retry',
 	},
 	// Every test gets a fresh browser context, so storage always starts empty.
@@ -37,7 +37,7 @@ export default defineConfig({
 		command: 'node tests/e2e/static-server.js',
 		env: { PORT: String(PORT) },
 		reuseExistingServer: !process.env.CI,
-		url: `http://localhost:${PORT}/Hobby-Bingo/`,
+		url: `http://localhost:${PORT}/`,
 	},
 });
 
