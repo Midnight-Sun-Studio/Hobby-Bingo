@@ -1,6 +1,8 @@
 # Publishes the app in src/ to GitHub Pages whenever it changes on main.
 # Only src/ is published, so the docs, tests and tooling are never served.
 # The repository's Pages source must be set to "GitHub Actions" for this to run.
+# Before uploading, it stamps the app version (VERSION.BUILD.ISSUE) into the runner's copy of src/version.js. Nothing
+# is committed back to main. After a successful deploy of a new version, it tags the commit and creates a GitHub release.
 name: Deploy app to GitHub Pages
 
 on:
@@ -11,8 +13,11 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  # contents: write creates the version tag and release; issues and pull-requests read the issues a merge closes.
+  contents: write
+  issues: read
   pages: write
+  pull-requests: read
   id-token: write
 
 concurrency:
@@ -30,6 +35,15 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
+        with:
+          # Full history and tags, to count builds and find the previous release.
+          fetch-depth: 0
+
+      - name: Stamp the app version
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/release/prepare-release.js
 
       - name: Configure Pages
         uses: actions/configure-pages@v6
@@ -42,3 +56,13 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+
+      # Skipped when the tag already exists, for example when a deploy is re-run, so no duplicate is made.
+      - name: Tag and release the new version
+        if: steps.version.outputs.is-new-release == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOTES_PATH: ${{ steps.version.outputs.notes-path }}
+          TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: gh release create "$TAG" --target "$GITHUB_SHA" --title "Version $VERSION" --notes-file "$NOTES_PATH"
