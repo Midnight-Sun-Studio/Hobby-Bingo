@@ -52,11 +52,19 @@ body {
 }
 
 .app-footer {
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
 	padding-top: 1rem;
 	padding-bottom: max(1rem, env(safe-area-inset-bottom));
 	border-top: 0.0625rem solid var(--colour-border);
 	color: var(--colour-text-muted);
 	font-size: 0.875rem;
+}
+
+/* The number is filled in by app.js, so the line stays hidden until then rather than showing "Version" on its own. */
+:root:not([data-app-ready="true"]) .app-version {
+	display: none;
 }
 
 /* Tablets */

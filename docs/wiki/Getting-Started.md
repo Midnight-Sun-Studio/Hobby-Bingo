@@ -41,6 +41,14 @@ Tap or click the one you want. The colours change straight away, and Hobby Bingo
 
 Your theme choice is saved in this browser on this device only. If you use Hobby Bingo on another device or browser, choose the theme there too. If your browser is set to block site data, the theme you pick lasts only until you close the page.
 
+## Which version you are using
+
+The bottom of the Hobby Bingo page shows the version you are using, for example **Version 1.4.84**. The number changes each time the app is updated.
+
+If you report a problem, include the version number. It tells Midnight Sun Studio exactly which version of the app you were using.
+
+If the version is older than you expect, reload the page to load the latest one.
+
 ## Your data stays on your device
 
 Hobby Bingo has no accounts and no sign-in. Your cards, photos and settings will be kept in this browser on this device only, and are never sent to Midnight Sun Studio or anyone else. This means:

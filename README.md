@@ -12,7 +12,7 @@ Use it at https://hobbybingo.midnightsunstudio.uk/.
 
 ## Development
 
-The app is plain HTML, CSS and JavaScript modules in `src/`, with no build step. Pushing changes to `src/` on `main` publishes it to GitHub Pages.
+The app is plain HTML, CSS and JavaScript modules in `src/`, with no build step. Pushing changes to `src/` on `main` publishes it to GitHub Pages, stamps the app version shown in the footer, and creates a tagged GitHub release (see "Versions and Releases" in `docs/standards/pull-requests.md`).
 
 You need Node.js 22 or later. Install the test tools once:
 

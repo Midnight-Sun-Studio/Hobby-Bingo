@@ -293,6 +293,13 @@ Closes #<issue>
 - <optional>
 ```
 
+### Versions and releases
+
+- The app version is `VERSION.BUILD.ISSUE`, set by the deploy workflow when a pull request is merged to `main`. Only VERSION is changed by hand: the first number in `src/version.js`, when work moves to the next requirements release.
+- BUILD counts the merges to `main` that changed `src/`. ISSUE is the lowest-numbered Feature or Bug issue the pull request closes, or the pull request's own number if it closes none. Task and untyped issues never count.
+- Each new version gets a `v` tag and a GitHub release whose notes list the Feature and Bug issues (or pull requests) merged since the previous release. Do not create release tags or releases by hand.
+- Merge pull requests with a squash or a merge commit, never a rebase merge, which would miscount BUILD.
+
 ### Review and release
 
 - Test UI changes at phone and desktop sizes, in both themes.
