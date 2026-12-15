@@ -12,7 +12,7 @@ The **Make a card** form is on the Hobby Bingo page, under the introduction.
 4. In **Watermark image**, you can choose a picture to show faintly behind your goals. This is optional, and you can add one later instead. See [Add a watermark](#add-a-watermark).
 5. Tap or click **Make card**.
 
-Your new card appears below the form, and the page moves to it.
+Your new card appears below the form, and the page moves to it. It is saved on your device, so it is still there the next time you open Hobby Bingo.
 
 If the title is left empty, the card is not made. A message under **Title** says "Enter a title for your card." Type a title and tap **Make card** again.
 
@@ -25,6 +25,7 @@ You can also make a card with a keyboard: press **Tab** to move between the boxe
 - **The title** at the top is your title with the card's year after it, such as **My Models 2027**. If your title already has the year in it, such as "Goals for 2027", the year is not added twice.
 - **The name or nickname**, if you gave one, is shown under the title.
 - **The grid** has 25 squares in 5 rows of 5. Each square shows one goal.
+- **To mark a square complete**, tap it. See [[Marking Squares Complete|Marking-Squares-Complete]].
 - **The centre square** is the free square. It looks like the others, but it always holds **Any Model**, an easy goal: any model you finish counts.
 
 ## How the goals are picked
@@ -52,25 +53,35 @@ When a goal appears more than once, Hobby Bingo spreads the copies out across th
 
 A watermark is a picture of your own, such as your club's badge or a favourite game system icon, shown faintly in the middle of the card behind your goals. It makes the card feel like yours. The goals stay easy to read on top of it.
 
-![A card titled My Models 2027 with a badge showing a tank faintly behind the goals. Under the card are the Change watermark and Remove watermark buttons.](images/card-with-watermark.png)
+![A card titled My Models 2027 with a badge showing a tank faintly behind the goals.](images/card-with-watermark.png)
 
 **While making a card:** choose a picture in **Watermark image** before you tap **Make card**. If you change your mind, tap **Clear image**.
 
-**On a card you have already made:** use the buttons under the card. Your goals stay the same.
+**On a card you have already made:** use the **Watermark image** box in the form above the card. Your goals stay the same.
 
-- **Add watermark** lets you choose a picture. It shows on the card straight away.
-- **Change watermark** swaps the picture for another one.
-- **Remove watermark** takes the picture off. Hobby Bingo asks you first: tap **Remove watermark** to remove it, or **Keep watermark** to leave it.
+1. Choose a picture in **Watermark image**.
+2. Tap **Add watermark**, or **Change watermark** if the card already has one. The page moves to your card, with the picture behind the goals.
+
+![The Watermark image box with a picture chosen. Under it are the Clear image, Change watermark and Remove watermark buttons.](images/watermark-buttons.png)
+
+If you have not chosen a picture, a message says "Choose an image first."
+
+To take the picture off the card, tap **Remove watermark**, which shows when the card has a watermark. Hobby Bingo asks you first: tap **Remove watermark** to remove it, or **Keep watermark** to leave it.
 
 The picture can be a JPEG, PNG or WebP image. If you choose another kind of file, or a picture that is damaged, a message asks you to choose a different one. The whole picture is always shown, without being stretched or cut off, so a square picture fills the most space. Its size and faintness are set by Hobby Bingo and cannot be changed yet.
 
 ## Make a different card
 
-Not happy with the goals you got? Tap **Make card** again. Hobby Bingo picks a new set of goals and shows the new card in place of the old one. You can change the title, year, name or watermark image first if you want to. The new card uses the picture in the **Watermark image** box, so a watermark you added with the buttons under the old card is not carried over.
+Not happy with the goals you got? Tap **Make card** again. Hobby Bingo keeps one card at a time, so it asks before replacing yours: tap **Replace card** to go ahead, or **Keep card** to leave it.
+
+Replacing a card deletes the old one, with its photos and every square you have completed, and this cannot be undone. Keeping several cards is planned for a later version.
+
+Hobby Bingo then picks a new set of goals and shows the new card in place of the old one. You can change the title, year, name or watermark image first if you want to. The new card uses the picture in the **Watermark image** box, or no picture if the box is empty. The old card's watermark is not carried over by itself.
 
 ## Things to know
 
-- Your watermark picture stays on your device. It is never sent to Midnight Sun Studio or anyone else.
+- Your watermark picture stays on your device. It is never sent to Midnight Sun Studio or anyone else. A large picture is saved at up to 1,000 pixels on its longest side.
 - A dark picture can be hard to see in the dark theme, and a pale one in the light theme.
-- Making and viewing a card is the first part of Hobby Bingo to arrive. The card and its watermark are not saved yet: if you reload or close the page, they are gone and you will need to make a new one. Saving cards, marking squares complete with photos or crosses, and downloading cards are still being built.
+- Your card and its watermark are saved in this browser on this device only. Clearing your browser's data deletes them.
+- Downloading your card as a picture is still being built.
 - The goal list cannot be changed yet. Your own goal lists are planned for a later version.

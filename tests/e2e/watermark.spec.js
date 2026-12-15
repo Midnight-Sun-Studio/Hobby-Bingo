@@ -9,10 +9,12 @@
 
 import { expect, test } from '@playwright/test';
 
+import { applyWatermark, confirmReplace } from './card-actions.js';
 import { cardSquares } from './card-squares.js';
 import { press } from './press.js';
 
 const DAMAGED_PNG = { buffer: Buffer.from('not really an image'), mimeType: 'image/png', name: 'damaged.png' };
+const NO_IMAGE_MESSAGE = 'Choose an image first.';
 const TEXT_FILE = { buffer: Buffer.from('some notes'), mimeType: 'text/plain', name: 'notes.txt' };
 const UNREADABLE_MESSAGE = 'This image could not be opened. Choose another one.';
 const WRONG_TYPE_MESSAGE = 'Choose a JPEG, PNG or WebP image.';
@@ -53,8 +55,8 @@ test.describe('watermark when making a card', () => {
 		await expectWatermarkWidth(page, 20);
 		const small = await watermark(page).boundingBox();
 
-		await chooseOnCard(page, 'Change watermark', await pngFile(page, { height: 900, width: 1600 }));
-		await expectWatermarkWidth(page, 1600);
+		await applyWatermark(page, 'Change watermark', await pngFile(page, { height: 900, width: 1600 }));
+		await expectWatermarkWidth(page, 1000);
 		const large = await watermark(page).boundingBox();
 
 		expect(large.width).toBeCloseTo(small.width, 0);
@@ -138,13 +140,15 @@ test.describe('watermark when making a card', () => {
 
 	test('a new card without an image does not keep the last card\'s watermark', async ({ page }) => {
 		await makeCard(page);
-		await chooseOnCard(page, 'Add watermark', await pngFile(page));
+		await applyWatermark(page, 'Add watermark', await pngFile(page));
 		await expect(watermark(page)).toBeVisible();
 
+		await press(watermarkButton(page, 'Clear image'));
 		await makeCard(page);
+		await confirmReplace(page);
 
 		await expect(watermark(page)).toBeHidden();
-		await expect(cardButton(page, 'Add watermark')).toBeVisible();
+		await expect(watermarkButton(page, 'Add watermark')).toBeVisible();
 	});
 
 	test('pressing Make card again while an image is still opening makes only the newest card', async ({ page }) => {
@@ -161,6 +165,22 @@ test.describe('watermark when making a card', () => {
 
 		await expect(cardTitle(page)).toContainText('Second card');
 		await expect(watermark(page)).toBeHidden();
+	});
+
+	test('the buttons that change a card\'s watermark do not show before there is a card', async ({ page }) => {
+		await formImage(page).setInputFiles(await pngFile(page));
+
+		await expect(watermarkButton(page, 'Clear image')).toBeVisible();
+		await expect(page.getByRole('button', { name: /(Add|Change|Remove) watermark/ })).toHaveCount(0);
+	});
+
+	test('a card made with an image offers Change watermark and Remove watermark', async ({ page }) => {
+		await formImage(page).setInputFiles(await pngFile(page));
+		await makeCard(page);
+
+		await expect(watermarkButton(page, 'Change watermark')).toBeVisible();
+		await expect(watermarkButton(page, 'Remove watermark')).toBeVisible();
+		await expect(watermarkButton(page, 'Add watermark')).toBeHidden();
 	});
 
 	test('adding a watermark sends nothing off the device', async ({ page }) => {
@@ -186,26 +206,74 @@ test.describe('watermark on a card already made', () => {
 	test('a watermark can be added without changing the squares', async ({ page }) => {
 		const goals = await cardSquares(page).allTextContents();
 
-		await chooseOnCard(page, 'Add watermark', await pngFile(page));
+		await applyWatermark(page, 'Add watermark', await pngFile(page));
 
 		await expect(watermark(page)).toBeVisible();
 		await expect(cardSquares(page)).toHaveText(goals);
 	});
 
+	test('the card section holds no controls apart from its squares', async ({ page }) => {
+		await applyWatermark(page, 'Add watermark', await pngFile(page));
+		await expect(watermark(page)).toBeVisible();
+
+		await expect(page.locator('.bingo-card').locator('button, input')).toHaveCount(25);
+	});
+
+	test('choosing an image leaves the card alone until Add watermark is pressed', async ({ page }) => {
+		await formImage(page).setInputFiles(await pngFile(page));
+		await expect(watermarkButton(page, 'Clear image')).toBeVisible();
+
+		await expect(watermark(page)).toBeHidden();
+	});
+
+	test('adding a watermark moves to the card, so the change is seen', async ({ page }) => {
+		await applyWatermark(page, 'Add watermark', await pngFile(page));
+
+		await expect(watermark(page)).toBeVisible();
+		await expect(cardTitle(page)).toBeFocused();
+	});
+
+	test('pressing Add watermark with no image chosen asks for one', async ({ page }) => {
+		await press(watermarkButton(page, 'Add watermark'));
+
+		await expect(formImage(page)).toHaveAccessibleDescription(new RegExp(NO_IMAGE_MESSAGE));
+		await expect(formImage(page)).toBeFocused();
+		await expect(watermark(page)).toBeHidden();
+	});
+
+	test('pressing Change watermark with no image chosen keeps the watermark', async ({ page }) => {
+		await applyWatermark(page, 'Add watermark', await pngFile(page));
+		await press(watermarkButton(page, 'Clear image'));
+
+		await press(watermarkButton(page, 'Change watermark'));
+
+		await expect(page.getByText(NO_IMAGE_MESSAGE)).toBeVisible();
+		await expectWatermarkWidth(page, 40);
+	});
+
+	test('choosing an image clears the message that asked for one', async ({ page }) => {
+		await press(watermarkButton(page, 'Add watermark'));
+		await expect(page.getByText(NO_IMAGE_MESSAGE)).toBeVisible();
+
+		await formImage(page).setInputFiles(await pngFile(page));
+
+		await expect(page.getByText(NO_IMAGE_MESSAGE)).toBeHidden();
+	});
+
 	test('the watermark can be changed without changing the squares', async ({ page }) => {
 		const goals = await cardSquares(page).allTextContents();
-		await chooseOnCard(page, 'Add watermark', await pngFile(page));
+		await applyWatermark(page, 'Add watermark', await pngFile(page));
 
-		await chooseOnCard(page, 'Change watermark', await pngFile(page, { height: 30, width: 70 }));
+		await applyWatermark(page, 'Change watermark', await pngFile(page, { height: 30, width: 70 }));
 
 		await expectWatermarkWidth(page, 70);
 		await expect(cardSquares(page)).toHaveText(goals);
 	});
 
 	test('removing the watermark asks first', async ({ page }) => {
-		await chooseOnCard(page, 'Add watermark', await pngFile(page));
+		await applyWatermark(page, 'Add watermark', await pngFile(page));
 
-		await press(cardButton(page, 'Remove watermark'));
+		await press(watermarkButton(page, 'Remove watermark'));
 
 		await expect(page.getByRole('dialog', { name: 'Remove the watermark?' })).toBeVisible();
 		await expect(watermark(page)).toBeVisible();
@@ -213,7 +281,7 @@ test.describe('watermark on a card already made', () => {
 
 	test('confirming removes the watermark without changing the squares', async ({ page }) => {
 		const goals = await cardSquares(page).allTextContents();
-		await chooseOnCard(page, 'Add watermark', await pngFile(page));
+		await applyWatermark(page, 'Add watermark', await pngFile(page));
 
 		await removeWatermark(page);
 
@@ -222,17 +290,17 @@ test.describe('watermark on a card already made', () => {
 	});
 
 	test('removing the watermark moves focus to the Add watermark button', async ({ page }) => {
-		await chooseOnCard(page, 'Add watermark', await pngFile(page));
+		await applyWatermark(page, 'Add watermark', await pngFile(page));
 
 		await removeWatermark(page);
 
-		await expect(cardButton(page, 'Add watermark')).toBeFocused();
+		await expect(watermarkButton(page, 'Add watermark')).toBeFocused();
 	});
 
 	test('choosing to keep the watermark leaves it on the card', async ({ page }) => {
-		await chooseOnCard(page, 'Add watermark', await pngFile(page));
+		await applyWatermark(page, 'Add watermark', await pngFile(page));
 
-		await press(cardButton(page, 'Remove watermark'));
+		await press(watermarkButton(page, 'Remove watermark'));
 		await press(page.getByRole('dialog').getByRole('button', { name: 'Keep watermark' }));
 
 		await expect(page.getByRole('dialog')).toBeHidden();
@@ -240,11 +308,11 @@ test.describe('watermark on a card already made', () => {
 	});
 
 	test('closing the question with Escape keeps the watermark, even after an earlier one was removed', async ({ page }) => {
-		await chooseOnCard(page, 'Add watermark', await pngFile(page));
+		await applyWatermark(page, 'Add watermark', await pngFile(page));
 		await removeWatermark(page);
-		await chooseOnCard(page, 'Add watermark', await pngFile(page));
+		await applyWatermark(page, 'Add watermark', await pngFile(page));
 
-		await press(cardButton(page, 'Remove watermark'));
+		await press(watermarkButton(page, 'Remove watermark'));
 		await expect(page.getByRole('dialog')).toBeVisible();
 		await page.keyboard.press('Escape');
 
@@ -252,39 +320,40 @@ test.describe('watermark on a card already made', () => {
 		await expect(watermark(page)).toBeVisible();
 	});
 
-	test('a removed image can be chosen again', async ({ page }) => {
+	test('a removed image can be added again', async ({ page }) => {
 		const file = await pngFile(page);
-		await chooseOnCard(page, 'Add watermark', file);
+		await applyWatermark(page, 'Add watermark', file);
 		await removeWatermark(page);
 
-		await chooseOnCard(page, 'Add watermark', file);
+		await applyWatermark(page, 'Add watermark', file);
 
 		await expect(watermark(page)).toBeVisible();
 	});
 
 	test('the Remove watermark button only shows when the card has a watermark', async ({ page }) => {
-		await expect(cardButton(page, 'Remove watermark')).toBeHidden();
+		await expect(watermarkButton(page, 'Remove watermark')).toBeHidden();
 
-		await chooseOnCard(page, 'Add watermark', await pngFile(page));
+		await applyWatermark(page, 'Add watermark', await pngFile(page));
 
-		await expect(cardButton(page, 'Remove watermark')).toBeVisible();
+		await expect(watermarkButton(page, 'Remove watermark')).toBeVisible();
 	});
 
 	test('a file that cannot be used shows a message and keeps the watermark', async ({ page }) => {
-		await chooseOnCard(page, 'Add watermark', await pngFile(page));
+		await applyWatermark(page, 'Add watermark', await pngFile(page));
 		await expectWatermarkWidth(page, 40);
 
-		await chooseOnCard(page, 'Change watermark', DAMAGED_PNG);
+		await applyWatermark(page, 'Change watermark', DAMAGED_PNG);
 
-		await expect(page.getByRole('alert')).toHaveText(UNREADABLE_MESSAGE);
+		await expect(formImage(page)).toHaveAccessibleDescription(new RegExp(UNREADABLE_MESSAGE));
+		await expect(formImage(page)).toBeFocused();
 		await expectWatermarkWidth(page, 40);
 	});
 
 	test('choosing a good image clears the message about the last one', async ({ page }) => {
-		await chooseOnCard(page, 'Add watermark', TEXT_FILE);
-		await expect(page.getByRole('alert')).toHaveText(WRONG_TYPE_MESSAGE);
+		await applyWatermark(page, 'Add watermark', TEXT_FILE);
+		await expect(page.getByText(WRONG_TYPE_MESSAGE)).toBeVisible();
 
-		await chooseOnCard(page, 'Add watermark', await pngFile(page));
+		await applyWatermark(page, 'Add watermark', await pngFile(page));
 
 		await expect(watermark(page)).toBeVisible();
 		await expect(page.getByText(WRONG_TYPE_MESSAGE)).toBeHidden();
@@ -292,9 +361,9 @@ test.describe('watermark on a card already made', () => {
 
 	test('the newest image chosen is kept when an earlier one is slower to open', async ({ page }) => {
 		await holdFirstImage(page);
-		await chooseOnCard(page, 'Add watermark', await pngFile(page));
+		await applyWatermark(page, 'Add watermark', await pngFile(page));
 
-		await chooseOnCard(page, 'Add watermark', await pngFile(page, { height: 30, width: 70 }));
+		await applyWatermark(page, 'Add watermark', await pngFile(page, { height: 30, width: 70 }));
 		await expectWatermarkWidth(page, 70);
 		await releaseFirstImage(page);
 
@@ -303,10 +372,12 @@ test.describe('watermark on a card already made', () => {
 
 	test('an image still opening when a new card is made is not put on the new card', async ({ page }) => {
 		await holdFirstImage(page);
-		await chooseOnCard(page, 'Add watermark', await pngFile(page));
+		await applyWatermark(page, 'Add watermark', await pngFile(page));
 
+		await press(watermarkButton(page, 'Clear image'));
 		await page.getByLabel('Title').fill('Second card');
 		await makeCard(page);
+		await confirmReplace(page);
 		await expect(cardTitle(page)).toContainText('Second card');
 		await releaseFirstImage(page);
 
@@ -314,23 +385,13 @@ test.describe('watermark on a card already made', () => {
 	});
 
 	test('the watermark buttons are at least 44 pixels high, so they are easy to tap', async ({ page }) => {
-		await chooseOnCard(page, 'Add watermark', await pngFile(page));
+		await applyWatermark(page, 'Add watermark', await pngFile(page));
 
-		for (const name of ['Change watermark', 'Remove watermark']) {
-			expect((await cardButton(page, name).boundingBox()).height, name).toBeGreaterThanOrEqual(44);
+		for (const name of ['Clear image', 'Change watermark', 'Remove watermark']) {
+			expect((await watermarkButton(page, name).boundingBox()).height, name).toBeGreaterThanOrEqual(44);
 		}
 	});
 });
-
-/**
- * Finds a button in the card section, leaving out the ones in the dialog.
- * @param {import('@playwright/test').Page} page - The app page.
- * @param {string} name - The button's text.
- * @returns {import('@playwright/test').Locator} The button.
- */
-function cardButton(page, name) {
-	return page.locator('.bingo-card').getByRole('button', { name });
-}
 
 /**
  * Finds the title of the card on show.
@@ -351,22 +412,9 @@ function centreOf({ height, width, x, y }) {
 }
 
 /**
- * Presses a button on the card that opens the file picker, and picks a file, the way the user would.
- * @param {import('@playwright/test').Page} page - The app page, showing a card.
- * @param {string} buttonName - 'Add watermark' or 'Change watermark'.
- * @param {{buffer: Buffer, mimeType: string, name: string}} file - The file to pick.
- */
-async function chooseOnCard(page, buttonName, file) {
-	const picker = page.waitForEvent('filechooser');
-
-	await press(cardButton(page, buttonName));
-	await (await picker).setFiles(file);
-}
-
-/**
  * Waits until the watermark shows an image of a given width, which tells one test image from another.
  * @param {import('@playwright/test').Page} page - The app page.
- * @param {number} width - The image file's own width in pixels.
+ * @param {number} width - The saved image's width in pixels, which is at most 1,000.
  */
 async function expectWatermarkWidth(page, width) {
 	await expect(watermark(page)).toBeVisible();
@@ -471,7 +519,7 @@ async function releaseFirstImage(page) {
  * @param {import('@playwright/test').Page} page - The app page, showing a card with a watermark.
  */
 async function removeWatermark(page) {
-	await press(cardButton(page, 'Remove watermark'));
+	await press(watermarkButton(page, 'Remove watermark'));
 	await press(page.getByRole('dialog').getByRole('button', { name: 'Remove watermark' }));
 }
 
@@ -482,4 +530,14 @@ async function removeWatermark(page) {
  */
 function watermark(page) {
 	return page.locator('.card-watermark');
+}
+
+/**
+ * Finds a button under the form's Watermark image box, leaving out the ones in the dialog.
+ * @param {import('@playwright/test').Page} page - The app page.
+ * @param {string} name - The button's text.
+ * @returns {import('@playwright/test').Locator} The button.
+ */
+function watermarkButton(page, name) {
+	return page.locator('.card-form').getByRole('button', { name });
 }

@@ -7,6 +7,7 @@
  * This file is part of Hobby Bingo.
  */
 
+import { isCalendarDate } from '../shared/calendar-date.js';
 import { hasId, isPlainObject, isReadableVersion } from '../shared/record-checks.js';
 
 /**
@@ -16,12 +17,14 @@ import { hasId, isPlainObject, isReadableVersion } from '../shared/record-checks
 export const CARD_FORMAT_VERSION = 1;
 
 /**
- * One square of a card. Later features add their own fields, such as the completion date; fields this version
- * does not know are kept when the card is saved again.
+ * One square of a card. Later features add their own fields; fields this version does not know are kept when the
+ * card is saved again.
  * @typedef {object} Square
  * @property {string} id - The square's unique ID, which stays the same for the life of the card.
  * @property {string} goal - The hobby goal shown in the square.
- * @property {string|null} photoId - The ID of the square's photo record, or null when it has none.
+ * @property {string|null} [completedOn] - The day the square was completed, as YYYY-MM-DD, or null until it is.
+ * @property {string|null} photoId - The ID of the square's photo record, or null when it has none. A completed square
+ *     with no photo is crossed off.
  * @property {string|null} updatedAt - When the square last changed, as an ISO 8601 time, set as the card is saved.
  *     Cloud sync (v3) compares these times to find the squares changed on each device.
  */
@@ -47,7 +50,7 @@ export const CARD_FORMAT_VERSION = 1;
  */
 export function createCard({ goals, ...fields }, createId = () => crypto.randomUUID()) {
 	const id = createId();
-	const squares = goals.map((goal) => ({ goal, id: createId(), photoId: null, updatedAt: null }));
+	const squares = goals.map((goal) => ({ completedOn: null, goal, id: createId(), photoId: null, updatedAt: null }));
 
 	return { ...fields, formatVersion: CARD_FORMAT_VERSION, id, squares };
 }
@@ -65,18 +68,48 @@ function isSameSquare(square, otherSquare) {
 /**
  * Tells whether a value is a card this version of the app can read, from storage or from a data file.
  * @param {*} value - The value to check.
- * @returns {boolean} True when the value has a readable format version, an ID and a list of squares with unique IDs.
+ * @returns {boolean} True when the value has a readable format version, an ID and a list of squares with unique IDs
+ *     and real completion dates.
  */
 export function isValidCard(value) {
 	if (!isPlainObject(value) || !isReadableVersion(value.formatVersion, CARD_FORMAT_VERSION) || !hasId(value)) {
 		return false;
 	}
 
-	if (!Array.isArray(value.squares) || !value.squares.every((square) => isPlainObject(square) && hasId(square))) {
+	if (!Array.isArray(value.squares) || !value.squares.every(isValidSquare)) {
 		return false;
 	}
 
 	return new Set(value.squares.map((square) => square.id)).size === value.squares.length;
+}
+
+/**
+ * Tells whether a value is a square this version of the app can read.
+ * @param {*} value - The value to check.
+ * @returns {boolean} True when the value has an ID, and either a real completion date or none.
+ */
+function isValidSquare(value) {
+	return isPlainObject(value) && hasId(value) && ((value.completedOn ?? null) === null || isCalendarDate(value.completedOn));
+}
+
+/**
+ * Finds the time a card's squares last changed.
+ * @param {Card} card - The card.
+ * @returns {string} The latest change time, or empty text when no square has one.
+ */
+function lastChangeTime(card) {
+	// ISO 8601 times sort as text in time order.
+	return card.squares.map((square) => square.updatedAt ?? '').sort().at(-1) ?? '';
+}
+
+/**
+ * Picks the card to open: the one used most recently. Version 1 shows one card, but more than one can be saved, for
+ * example when the app is open in two tabs.
+ * @param {Card[]} cards - The saved cards.
+ * @returns {Card|null} The card whose squares changed last, or null when there are no cards.
+ */
+export function latestCard(cards) {
+	return cards.reduce((latest, card) => (latest && lastChangeTime(latest) >= lastChangeTime(card) ? latest : card), null);
 }
 
 /**
@@ -120,6 +153,22 @@ export function stampChangedSquares(card, savedCard, now) {
 
 		return savedSquare && isSameSquare(square, savedSquare) ? { ...square } : { ...square, updatedAt: savedAt };
 	});
+
+	return { ...card, squares };
+}
+
+/**
+ * Gives a copy of a card with one square marked complete (FR-9, FR-10). A square that is already complete stays as
+ * it is, so a mark made in another tab is never lost.
+ * @param {Card} card - The card.
+ * @param {string} squareId - The square's ID.
+ * @param {object} completion - How the square was completed.
+ * @param {string} completion.completedOn - The completion date, as YYYY-MM-DD.
+ * @param {string|null} [completion.photoId] - The ID of the square's photo record. Left out when it is crossed off.
+ * @returns {Card} The changed card. The card passed in is left unchanged.
+ */
+export function withCompletedSquare(card, squareId, { completedOn, photoId = null }) {
+	const squares = card.squares.map((square) => (square.id === squareId && !square.completedOn ? { ...square, completedOn, photoId } : square));
 
 	return { ...card, squares };
 }

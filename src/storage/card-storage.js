@@ -50,12 +50,7 @@ function createStores(database) {
  * @throws {DOMException} If the browser blocks storage or the delete fails. Nothing is deleted then.
  */
 export async function deleteCard(cardId) {
-	await withTransaction('readwrite', async (transaction) => {
-		const card = await requestResult(transaction.objectStore(CARD_STORE).get(cardId));
-
-		transaction.objectStore(CARD_STORE).delete(cardId);
-		listPhotoIds(card ?? null).forEach((photoId) => transaction.objectStore(PHOTO_STORE).delete(photoId));
-	});
+	await withTransaction('readwrite', (transaction) => removeCard(transaction, cardId));
 }
 
 /**
@@ -140,53 +135,47 @@ async function runWork(transaction, work) {
 }
 
 /**
+ * Deletes a card and its photos within a transaction.
+ * @param {IDBTransaction} transaction - A readwrite transaction over both stores.
+ * @param {string} cardId - The card's ID. Nothing happens if there is no such card.
+ */
+async function removeCard(transaction, cardId) {
+	const card = await requestResult(transaction.objectStore(CARD_STORE).get(cardId));
+
+	transaction.objectStore(CARD_STORE).delete(cardId);
+	listPhotoIds(card ?? null).forEach((photoId) => transaction.objectStore(PHOTO_STORE).delete(photoId));
+}
+
+/**
  * Saves a whole card, replacing the saved copy, and stamps each new or changed square with the save time.
  * Photos the saved copy used and the new card no longer does are deleted in the same transaction, after the new card
- * is written, so they are only removed if the card that replaces them is saved. Save new photos with savePhoto first.
+ * is written, so they are only removed if the card that replaces them is saved.
  * @param {import('../card/card-format.js').Card} card - The card to save.
  * @param {object} [options] - Save options.
  * @param {Date} [options.now] - The time of the save. Defaults to the current time.
+ * @param {import('../photo/photo-format.js').Photo[]} [options.photos] - New photos the card uses, saved with it.
+ * @param {string|null} [options.replacesCardId] - The ID of a card this one takes the place of. It is deleted, with
+ *     its photos, once the new card is written. Ask the user to confirm first.
  * @returns {Promise<import('../card/card-format.js').Card>} The card as saved, with its squares' change times.
- * @throws {TypeError} If the card is not valid. Nothing is saved then.
+ * @throws {TypeError} If the card or a photo is not valid. Nothing is saved then.
  * @throws {DOMException} If the browser blocks storage or it is full. The saved copy is left as it was.
  */
-export async function saveCard(card, { now = new Date() } = {}) {
+export async function saveCard(card, { now = new Date(), photos = [], replacesCardId = null } = {}) {
 	if (!isValidCard(card)) {
 		throw new TypeError('The card is not valid, so it was not saved.');
 	}
 
-	return withTransaction('readwrite', async (transaction) => {
-		const cardStore = transaction.objectStore(CARD_STORE);
-		const savedCard = (await requestResult(cardStore.get(card.id))) ?? null;
-		const stampedCard = stampChangedSquares(card, savedCard, now);
-		const keptPhotoIds = new Set(listPhotoIds(stampedCard));
+	const storedPhotos = await toStoredPhotos(photos);
 
-		cardStore.put(stampedCard);
-		listPhotoIds(savedCard)
-			.filter((photoId) => !keptPhotoIds.has(photoId))
-			.forEach((photoId) => transaction.objectStore(PHOTO_STORE).delete(photoId));
+	return withTransaction('readwrite', async (transaction) => {
+		const savedCard = (await requestResult(transaction.objectStore(CARD_STORE).get(card.id))) ?? null;
+		const stampedCard = writeCard(transaction, { card: stampChangedSquares(card, savedCard, now), savedCard, storedPhotos });
+
+		if (replacesCardId !== null && replacesCardId !== card.id) {
+			await removeCard(transaction, replacesCardId);
+		}
 
 		return stampedCard;
-	});
-}
-
-/**
- * Saves a photo on its own, apart from the card that will use it.
- * @param {import('../photo/photo-format.js').Photo} photo - The photo to save.
- * @returns {Promise<void>} Settles once the photo is saved.
- * @throws {TypeError} If the photo is not valid. Nothing is saved then.
- * @throws {DOMException} If the browser blocks storage or it is full.
- */
-export async function savePhoto(photo) {
-	if (!isValidPhoto(photo)) {
-		throw new TypeError('The photo is not valid, so it was not saved.');
-	}
-
-	// The bytes are read before the transaction starts, because a transaction ends while it waits on anything else.
-	const storedPhoto = await toStoredPhoto(photo);
-
-	await withTransaction('readwrite', (transaction) => {
-		transaction.objectStore(PHOTO_STORE).put(storedPhoto);
 	});
 }
 
@@ -200,6 +189,21 @@ async function toStoredPhoto({ blob, ...fields }) {
 }
 
 /**
+ * Checks photos and converts them to the form kept in the database. Call this before starting a transaction, because
+ * a transaction ends while it waits on anything other than its own requests, such as reading an image's bytes.
+ * @param {import('../photo/photo-format.js').Photo[]} photos - The photos.
+ * @returns {Promise<StoredPhoto[]>} The photos with their images as bytes.
+ * @throws {TypeError} If a photo is not valid.
+ */
+async function toStoredPhotos(photos) {
+	if (!photos.every(isValidPhoto)) {
+		throw new TypeError('The photo is not valid, so it was not saved.');
+	}
+
+	return Promise.all(photos.map(toStoredPhoto));
+}
+
+/**
  * Waits for a transaction to finish. A transaction is all or nothing: if any part fails, none of it is saved.
  * @param {IDBTransaction} transaction - The transaction.
  * @returns {Promise<void>} Settles once every change in the transaction is written.
@@ -208,6 +212,35 @@ function transactionDone(transaction) {
 	return new Promise((resolve, reject) => {
 		transaction.oncomplete = () => resolve();
 		transaction.onabort = () => reject(transaction.error ?? new DOMException('The save was cancelled.', 'AbortError'));
+	});
+}
+
+/**
+ * Changes a saved card. The change is made to the copy in storage, read in the same transaction, rather than to the
+ * copy on screen, so progress saved from another tab is kept.
+ * @param {string} cardId - The card's ID.
+ * @param {function(import('../card/card-format.js').Card): import('../card/card-format.js').Card} changeCard - Gives
+ *     the changed card. It must not be async.
+ * @param {object} [options] - Save options.
+ * @param {Date} [options.now] - The time of the save. Defaults to the current time.
+ * @param {import('../photo/photo-format.js').Photo[]} [options.photos] - New photos for the card. One the changed card
+ *     does not use is not saved.
+ * @returns {Promise<import('../card/card-format.js').Card>} The card as saved.
+ * @throws {TypeError} If a photo is not valid. Nothing is saved then.
+ * @throws {DOMException} NotFoundError if the card is no longer saved or cannot be read, or another error if the
+ *     browser blocks storage or it is full. The saved copy is left as it was.
+ */
+export async function updateCard(cardId, changeCard, { now = new Date(), photos = [] } = {}) {
+	const storedPhotos = await toStoredPhotos(photos);
+
+	return withTransaction('readwrite', async (transaction) => {
+		const savedCard = await requestResult(transaction.objectStore(CARD_STORE).get(cardId));
+
+		if (!isValidCard(savedCard)) {
+			throw new DOMException('The card is no longer saved.', 'NotFoundError');
+		}
+
+		return writeCard(transaction, { card: stampChangedSquares(changeCard(savedCard), savedCard, now), savedCard, storedPhotos });
 	});
 }
 
@@ -231,4 +264,26 @@ async function withTransaction(mode, work) {
 	finally {
 		database.close();
 	}
+}
+
+/**
+ * Writes a card with its new photos, then deletes the photos it no longer uses.
+ * @param {IDBTransaction} transaction - A readwrite transaction over both stores.
+ * @param {object} changes - What to write.
+ * @param {import('../card/card-format.js').Card} changes.card - The card to write.
+ * @param {import('../card/card-format.js').Card|null} changes.savedCard - The copy it replaces, if there is one.
+ * @param {StoredPhoto[]} changes.storedPhotos - New photos. One the card does not use is not written.
+ * @returns {import('../card/card-format.js').Card} The card written.
+ */
+function writeCard(transaction, { card, savedCard, storedPhotos }) {
+	const photoStore = transaction.objectStore(PHOTO_STORE);
+	const usedPhotoIds = new Set(listPhotoIds(card));
+
+	storedPhotos.filter(({ id }) => usedPhotoIds.has(id)).forEach((storedPhoto) => photoStore.put(storedPhoto));
+	transaction.objectStore(CARD_STORE).put(card);
+	listPhotoIds(savedCard)
+		.filter((photoId) => !usedPhotoIds.has(photoId))
+		.forEach((photoId) => photoStore.delete(photoId));
+
+	return card;
 }

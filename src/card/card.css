@@ -75,26 +75,21 @@
  * (the page is lang="en"), and broken anywhere as a last resort, so a goal never spills out of a narrow square.
  */
 .card-square {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	aspect-ratio: 1;
-	padding: 0.125rem 0;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
 	border: 0.0625rem solid var(--colour-border);
 	border-radius: 0.375rem;
 	background-color: var(--colour-surface);
-	font-size: clamp(0.75rem, 0.5rem + 1.2vw, 1rem);
-	line-height: 1.2;
-	text-align: center;
-	-webkit-hyphens: auto;
-	hyphens: auto;
-	overflow-wrap: anywhere;
 }
 
-/* Lifts the goal above the watermark, which is drawn over the square's background. */
-.card-square-goal {
-	position: relative;
-	z-index: 1;
+/*
+ * Gives each square its shape, in the same place as the button that fills it. The taller of the two sets the height: an
+ * aspect-ratio on the square itself let a goal with a date banner under it spill out of a narrow square.
+ */
+.card-square::before {
+	grid-area: 1 / 1;
+	aspect-ratio: 1;
+	content: '';
 }
 
 /* Phones from 22.5rem up have room for the board to keep inside the page's padding, with wider gaps. */
@@ -114,9 +109,5 @@
 @media (min-width: 48rem) {
 	.bingo-card-grid {
 		gap: 0.5rem;
-	}
-
-	.card-square {
-		padding: 0.5rem;
 	}
 }

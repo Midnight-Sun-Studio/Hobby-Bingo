@@ -11,6 +11,7 @@ import { expect, test } from '@playwright/test';
 
 import { NAME_MAX_LENGTH, TITLE_MAX_LENGTH } from '../../src/card/card-details.js';
 import { DEFAULT_GOALS } from '../../src/card/default-goals.js';
+import { confirmReplace } from './card-actions.js';
 import { cardSquares } from './card-squares.js';
 import { press } from './press.js';
 
@@ -48,6 +49,7 @@ test.describe('card generation', () => {
 
 	test('the squares are laid out as 5 rows of 5', async ({ page }) => {
 		await makeCard(page, { title: 'My Models' });
+		await expect(cardSquares(page)).toHaveCount(25);
 
 		const boxes = await cardSquares(page).evaluateAll((squareEls) => squareEls.map((squareEl) => {
 			const box = squareEl.getBoundingClientRect();
@@ -67,6 +69,7 @@ test.describe('card generation', () => {
 
 	test('the centre square looks like every other square', async ({ page }) => {
 		await makeCard(page, { title: 'My Models' });
+		await expect(cardSquares(page)).toHaveCount(25);
 
 		const looks = await cardSquares(page).evaluateAll((squareEls) => squareEls.map((squareEl) => {
 			const style = getComputedStyle(squareEl);
@@ -79,6 +82,7 @@ test.describe('card generation', () => {
 
 	test('every goal on the card appears within its range', async ({ page }) => {
 		await makeCard(page, { title: 'My Models' });
+		await expect(cardSquares(page)).toHaveCount(25);
 
 		const goals = await cardSquares(page).locator('.card-square-goal').allTextContents();
 
@@ -151,8 +155,11 @@ test.describe('card generation', () => {
 
 	test('making another card replaces the one shown', async ({ page }) => {
 		await makeCard(page, { title: 'First card' });
+		// Focus moves to the new card's title once it is saved, so typing must wait for that, as a person would.
+		await expect(cardTitle(page)).toBeFocused();
 
 		await makeCard(page, { title: 'Second card' });
+		await confirmReplace(page);
 
 		await expect(cardTitle(page)).toHaveText('Second card 2027');
 		await expect(cardSquares(page)).toHaveCount(25);
@@ -211,6 +218,7 @@ test.describe('card generation', () => {
 	test('the card fits the narrowest phone without scrolling sideways', async ({ page }) => {
 		await page.setViewportSize({ height: 568, width: 320 });
 		await makeCard(page, { title: 'My Models' });
+		await expect(cardSquares(page)).toHaveCount(25);
 
 		const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
@@ -245,6 +253,8 @@ function cardTitle(page) {
  * @param {import('@playwright/test').Page} page - The app page, showing a card.
  */
 async function expectLegibleSquares(page) {
+	await expect(cardSquares(page)).toHaveCount(25);
+
 	const squares = await cardSquares(page).evaluateAll((squareEls) => squareEls.map((squareEl) => ({
 		fontPx: Number.parseFloat(getComputedStyle(squareEl.querySelector('.card-square-goal')).fontSize),
 		overflowX: squareEl.scrollWidth - squareEl.clientWidth,

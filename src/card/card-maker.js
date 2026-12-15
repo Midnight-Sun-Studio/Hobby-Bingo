@@ -2,21 +2,53 @@
  * Copyright (c) 2026 Midnight Sun Studio
  *
  * File:        card-maker.js
- * Description: Connects the Make a card form to card generation: offers the years, checks the details and shows the new card.
+ * Description: Connects the Make a card form to card generation: offers the years, checks the details, then saves and shows the new card.
  *
  * This file is part of Hobby Bingo.
  */
 
-import { CARD_DETAIL_ERRORS } from '../strings/en.js';
-import { startWatermarkControls } from '../watermark/watermark-controls.js';
-import { WATERMARK_TYPES } from '../watermark/watermark-file.js';
+import { askDialog } from '../shared/ask-dialog.js';
+import { showFieldError } from '../shared/field-error.js';
+import { CARD_DETAIL_ERRORS, SAVE_ERRORS } from '../strings/en.js';
 import { readWatermark } from '../watermark/watermark-reader.js';
 import { cardYearChoices, defaultCardYear, NAME_MAX_LENGTH, readCardDetails, TITLE_MAX_LENGTH } from './card-details.js';
+import { withWatermark } from './card-format.js';
 import { generateCard } from './card-generator.js';
-import { showCard } from './card-view.js';
+import { saveNewCard } from './card-saver.js';
 
 // The form's fields in the order they appear, so focus goes to the first one with a problem.
 const FIELD_NAMES = ['title', 'year', 'name', 'watermark'];
+// The value of the dialog's Replace card button, which the dialog reports when it closes.
+const REPLACE_ANSWER = 'replace';
+
+/**
+ * Makes a card, saves it and shows it. When a card is already on show, it asks before replacing it.
+ * @param {import('./card-details.js').CardDetails} details - The new card's details.
+ * @param {import('../photo/photo-format.js').Photo|null} watermark - Its watermark image, or null.
+ * @param {import('./card-panel.js').CardPanel} cardPanel - Shows the card.
+ * @param {HTMLDialogElement} replaceDialogEl - The dialog that asks before a card is replaced.
+ * @returns {Promise<string|null>} A code from SAVE_ERRORS, or null when the card was made or the user kept the old one.
+ */
+async function makeCard(details, watermark, cardPanel, replaceDialogEl) {
+	if (cardPanel.cardId && await askDialog(replaceDialogEl) !== REPLACE_ANSWER) {
+		return null;
+	}
+
+	const newCard = withWatermark(generateCard(details), watermark?.id ?? null);
+	const { card, errorCode } = await saveNewCard(newCard, watermark, cardPanel.cardId);
+
+	if (errorCode) {
+		return errorCode;
+	}
+
+	const showing = cardPanel.show(card);
+
+	// The title is there at once, so focus does not wait for the watermark to load.
+	document.getElementById('bingo-card-title').focus();
+	await showing;
+
+	return null;
+}
 
 /**
  * Fills the year list with the years a card can be for, and chooses one.
@@ -38,43 +70,24 @@ function offerYears(yearEl, years, chosenYear) {
 }
 
 /**
- * Shows a field's problem under it, or clears it, and marks the field as invalid for screen readers.
- * @param {HTMLFormElement} formEl - The Make a card form.
- * @param {string} fieldName - One of FIELD_NAMES.
- * @param {string} [errorCode] - The problem code, left out when the field has no problem.
- */
-function showError(formEl, fieldName, errorCode) {
-	const fieldEl = formEl.elements[fieldName];
-	const errorEl = document.getElementById(`card-${fieldName}-error`);
-
-	errorEl.textContent = errorCode ? CARD_DETAIL_ERRORS[fieldName][errorCode] : '';
-	errorEl.hidden = !errorCode;
-
-	if (errorCode) {
-		fieldEl.setAttribute('aria-invalid', 'true');
-	}
-	else {
-		fieldEl.removeAttribute('aria-invalid');
-	}
-}
-
-/**
  * Starts the Make a card form: offers this year and next, starting on next year in December, and on Make card
  * either shows what needs fixing or makes a new card and shows it in place of any card shown before.
  * @param {object} elements - The page elements the card maker uses.
- * @param {HTMLElement} elements.cardEl - The section that shows the card.
  * @param {HTMLFormElement} elements.formEl - The Make a card form.
- * @param {HTMLTemplateElement} elements.squareTemplateEl - The template holding one empty square.
- * @param {HTMLDialogElement} elements.watermarkDialogEl - The dialog that asks before a watermark is removed.
+ * @param {HTMLDialogElement} elements.replaceDialogEl - The dialog that asks before a card is replaced.
+ * @param {import('./card-panel.js').CardPanel} cardPanel - Shows the card.
+ * @param {Promise<void>} opening - Settles once any saved card is on show, so it is never replaced without asking. It
+ *     must not reject.
  * @param {Date} [now] - The current time, which sets the years on offer and the one chosen first. Defaults to now.
  */
-export function startCardMaker({ cardEl, formEl, squareTemplateEl, watermarkDialogEl }, now = new Date()) {
+export function startCardMaker({ formEl, replaceDialogEl }, cardPanel, opening, now = new Date()) {
+	const saveErrorEl = formEl.querySelector('.card-save-error');
 	const years = cardYearChoices(now);
-	const setWatermark = startWatermarkControls(cardEl, watermarkDialogEl);
+	// True while a new card is being saved, so a second press cannot make two.
+	let isMaking = false;
 	// Counts the presses of Make card, so only the latest makes a card if an image is slow to open.
 	let pressCount = 0;
 
-	startWatermarkField(formEl.elements.watermark, formEl.querySelector('.card-watermark-clear'), () => showError(formEl, 'watermark'));
 	offerYears(formEl.elements.year, years, defaultCardYear(now));
 	// The limits live in card-details.js, so the boxes stop at the same lengths the checks allow.
 	formEl.elements.title.maxLength = TITLE_MAX_LENGTH;
@@ -82,12 +95,18 @@ export function startCardMaker({ cardEl, formEl, squareTemplateEl, watermarkDial
 
 	formEl.addEventListener('submit', async (event) => {
 		event.preventDefault();
+
+		if (isMaking) {
+			return;
+		}
+
 		pressCount += 1;
+		saveErrorEl.hidden = true;
 
 		const thisPress = pressCount;
 		const entered = { name: formEl.elements.name.value, title: formEl.elements.title.value, year: formEl.elements.year.value };
 		const { details, errors: detailErrors } = readCardDetails(entered, years);
-		const { errorCode, photo } = await readWatermark(formEl.elements.watermark.files[0]);
+		const [{ errorCode, photo }] = await Promise.all([readWatermark(formEl.elements.watermark.files[0]), opening]);
 
 		if (thisPress !== pressCount) {
 			return;
@@ -96,39 +115,23 @@ export function startCardMaker({ cardEl, formEl, squareTemplateEl, watermarkDial
 		const errors = errorCode ? { ...detailErrors, watermark: errorCode } : detailErrors;
 		const firstProblem = FIELD_NAMES.find((fieldName) => errors[fieldName]);
 
-		FIELD_NAMES.forEach((fieldName) => showError(formEl, fieldName, errors[fieldName]));
+		FIELD_NAMES.forEach((fieldName) => {
+			const code = errors[fieldName];
+
+			showFieldError(formEl.elements[fieldName], code ? CARD_DETAIL_ERRORS[fieldName][code] : null);
+		});
 
 		if (firstProblem) {
 			formEl.elements[firstProblem].focus();
 			return;
 		}
 
-		const card = generateCard(details);
+		isMaking = true;
 
-		showCard(cardEl, card, squareTemplateEl);
-		setWatermark(card, photo);
-		cardEl.querySelector('.bingo-card-title').focus();
-	});
-}
+		const saveErrorCode = await makeCard(details, photo, cardPanel, replaceDialogEl);
 
-/**
- * Starts the form's watermark box: limits the file picker to images that can be used, and offers Clear image while
- * one is chosen, because not every browser lets a chosen file be taken back.
- * @param {HTMLInputElement} inputEl - The file box.
- * @param {HTMLButtonElement} clearEl - The Clear image button.
- * @param {function(): void} onClear - Called once the image has been cleared, to clear its error.
- */
-function startWatermarkField(inputEl, clearEl, onClear) {
-	const updateClear = () => {
-		clearEl.hidden = inputEl.files.length === 0;
-	};
-
-	inputEl.accept = WATERMARK_TYPES.join(',');
-	inputEl.addEventListener('change', updateClear);
-	clearEl.addEventListener('click', () => {
-		inputEl.value = '';
-		updateClear();
-		onClear();
-		inputEl.focus();
+		isMaking = false;
+		saveErrorEl.textContent = saveErrorCode ? SAVE_ERRORS[saveErrorCode] : '';
+		saveErrorEl.hidden = !saveErrorCode;
 	});
 }

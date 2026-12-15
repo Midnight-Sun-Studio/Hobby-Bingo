@@ -68,12 +68,11 @@ test.describe('card storage', () => {
 		const result = await page.evaluate(async () => {
 			const { createCard } = await import(new URL('card/card-format.js', document.baseURI).href);
 			const { createPhoto } = await import(new URL('photo/photo-format.js', document.baseURI).href);
-			const { loadCards, loadPhoto, savePhoto, saveCard } = await import(new URL('storage/card-storage.js', document.baseURI).href);
+			const { loadCards, loadPhoto, saveCard } = await import(new URL('storage/card-storage.js', document.baseURI).href);
 			const photo = createPhoto(new Blob([new Uint8Array([1, 2, 3])], { type: 'image/jpeg' }));
 			const card = createCard({ goals: ['Terrain Piece'] });
 
-			await savePhoto(photo);
-			await saveCard({ ...card, squares: [{ ...card.squares[0], photoId: photo.id }] });
+			await saveCard({ ...card, squares: [{ ...card.squares[0], photoId: photo.id }] }, { photos: [photo] });
 
 			const [storedCard] = await loadCards();
 			const storedPhoto = await loadPhoto(photo.id);
@@ -107,26 +106,28 @@ test.describe('card storage', () => {
 		const result = await page.evaluate(async () => {
 			const { createCard } = await import(new URL('card/card-format.js', document.baseURI).href);
 			const { createPhoto } = await import(new URL('photo/photo-format.js', document.baseURI).href);
-			const { loadPhoto, savePhoto, saveCard } = await import(new URL('storage/card-storage.js', document.baseURI).href);
+			const { loadPhoto, saveCard } = await import(new URL('storage/card-storage.js', document.baseURI).href);
 			const oldPhoto = createPhoto(new Blob(['old'], { type: 'image/jpeg' }));
 			const newPhoto = createPhoto(new Blob(['new'], { type: 'image/jpeg' }));
 			const card = createCard({ goals: ['Terrain Piece'] });
 			const withSquarePhoto = (photoId) => ({ ...card, squares: [{ ...card.squares[0], photoId }] });
 
-			await savePhoto(oldPhoto);
-			await saveCard(withSquarePhoto(oldPhoto.id));
-			await savePhoto(newPhoto);
-			const isOldKeptBeforeSave = (await loadPhoto(oldPhoto.id)) !== null;
-			await saveCard(withSquarePhoto(newPhoto.id));
+			await saveCard(withSquarePhoto(oldPhoto.id), { photos: [oldPhoto] });
+			// A function cannot be stored, so the browser refuses the write part way through this save.
+			const hasFailed = await saveCard({ ...withSquarePhoto(newPhoto.id), extra: () => {} }, { photos: [newPhoto] })
+				.then(() => false, () => true);
+			const isOldKeptAfterFailure = (await loadPhoto(oldPhoto.id)) !== null;
+			await saveCard(withSquarePhoto(newPhoto.id), { photos: [newPhoto] });
 
 			return {
+				hasFailed,
 				isNewKept: (await loadPhoto(newPhoto.id)) !== null,
+				isOldKeptAfterFailure,
 				isOldKeptAfterSave: (await loadPhoto(oldPhoto.id)) !== null,
-				isOldKeptBeforeSave,
 			};
 		});
 
-		expect(result).toEqual({ isNewKept: true, isOldKeptAfterSave: false, isOldKeptBeforeSave: true });
+		expect(result).toEqual({ hasFailed: true, isNewKept: true, isOldKeptAfterFailure: true, isOldKeptAfterSave: false });
 	});
 
 	test('a card that is not valid is refused and the saved card is left as it was', async ({ page }) => {
@@ -151,10 +152,11 @@ test.describe('card storage', () => {
 
 	test('a photo that is not valid is refused', async ({ page }) => {
 		const errorName = await page.evaluate(async () => {
-			const { savePhoto } = await import(new URL('storage/card-storage.js', document.baseURI).href);
+			const { createCard } = await import(new URL('card/card-format.js', document.baseURI).href);
+			const { saveCard } = await import(new URL('storage/card-storage.js', document.baseURI).href);
 
 			try {
-				await savePhoto({ formatVersion: 1, id: 'photo-1', blob: 'not an image' });
+				await saveCard(createCard({ goals: ['Terrain Piece'] }), { photos: [{ formatVersion: 1, id: 'photo-1', blob: 'not an image' }] });
 				return null;
 			}
 			catch (error) {
@@ -169,18 +171,107 @@ test.describe('card storage', () => {
 		const result = await page.evaluate(async () => {
 			const { createCard } = await import(new URL('card/card-format.js', document.baseURI).href);
 			const { createPhoto } = await import(new URL('photo/photo-format.js', document.baseURI).href);
-			const { deleteCard, loadCards, loadPhoto, savePhoto, saveCard } = await import(new URL('storage/card-storage.js', document.baseURI).href);
+			const { deleteCard, loadCards, loadPhoto, saveCard } = await import(new URL('storage/card-storage.js', document.baseURI).href);
 			const photo = createPhoto(new Blob(['photo'], { type: 'image/jpeg' }));
 			const card = createCard({ goals: ['Terrain Piece'] });
 
-			await savePhoto(photo);
-			await saveCard({ ...card, squares: [{ ...card.squares[0], photoId: photo.id }] });
+			await saveCard({ ...card, squares: [{ ...card.squares[0], photoId: photo.id }] }, { photos: [photo] });
 			await deleteCard(card.id);
 
 			return { cardCount: (await loadCards()).length, photo: await loadPhoto(photo.id) };
 		});
 
 		expect(result).toEqual({ cardCount: 0, photo: null });
+	});
+
+	test('a card and its new photos are saved together', async ({ page }) => {
+		const isPhotoSaved = await page.evaluate(async () => {
+			const { createCard } = await import(new URL('card/card-format.js', document.baseURI).href);
+			const { createPhoto } = await import(new URL('photo/photo-format.js', document.baseURI).href);
+			const { loadPhoto, saveCard } = await import(new URL('storage/card-storage.js', document.baseURI).href);
+			const photo = createPhoto(new Blob(['photo'], { type: 'image/jpeg' }));
+
+			await saveCard({ ...createCard({ goals: ['Terrain Piece'] }), watermarkPhotoId: photo.id }, { photos: [photo] });
+
+			return (await loadPhoto(photo.id)) !== null;
+		});
+
+		expect(isPhotoSaved).toBe(true);
+	});
+
+	test('a card that takes the place of another removes the old card and its photos', async ({ page }) => {
+		const result = await page.evaluate(async () => {
+			const { createCard } = await import(new URL('card/card-format.js', document.baseURI).href);
+			const { createPhoto } = await import(new URL('photo/photo-format.js', document.baseURI).href);
+			const { loadCards, loadPhoto, saveCard } = await import(new URL('storage/card-storage.js', document.baseURI).href);
+			const photo = createPhoto(new Blob(['photo'], { type: 'image/jpeg' }));
+			const oldCard = await saveCard({ ...createCard({ goals: [], title: 'Old' }), watermarkPhotoId: photo.id }, { photos: [photo] });
+
+			await saveCard(createCard({ goals: [], title: 'New' }), { replacesCardId: oldCard.id });
+
+			return { photo: await loadPhoto(photo.id), titles: (await loadCards()).map((card) => card.title) };
+		});
+
+		expect(result).toEqual({ photo: null, titles: ['New'] });
+	});
+
+	test('a card that cannot be saved leaves the card it would replace as it was', async ({ page }) => {
+		const result = await page.evaluate(async () => {
+			const { createCard } = await import(new URL('card/card-format.js', document.baseURI).href);
+			const { loadCards, saveCard } = await import(new URL('storage/card-storage.js', document.baseURI).href);
+			const oldCard = await saveCard(createCard({ goals: [], title: 'Old' }));
+			// A function cannot be stored, so the browser refuses the write part way through the save.
+			const unstorable = { ...createCard({ goals: [], title: 'New' }), extra: () => {} };
+			const hasFailed = await saveCard(unstorable, { replacesCardId: oldCard.id }).then(() => false, () => true);
+
+			return { hasFailed, titles: (await loadCards()).map((card) => card.title) };
+		});
+
+		expect(result).toEqual({ hasFailed: true, titles: ['Old'] });
+	});
+
+	test('changing a card starts from the saved copy, so progress made in another tab is kept', async ({ page }) => {
+		const dates = await page.evaluate(async () => {
+			const { createCard, withCompletedSquare } = await import(new URL('card/card-format.js', document.baseURI).href);
+			const { loadCards, saveCard, updateCard } = await import(new URL('storage/card-storage.js', document.baseURI).href);
+			const { id, squares } = await saveCard(createCard({ goals: ['Terrain Piece', 'Any Model'] }));
+
+			await Promise.all([
+				updateCard(id, (card) => withCompletedSquare(card, squares[0].id, { completedOn: '2027-01-01' })),
+				updateCard(id, (card) => withCompletedSquare(card, squares[1].id, { completedOn: '2027-02-02' })),
+			]);
+
+			return (await loadCards())[0].squares.map((square) => square.completedOn);
+		});
+
+		expect(dates).toEqual(['2027-01-01', '2027-02-02']);
+	});
+
+	test('changing a card that is no longer saved is refused', async ({ page }) => {
+		const result = await page.evaluate(async () => {
+			const { loadCards, updateCard } = await import(new URL('storage/card-storage.js', document.baseURI).href);
+			const errorName = await updateCard('no-such-card', (card) => card).then(() => null, (error) => error.name);
+
+			return { cardCount: (await loadCards()).length, errorName };
+		});
+
+		expect(result).toEqual({ cardCount: 0, errorName: 'NotFoundError' });
+	});
+
+	test('a new photo the changed card does not use is not saved', async ({ page }) => {
+		const photo = await page.evaluate(async () => {
+			const { createCard } = await import(new URL('card/card-format.js', document.baseURI).href);
+			const { createPhoto } = await import(new URL('photo/photo-format.js', document.baseURI).href);
+			const { loadPhoto, saveCard, updateCard } = await import(new URL('storage/card-storage.js', document.baseURI).href);
+			const unused = createPhoto(new Blob(['photo'], { type: 'image/jpeg' }));
+			const { id } = await saveCard(createCard({ goals: ['Terrain Piece'] }));
+
+			await updateCard(id, (card) => card, { photos: [unused] });
+
+			return loadPhoto(unused.id);
+		});
+
+		expect(photo).toBeNull();
 	});
 
 	test('a stored card this version cannot read is skipped instead of stopping the others loading', async ({ page }) => {
@@ -215,11 +306,10 @@ test.describe('card storage', () => {
 		await page.evaluate(async () => {
 			const { createCard } = await import(new URL('card/card-format.js', document.baseURI).href);
 			const { createPhoto } = await import(new URL('photo/photo-format.js', document.baseURI).href);
-			const { loadCards, loadPhoto, savePhoto, saveCard } = await import(new URL('storage/card-storage.js', document.baseURI).href);
+			const { loadCards, loadPhoto, saveCard } = await import(new URL('storage/card-storage.js', document.baseURI).href);
 			const photo = createPhoto(new Blob(['photo'], { type: 'image/jpeg' }));
 
-			await savePhoto(photo);
-			await saveCard(createCard({ goals: ['Terrain Piece'] }));
+			await saveCard({ ...createCard({ goals: ['Terrain Piece'] }), watermarkPhotoId: photo.id }, { photos: [photo] });
 			await loadCards();
 			await loadPhoto(photo.id);
 		});

@@ -1,0 +1,171 @@
+/*
+ * Hobby Bingo square: the button that fills each square, its cross or photo, its date banner and the dialog it opens.
+ */
+
+/*
+ * A square on the card, and the enlarged one a photo is cropped in. The date banner takes the bottom row and everything
+ * else has the row above it.
+ */
+.square-button,
+.photo-crop-frame {
+	position: relative;
+	display: grid;
+	grid-template-rows: minmax(min-content, 1fr) auto;
+	grid-template-columns: minmax(0, 1fr);
+}
+
+/*
+ * The button fills the square. It has no background of its own, so the watermark shows behind its goal. Its text wraps
+ * and hyphenates as card.css describes.
+ */
+.square-button {
+	grid-area: 1 / 1;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 0.3125rem;
+	background-color: transparent;
+	color: inherit;
+	font: inherit;
+	font-size: clamp(0.75rem, 0.5rem + 1.2vw, 1rem);
+	line-height: 1.2;
+	text-align: center;
+	-webkit-hyphens: auto;
+	hyphens: auto;
+	overflow-wrap: anywhere;
+	cursor: pointer;
+}
+
+.square-button:hover {
+	background-color: var(--colour-surface-hover);
+}
+
+/* Lifts the outline above the squares beside it. */
+.square-button:focus-visible {
+	z-index: 2;
+}
+
+/* The goal is lifted above the watermark. */
+.card-square-goal {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0.125rem 0;
+}
+
+/*
+ * The cross is drawn corner to corner behind the goal, which stays readable over it: tests/unit/base/theme-colours.test.js
+ * checks this opacity. Downloaded card images must use the same values.
+ */
+.square-button[data-mark='cross']::before {
+	--cross-edge: calc(50% - 0.125rem);
+	--cross-far-edge: calc(50% + 0.125rem);
+
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	background-image:
+		linear-gradient(to top right, transparent var(--cross-edge), var(--colour-accent) var(--cross-edge), var(--colour-accent) var(--cross-far-edge), transparent var(--cross-far-edge)),
+		linear-gradient(to bottom right, transparent var(--cross-edge), var(--colour-accent) var(--cross-edge), var(--colour-accent) var(--cross-far-edge), transparent var(--cross-far-edge));
+	content: '';
+	opacity: 0.35;
+}
+
+/*
+ * An outline in the square's own colour, because a cross over a light watermark leaves too little contrast in the dark
+ * theme. It is made of shadows on every side of the letters. Downloaded card images must draw the same outline.
+ */
+.square-button[data-mark='cross'] .card-square-goal {
+	text-shadow:
+		-0.0625rem -0.0625rem 0 var(--colour-surface),
+		0 -0.0625rem 0 var(--colour-surface),
+		0.0625rem -0.0625rem 0 var(--colour-surface),
+		0.0625rem 0 0 var(--colour-surface),
+		0.0625rem 0.0625rem 0 var(--colour-surface),
+		0 0.0625rem 0 var(--colour-surface),
+		-0.0625rem 0.0625rem 0 var(--colour-surface),
+		-0.0625rem 0 0 var(--colour-surface);
+}
+
+/*
+ * The photo covers the whole square, its goal and the watermark (FR-21). A photo kept whole is not square, so the space
+ * beside it has the square's own colour. Downloaded card images must do the same. The grid area is the space that an
+ * absolutely positioned item is sized to.
+ */
+.square-photo {
+	position: absolute;
+	inset: 0;
+	grid-area: 1 / 1 / -1 / -1;
+	z-index: 1;
+	width: 100%;
+	height: 100%;
+	border-radius: 0.3125rem;
+	background-color: var(--colour-surface);
+	object-fit: cover;
+}
+
+/* A photo kept whole stays above the date banner, which would hide its bottom edge. photo-image.js sets data-fit. */
+.square-photo[data-fit='whole'] {
+	grid-area: 1 / 1 / 2 / 2;
+	object-fit: contain;
+}
+
+/* base.css gives every image a display value, which would otherwise beat the hidden attribute. */
+.square-photo[hidden],
+.square-done-photo[hidden] {
+	display: none;
+}
+
+.square-date-banner {
+	position: relative;
+	z-index: 1;
+	grid-row: 2;
+	padding: 0.125rem 0;
+	border-radius: 0 0 0.3125rem 0.3125rem;
+	background-color: var(--colour-accent);
+	color: var(--colour-accent-text);
+	font-size: 0.75rem;
+	line-height: 1.15;
+}
+
+.square-date-banner[hidden] {
+	display: none;
+}
+
+/* Read out by screen readers but not shown, because the cross or photo already says the square is complete. */
+.square-date-label {
+	position: absolute;
+	width: 0.0625rem;
+	height: 0.0625rem;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: pre;
+}
+
+.square-dialog-goal {
+	overflow-wrap: anywhere;
+}
+
+/* Takes no room in the dialog until there is something to say. */
+.square-status:empty {
+	display: none;
+}
+
+/* The height limit stops a tall photo from pushing the Close button off the screen. */
+.square-done-photo {
+	width: 100%;
+	max-width: 20rem;
+	max-height: 20rem;
+	border-radius: 0.5rem;
+	object-fit: contain;
+	object-position: left;
+}
+
+/* Tablets and desktops have room for padding around the goal. */
+@media (min-width: 48rem) {
+	.card-square-goal {
+		padding: 0.5rem;
+	}
+}

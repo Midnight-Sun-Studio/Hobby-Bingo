@@ -1,0 +1,3 @@
+# Third-party files are kept exactly as they were published, so Git must not change their line endings.
+src/photo/libheif/libheif.js -text
+src/photo/libheif/LICENSE -text

@@ -15,6 +15,9 @@ import { fileURLToPath } from 'node:url';
 
 const SOURCE_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'src');
 const INDEX_PATH = join(SOURCE_DIR, 'index.html');
+// The footer's link to the user guide. It is the one address on another site the app may hold, because nothing loads from
+// it: the browser only goes there when the user chooses the link.
+const GUIDE_LINK = { file: INDEX_PATH, reference: 'https://github.com/Midnight-Sun-Studio/Hobby-Bingo/wiki' };
 // Matches src and href attributes in HTML, url() in CSS, and import specifiers in JavaScript.
 const REFERENCE_PATTERNS = [
 	/\b(?:src|href)\s*=\s*["']([^"']+)["']/g,
@@ -37,10 +40,10 @@ describe('app shell files', () => {
 		assert.match(html, /<meta\s+name="color-scheme"\s+content="light dark"/);
 	});
 
-	test('no source file references another site', () => {
+	test('no source file references another site, apart from the footer\'s user guide link', () => {
 		const external = findReferences().filter(({ reference }) => isExternal(reference));
 
-		assert.deepEqual(external, []);
+		assert.deepEqual(external, [GUIDE_LINK]);
 	});
 
 	test('no source file uses a root-relative path, which would break if the app were served from a subfolder', () => {

@@ -58,6 +58,14 @@ body {
 	font-size: 0.875rem;
 }
 
+/* As tall as a button, so it is easy to tap. */
+.app-guide-link {
+	display: inline-flex;
+	align-items: center;
+	min-height: 2.75rem;
+	color: var(--colour-accent);
+}
+
 /* The number is filled in by app.js, so the line stays hidden until then rather than showing "Version" on its own. */
 :root:not([data-app-ready="true"]) .app-version {
 	display: none;

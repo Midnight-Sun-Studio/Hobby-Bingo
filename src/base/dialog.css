@@ -23,6 +23,11 @@
 	gap: 1rem;
 }
 
+/* display: flex above would otherwise beat the hidden attribute. */
+.app-dialog-content[hidden] {
+	display: none;
+}
+
 .app-dialog-buttons {
 	display: flex;
 	flex-wrap: wrap;
