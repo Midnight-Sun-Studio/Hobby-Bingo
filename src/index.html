@@ -10,8 +10,10 @@
 	<link rel="icon" href="data:,">
 	<link rel="stylesheet" href="base/theme.css">
 	<link rel="stylesheet" href="base/base.css">
+	<link rel="stylesheet" href="base/forms.css">
 	<link rel="stylesheet" href="shell/shell.css">
 	<link rel="stylesheet" href="settings/theme-picker.css">
+	<link rel="stylesheet" href="card/card.css">
 	<script type="module" src="app.js"></script>
 </head>
 <body>
@@ -37,7 +39,37 @@
 	</header>
 	<main class="app-main">
 		<p class="app-intro">A year of hobby goals for model builders and painters, as a bingo card.</p>
-		<p class="app-notice">Card making is coming soon.</p>
+		<section class="card-maker" aria-labelledby="card-maker-heading">
+			<h2 class="section-heading" id="card-maker-heading">Make a card</h2>
+			<!-- novalidate swaps the browser's own error bubbles, which look different in every browser, for the app's messages. -->
+			<form class="card-form" novalidate>
+				<div class="form-field">
+					<label class="form-label" for="card-title">Title</label>
+					<input class="form-input" id="card-title" name="title" type="text" value="My Hobby Bingo" autocomplete="off" aria-describedby="card-title-error">
+					<p class="form-error" id="card-title-error" hidden></p>
+				</div>
+				<div class="form-field">
+					<label class="form-label" for="card-year">Year</label>
+					<select class="form-input" id="card-year" name="year" aria-describedby="card-year-error"></select>
+					<p class="form-error" id="card-year-error" hidden></p>
+				</div>
+				<div class="form-field">
+					<label class="form-label" for="card-name">Name or nickname <span class="form-optional">(optional)</span></label>
+					<input class="form-input" id="card-name" name="name" type="text" autocomplete="off" aria-describedby="card-name-error">
+					<p class="form-error" id="card-name-error" hidden></p>
+				</div>
+				<button class="button-primary" type="submit">Make card</button>
+			</form>
+		</section>
+		<section class="bingo-card" aria-labelledby="bingo-card-title" hidden>
+			<!-- tabindex="-1" lets the script move focus here once a card is made, without adding a stop to the Tab order. -->
+			<h2 class="bingo-card-title" id="bingo-card-title" tabindex="-1"></h2>
+			<p class="bingo-card-name" hidden></p>
+			<ol class="bingo-card-grid" aria-label="Card squares"></ol>
+		</section>
+		<template class="card-square-template">
+			<li class="card-square"><span class="card-square-goal"></span></li>
+		</template>
 	</main>
 	<footer class="app-footer">
 		<p>Your cards, photos and settings stay on this device.</p>

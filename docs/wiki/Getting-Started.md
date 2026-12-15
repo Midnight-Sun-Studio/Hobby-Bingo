@@ -6,7 +6,7 @@ Hobby Bingo runs in your web browser, so there is nothing to download or install
 2. Go to **https://hobbybingo.midnightsunstudio.uk/**.
 3. The Hobby Bingo page opens. Bookmark it so you can find it again.
 
-Making and marking bingo cards is still being built. Until it is ready, the page shows "Card making is coming soon."
+To make your first card, see [[Making a Card|Making-a-Card]]. Saving cards and marking squares complete are still being built.
 
 ## Browsers you can use
 

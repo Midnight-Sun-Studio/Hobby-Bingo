@@ -1,0 +1,62 @@
+/*
+ * Hobby Bingo form controls: labelled fields, their error messages and the main action button.
+ * Shared by every form in the app. Colours come from theme.css.
+ */
+
+.form-field {
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+}
+
+.form-label {
+	font-weight: 600;
+}
+
+.form-optional {
+	color: var(--colour-text-muted);
+	font-weight: 400;
+}
+
+/* 1rem text stops Safari on iPhone zooming the page when a box is tapped. */
+.form-input {
+	width: 100%;
+	min-height: 2.75rem;
+	padding: 0.5rem 0.75rem;
+	border: 0.0625rem solid var(--colour-control-border);
+	border-radius: 0.5rem;
+	background-color: var(--colour-surface);
+	color: var(--colour-text);
+	font: inherit;
+	font-size: 1rem;
+}
+
+/* Only the colour changes, so the box does not grow and push the form down. The error message under it says what is
+   wrong in words, so the colour is never the only sign. */
+.form-input[aria-invalid='true'] {
+	border-color: var(--colour-error);
+}
+
+.form-error {
+	color: var(--colour-error);
+	font-size: 0.875rem;
+}
+
+.button-primary {
+	align-self: flex-start;
+	min-width: 2.75rem;
+	min-height: 2.75rem;
+	padding: 0.5rem 1.5rem;
+	border: 0.0625rem solid var(--colour-accent);
+	border-radius: 0.5rem;
+	background-color: var(--colour-accent);
+	color: var(--colour-accent-text);
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.button-primary:hover {
+	border-color: var(--colour-accent-hover);
+	background-color: var(--colour-accent-hover);
+}

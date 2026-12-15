@@ -87,19 +87,19 @@ Default goal list for a 5×5 card:
 | Goal | Squares on a card |
 | --- | --- |
 | Un-named Hero or Character | 1–4 |
-| Named Hero or Character | 0–2 |
-| Terrain Piece | 1–4 |
-| Unit of 3+ Models | 1–4 |
-| Unit of 5+ Models | 1–3 |
-| Unit of 10+ Models | 1–2 |
-| Vehicle or Monster | 1–3 |
-| Lord of War or Behemoth | 0–2 |
+| Named Hero or Character | 0–1 |
+| Terrain Piece | 1–5 |
+| Unit of 3+ Models | 1–5 |
+| Unit of 5+ Models | 1–4 |
+| Unit of 10+ Models | 1–3 |
+| Vehicle or Monster | 1–4 |
+| Lord of War or Behemoth | 0–1 |
 | Kitbashed Model | 1–2 |
 | Any Model (includes the centre free square) | 1–3 |
 
-The minimums add up to 8 squares and the maximums to 29, so every card can fill all 25 squares within the ranges.
+The minimums add up to 8 squares and the maximums to 32, so every card can fill all 25 squares within the ranges.
 
-For the version 2 grids, doubling every range for 7×7 and tripling it for 9×9 works. On 7×7 the doubled ranges give 16 to 58 squares against 49 needed. On 9×9 the tripled ranges give 24 to 87 against 81 needed. The balance looks right and will be confirmed by testing.
+For the version 2 grids, doubling every range for 7×7 and tripling it for 9×9 works. On 7×7 the doubled ranges give 16 to 64 squares against 49 needed. On 9×9 the tripled ranges give 24 to 96 against 81 needed. The balance looks right and will be confirmed by testing.
 
 ### Marking progress
 

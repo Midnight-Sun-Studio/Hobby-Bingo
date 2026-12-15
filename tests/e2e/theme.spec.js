@@ -9,6 +9,8 @@
 
 import { expect, test } from '@playwright/test';
 
+import { press } from './press.js';
+
 // The page background in each theme, as the browser reports it. These match --colour-background in theme.css.
 const DARK_BACKGROUND = 'rgb(21, 23, 28)';
 const LIGHT_BACKGROUND = 'rgb(250, 250, 247)';
@@ -109,10 +111,8 @@ test.describe('theme', () => {
  */
 async function chooseTheme(page, name) {
 	const option = themeOption(page, name);
-	// The phone projects set hasTouch, which is the only time Playwright allows a tap.
-	const hasTouch = test.info().project.use.hasTouch === true;
 
-	await (hasTouch ? option.tap() : option.click());
+	await press(option);
 	await expect(option).toBeChecked();
 }
 

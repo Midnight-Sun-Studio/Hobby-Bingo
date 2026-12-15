@@ -17,6 +17,9 @@ const SOURCE_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..
 const THEME_PATH = join(SOURCE_DIR, 'base', 'theme.css');
 // WCAG 2.2 AA: 4.5:1 for normal text (1.4.3) and 3:1 for focus outlines and control borders (1.4.11).
 const NON_TEXT_CONTRAST = 3;
+// WCAG sets no ratio for a hover change. 1.5:1 between a button's normal and hover colour is this project's own bar
+// for a change that is plain to see at a glance, rather than a faint tint.
+const HOVER_CONTRAST = 1.5;
 const TEXT_CONTRAST = 4.5;
 // Each text colour and the backgrounds it is drawn on.
 const TEXT_PAIRS = [
@@ -27,6 +30,9 @@ const TEXT_PAIRS = [
 	['--colour-text-muted', '--colour-surface'],
 	['--colour-accent', '--colour-surface'],
 	['--colour-accent-text', '--colour-accent'],
+	['--colour-accent-text', '--colour-accent-hover'],
+	['--colour-error', '--colour-background'],
+	['--colour-error', '--colour-surface'],
 ];
 const NON_TEXT_PAIRS = [
 	['--colour-focus', '--colour-background'],
@@ -51,6 +57,10 @@ describe('theme colours', () => {
 				assertContrast(palettes[themeName], [foreground, background], TEXT_CONTRAST);
 			});
 		}
+
+		test(`the hovered main button stands out from its normal colour in the ${themeName} theme`, () => {
+			assertContrast(palettes[themeName], ['--colour-accent-hover', '--colour-accent'], HOVER_CONTRAST);
+		});
 
 		for (const [foreground, background] of NON_TEXT_PAIRS) {
 			test(`${foreground} on ${background} meets AA non-text contrast in the ${themeName} theme`, () => {
