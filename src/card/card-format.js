@@ -123,3 +123,13 @@ export function stampChangedSquares(card, savedCard, now) {
 
 	return { ...card, squares };
 }
+
+/**
+ * Gives a copy of a card with a different watermark (FR-24). Its squares and other details stay as they are.
+ * @param {Card} card - The card.
+ * @param {string|null} photoId - The ID of the new watermark image's photo record, or null for no watermark.
+ * @returns {Card} The changed card. The card passed in is left unchanged.
+ */
+export function withWatermark(card, photoId) {
+	return { ...card, watermarkPhotoId: photoId };
+}
