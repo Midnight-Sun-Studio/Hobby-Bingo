@@ -15,6 +15,8 @@
 	<link rel="stylesheet" href="shell/shell.css">
 	<link rel="stylesheet" href="settings/theme-picker.css">
 	<link rel="stylesheet" href="card/card.css">
+	<link rel="stylesheet" href="square/square.css">
+	<link rel="stylesheet" href="photo/photo-crop.css">
 	<link rel="stylesheet" href="watermark/watermark.css">
 	<script type="module" src="app.js"></script>
 </head>
@@ -42,6 +44,7 @@
 	<main class="app-main">
 		<p class="app-intro">A year of hobby goals for model builders and painters, as a bingo card.</p>
 		<section class="card-maker" aria-labelledby="card-maker-heading">
+			<p class="form-error card-open-error" role="alert" hidden>Your saved card could not be opened. Check that your browser allows this site to store data, then reload the page.</p>
 			<h2 class="section-heading" id="card-maker-heading">Make a card</h2>
 			<!-- novalidate swaps the browser's own error bubbles, which look different in every browser, for the app's messages. -->
 			<form class="card-form" novalidate>
@@ -60,35 +63,95 @@
 					<input class="form-input" id="card-name" name="name" type="text" autocomplete="off" aria-describedby="card-name-error">
 					<p class="form-error" id="card-name-error" hidden></p>
 				</div>
-				<div class="form-field">
+				<div class="form-field watermark-field">
 					<label class="form-label" for="card-watermark">Watermark image <span class="form-optional">(optional)</span></label>
 					<input class="form-input" id="card-watermark" name="watermark" type="file" aria-describedby="card-watermark-hint card-watermark-error">
 					<p class="form-hint" id="card-watermark-hint">A picture shown faintly behind your goals.</p>
 					<p class="form-error" id="card-watermark-error" hidden></p>
-					<button class="button-secondary card-watermark-clear" type="button" hidden>Clear image</button>
+					<div class="watermark-controls">
+						<button class="button-secondary watermark-clear" type="button" hidden>Clear image</button>
+						<!-- These two change the card on show, so they stay hidden until there is one. -->
+						<button class="button-secondary watermark-apply" type="button" hidden></button>
+						<button class="button-secondary watermark-remove" type="button" hidden>Remove watermark</button>
+					</div>
 				</div>
 				<button class="button-primary" type="submit">Make card</button>
+				<p class="form-error card-save-error" role="alert" hidden></p>
 			</form>
 		</section>
 		<section class="bingo-card" aria-labelledby="bingo-card-title" hidden>
 			<!-- tabindex="-1" lets the script move focus here once a card is made, without adding a stop to the Tab order. -->
 			<h2 class="bingo-card-title" id="bingo-card-title" tabindex="-1"></h2>
 			<p class="bingo-card-name" hidden></p>
+			<p class="form-hint">Choose a square to mark it complete.</p>
 			<div class="bingo-card-board">
 				<ol class="bingo-card-grid" aria-label="Card squares"></ol>
 				<img class="card-watermark" alt="" hidden>
 			</div>
-			<div class="watermark-controls">
-				<button class="button-secondary watermark-choose" type="button"></button>
-				<button class="button-secondary watermark-remove" type="button" hidden>Remove watermark</button>
-				<!-- The button above opens this file box, which stays hidden because browsers each draw it differently. -->
-				<input class="watermark-input" type="file" hidden>
-			</div>
-			<p class="form-error watermark-error" role="alert" hidden></p>
 		</section>
 		<template class="card-square-template">
-			<li class="card-square"><span class="card-square-goal"></span></li>
+			<li class="card-square">
+				<button class="square-button" type="button">
+					<span class="card-square-goal"></span>
+					<!-- The photo has no alt text of its own because the goal already names the button. -->
+					<img class="square-photo" alt="" hidden>
+					<span class="square-date-banner" hidden><span class="square-date-label"></span><time class="square-date"></time></span>
+				</button>
+			</li>
 		</template>
+		<dialog class="app-dialog replace-dialog" aria-labelledby="replace-dialog-heading">
+			<form class="app-dialog-content" method="dialog">
+				<h2 class="section-heading" id="replace-dialog-heading">Replace your card?</h2>
+				<p>Your card, its photos and all the squares you have completed will be deleted. This cannot be undone.</p>
+				<div class="app-dialog-buttons">
+					<button class="button-secondary" value="keep">Keep card</button>
+					<button class="button-primary" value="replace">Replace card</button>
+				</div>
+			</form>
+		</dialog>
+		<dialog class="app-dialog square-dialog" aria-labelledby="square-dialog-goal">
+			<div class="app-dialog-content">
+				<h2 class="section-heading square-dialog-goal" id="square-dialog-goal"></h2>
+				<p class="form-error square-error" role="alert" hidden></p>
+				<p class="square-status" role="status"></p>
+				<div class="app-dialog-content" data-step="choose">
+					<p>Finished it? Add a photo of your model, or just cross the square off. This cannot be undone yet.</p>
+					<div class="app-dialog-buttons">
+						<button class="button-primary square-add-photo" type="button">Add a photo</button>
+						<button class="button-secondary square-cross-off" type="button">Cross off</button>
+						<button class="button-secondary square-dialog-close" type="button">Cancel</button>
+					</div>
+					<!-- The button above opens this file box, which stays hidden because browsers each draw it differently.
+					     HEIC is named because Windows does not count it as an image. -->
+					<input class="square-photo-input" type="file" accept="image/*,.heic,.heif" hidden>
+				</div>
+				<div class="app-dialog-content photo-crop" data-step="crop" hidden>
+					<p>Drag the photo, or use the sliders, to choose what shows in the square. Zoom out to fit all of it in.</p>
+					<div class="photo-crop-frame">
+						<canvas class="square-photo photo-crop-preview" role="img" aria-label="Your photo as it will show in the square"></canvas>
+						<!-- Hidden from screen readers because the line under the sliders gives the date. -->
+						<span class="square-date-banner photo-crop-banner" aria-hidden="true"></span>
+					</div>
+					<div class="photo-crop-sliders">
+						<label class="photo-crop-slider">Zoom <input class="photo-crop-zoom" type="range" step="5"></label>
+						<label class="photo-crop-slider">Left and right <input class="photo-crop-x" type="range" min="0" max="100"></label>
+						<label class="photo-crop-slider">Up and down <input class="photo-crop-y" type="range" min="0" max="100"></label>
+					</div>
+					<p class="square-crop-date"></p>
+					<div class="app-dialog-buttons">
+						<button class="button-primary square-use-photo" type="button">Use photo</button>
+						<button class="button-secondary square-dialog-close" type="button">Cancel</button>
+					</div>
+				</div>
+				<div class="app-dialog-content" data-step="done" hidden>
+					<img class="square-done-photo" alt="Your photo for this square" hidden>
+					<p class="square-done-date"></p>
+					<div class="app-dialog-buttons">
+						<button class="button-secondary square-dialog-close" type="button">Close</button>
+					</div>
+				</div>
+			</div>
+		</dialog>
 		<dialog class="app-dialog watermark-dialog" aria-labelledby="watermark-dialog-heading">
 			<form class="app-dialog-content" method="dialog">
 				<h2 class="section-heading" id="watermark-dialog-heading">Remove the watermark?</h2>
@@ -102,6 +165,8 @@
 	</main>
 	<footer class="app-footer">
 		<p>Your cards, photos and settings stay on this device.</p>
+		<!-- Opens in a new tab, so a half-filled form is not lost. -->
+		<p><a class="app-guide-link" href="https://github.com/Midnight-Sun-Studio/Hobby-Bingo/wiki" target="_blank" rel="noopener noreferrer">User guide on the GitHub wiki (opens in a new tab)</a></p>
 		<p class="app-version">Version <span class="app-version-number"></span></p>
 	</footer>
 </body>

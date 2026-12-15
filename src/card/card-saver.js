@@ -1,0 +1,82 @@
+/*
+ * Copyright (c) 2026 Midnight Sun Studio
+ *
+ * File:        card-saver.js
+ * Description: Opens and saves the card on this device, giving an error code in place of each failure.
+ *
+ * This file is part of Hobby Bingo.
+ */
+
+import { loadCards, loadPhoto, saveCard, updateCard } from '../storage/card-storage.js';
+import { saveErrorCode } from '../storage/save-error.js';
+import { latestCard } from './card-format.js';
+
+/**
+ * The result of opening or saving a card.
+ * @typedef {object} CardResult
+ * @property {import('./card-format.js').Card|null} card - The card as it is in storage, or null when there is none or
+ *     something went wrong.
+ * @property {string|null} errorCode - A code from saveErrorCode, or null when nothing went wrong.
+ */
+
+/**
+ * Opens a photo a card uses. A card is still worth showing without one of its photos, so this never throws.
+ * @param {string|null|undefined} photoId - The photo's ID, or nothing when there is no photo.
+ * @returns {Promise<import('../photo/photo-format.js').Photo|null>} The photo, or null when there is none to show.
+ */
+export async function openPhoto(photoId) {
+	if (!photoId) {
+		return null;
+	}
+
+	try {
+		return await loadPhoto(photoId);
+	}
+	catch {
+		return null;
+	}
+}
+
+/**
+ * Opens the card that was used last.
+ * @returns {Promise<CardResult>} The card, or null when none is saved.
+ */
+export function openSavedCard() {
+	return toResult(async () => latestCard(await loadCards()));
+}
+
+/**
+ * Saves a change to the card, starting from the copy in storage.
+ * @param {string} cardId - The card's ID.
+ * @param {function(import('./card-format.js').Card): import('./card-format.js').Card} changeCard - Gives the changed card.
+ * @param {import('../photo/photo-format.js').Photo|null} photo - A new photo the change uses, or null.
+ * @returns {Promise<CardResult>} The changed card.
+ */
+export function saveCardChange(cardId, changeCard, photo) {
+	return toResult(() => updateCard(cardId, changeCard, { photos: photo ? [photo] : [] }));
+}
+
+/**
+ * Saves a new card in place of the one on show. Ask the user to confirm first when there is one.
+ * @param {import('./card-format.js').Card} card - The new card.
+ * @param {import('../photo/photo-format.js').Photo|null} watermark - Its watermark image, or null.
+ * @param {string|null} replacesCardId - The ID of the card it takes the place of, or null.
+ * @returns {Promise<CardResult>} The card as saved.
+ */
+export function saveNewCard(card, watermark, replacesCardId) {
+	return toResult(() => saveCard(card, { photos: watermark ? [watermark] : [], replacesCardId }));
+}
+
+/**
+ * Runs some storage work, turning anything it throws into an error code.
+ * @param {function(): Promise<import('./card-format.js').Card|null>} work - The work.
+ * @returns {Promise<CardResult>} The card the work gave, or why it failed.
+ */
+async function toResult(work) {
+	try {
+		return { card: await work(), errorCode: null };
+	}
+	catch (error) {
+		return { card: null, errorCode: saveErrorCode(error) };
+	}
+}

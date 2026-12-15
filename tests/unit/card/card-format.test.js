@@ -10,7 +10,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { CARD_FORMAT_VERSION, createCard, isValidCard, listPhotoIds, stampChangedSquares, withWatermark } from '../../../src/card/card-format.js';
+import { CARD_FORMAT_VERSION, createCard, isValidCard, latestCard, listPhotoIds, stampChangedSquares, withCompletedSquare, withWatermark } from '../../../src/card/card-format.js';
 
 const EARLIER = '2027-01-02T10:00:00.000Z';
 const NOW = new Date('2027-03-04T05:06:07.000Z');
@@ -47,6 +47,12 @@ describe('createCard', () => {
 
 		assert.equal(square.photoId, null);
 		assert.equal(square.updatedAt, null);
+	});
+
+	test('createCard starts every square incomplete', () => {
+		const [square] = createCard({ goals: ['Terrain Piece'] }, createCountingId()).squares;
+
+		assert.equal(square.completedOn, null);
 	});
 
 	test('createCard keeps the other details, such as the title and year', () => {
@@ -112,6 +118,73 @@ describe('isValidCard', () => {
 		const square = { goal: 'Terrain Piece', id: 'square-1' };
 
 		assert.equal(isValidCard(validCard({ squares: [square, { ...square }] })), false);
+	});
+});
+
+describe('isValidCard completion dates', () => {
+	for (const completedOn of ['2027-03-04', null, undefined]) {
+		test(`isValidCard accepts a square completed on ${completedOn}`, () => {
+			assert.equal(isValidCard(cardWithSquare({ completedOn })), true);
+		});
+	}
+
+	for (const completedOn of ['yesterday', '2027-02-30', '', 20270304]) {
+		test(`isValidCard rejects a square completed on ${JSON.stringify(completedOn)}`, () => {
+			assert.equal(isValidCard(cardWithSquare({ completedOn })), false);
+		});
+	}
+});
+
+describe('latestCard', () => {
+	test('latestCard gives null when there are no cards', () => {
+		assert.equal(latestCard([]), null);
+	});
+
+	test('latestCard picks the card with the most recently changed square', () => {
+		const older = cardWithSquare({ updatedAt: EARLIER });
+		const newer = cardWithSquare({ updatedAt: NOW.toISOString() });
+
+		assert.equal(latestCard([older, newer]), newer);
+		assert.equal(latestCard([newer, older]), newer);
+	});
+
+	test('latestCard still gives a card whose squares have no change times', () => {
+		const card = cardWithSquare({ updatedAt: null });
+
+		assert.equal(latestCard([card]), card);
+	});
+});
+
+describe('withCompletedSquare', () => {
+	test('withCompletedSquare crosses off a square on the day given', () => {
+		const card = createCard({ goals: ['Terrain Piece', 'Any Model'] }, createCountingId());
+		const [first, second] = withCompletedSquare(card, 'id-3', { completedOn: '2027-03-04' }).squares;
+
+		assert.deepEqual(first, card.squares[0]);
+		assert.equal(second.completedOn, '2027-03-04');
+		assert.equal(second.photoId, null);
+	});
+
+	test('withCompletedSquare puts a photo on the square', () => {
+		const card = createCard({ goals: ['Terrain Piece'] }, createCountingId());
+		const [square] = withCompletedSquare(card, 'id-2', { completedOn: '2027-03-04', photoId: 'photo-1' }).squares;
+
+		assert.equal(square.photoId, 'photo-1');
+	});
+
+	test('withCompletedSquare leaves a square that is already complete as it was', () => {
+		const card = cardWithSquare({ completedOn: '2027-01-01', photoId: 'photo-1' });
+
+		assert.deepEqual(withCompletedSquare(card, card.squares[0].id, { completedOn: '2027-03-04' }), card);
+	});
+
+	test('withCompletedSquare leaves the card it was given unchanged', () => {
+		const card = createCard({ goals: ['Terrain Piece'] }, createCountingId());
+		const before = structuredClone(card);
+
+		withCompletedSquare(card, 'id-2', { completedOn: '2027-03-04' });
+
+		assert.deepEqual(card, before);
 	});
 });
 
@@ -232,4 +305,15 @@ function createCountingId() {
  */
 function validCard(fields = {}) {
 	return { formatVersion: CARD_FORMAT_VERSION, id: 'card-1', squares: [], ...fields };
+}
+
+/**
+ * Makes a card with one square holding the given fields.
+ * @param {object} fields - The square's fields to set.
+ * @returns {object} The card.
+ */
+function cardWithSquare(fields) {
+	const card = createCard({ goals: ['Terrain Piece'] }, createCountingId());
+
+	return { ...card, squares: [{ ...card.squares[0], ...fields }] };
 }

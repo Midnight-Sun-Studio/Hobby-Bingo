@@ -13,6 +13,9 @@ import { dirname, join, relative, sep } from 'node:path';
 import { describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+// The third-party library that opens HEIC photos. It holds code to download its other half, which never runs because this
+// build has both halves in one file. tests/e2e/mark-square.spec.js checks that opening a HEIC photo sends nothing.
+const HEIC_LIBRARY = join('photo', 'libheif', 'libheif.js');
 // Browser features that send data to a server or another site.
 const NETWORK_APIS = /\b(?:fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource|RTCPeerConnection)\b/;
 const SOURCE_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'src');
@@ -33,7 +36,8 @@ describe('storage boundaries', () => {
 	test('no app code uses a feature that sends data to a server', () => {
 		const offenders = listScripts(SOURCE_DIR)
 			.filter((file) => NETWORK_APIS.test(codeWithoutComments(file)))
-			.map((file) => relative(SOURCE_DIR, file));
+			.map((file) => relative(SOURCE_DIR, file))
+			.filter((file) => file !== HEIC_LIBRARY);
 
 		assert.deepEqual(offenders, []);
 	});

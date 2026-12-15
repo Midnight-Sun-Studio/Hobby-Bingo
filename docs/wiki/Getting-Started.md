@@ -6,7 +6,7 @@ Hobby Bingo runs in your web browser, so there is nothing to download or install
 2. Go to **https://hobbybingo.midnightsunstudio.uk/**.
 3. The Hobby Bingo page opens. Bookmark it so you can find it again.
 
-To make your first card, see [[Making a Card|Making-a-Card]]. Saving cards and marking squares complete are still being built.
+To make your first card, see [[Making a Card|Making-a-Card]]. To record what you finish, see [[Marking Squares Complete|Marking-Squares-Complete]].
 
 ## Browsers you can use
 
@@ -49,9 +49,14 @@ If you report a problem, include the version number. It tells Midnight Sun Studi
 
 If the version is older than you expect, reload the page to load the latest one.
 
+## Find this guide from the app
+
+The bottom of the Hobby Bingo page has a link called **User guide on the GitHub wiki**. It opens this guide in a new tab, so your card stays open. You need to be online to read it.
+
 ## Your data stays on your device
 
-Hobby Bingo has no accounts and no sign-in. Your cards, photos and settings will be kept in this browser on this device only, and are never sent to Midnight Sun Studio or anyone else. This means:
+Hobby Bingo has no accounts and no sign-in. Your card is saved as you go, and it is there the next time you open Hobby Bingo. Your card, photos and settings are kept in this browser on this device only, and are never sent to Midnight Sun Studio or anyone else. This means:
 
 - A card made on your phone does not appear on your computer.
 - Clearing your browser's data, or using a private or incognito window, removes what you have saved.
+- Safari can delete saved cards if you do not open Hobby Bingo for about a week, so open it now and then. Backing up your card to a file is still being built.

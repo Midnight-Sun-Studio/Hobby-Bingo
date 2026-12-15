@@ -10,7 +10,7 @@
 import { NAME_MAX_LENGTH, TITLE_MAX_LENGTH } from '../card/card-details.js';
 
 /**
- * The text of the button on the card that opens the file picker, with and without a watermark on the card.
+ * The text of the form's button that puts the chosen image on the card, without and with a watermark there already.
  * @type {Readonly<{add: string, change: string}>}
  */
 export const WATERMARK_BUTTONS = Object.freeze({
@@ -19,10 +19,47 @@ export const WATERMARK_BUTTONS = Object.freeze({
 });
 
 /**
- * The messages shown when a file cannot be used as a watermark, by the error code readWatermark gives.
- * @type {Readonly<{unreadable: string, wrongType: string}>}
+ * The messages shown when a card or a change to it cannot be saved, by the code saveErrorCode gives.
+ * @type {Readonly<{failed: string, full: string, missing: string}>}
+ */
+export const SAVE_ERRORS = Object.freeze({
+	failed: 'This could not be saved. Check that your browser allows this site to store data, then try again.',
+	full: 'This could not be saved because there is no room left on your device. Free up some space, then try again.',
+	missing: 'This could not be saved because the card has been replaced. Reload the page to see your latest card.',
+});
+
+/**
+ * The messages shown when a square cannot be marked complete: every SAVE_ERRORS message, and one for a photo that will
+ * not open.
+ * @type {Readonly<Object<string, string>>}
+ */
+export const SQUARE_ERRORS = Object.freeze({
+	...SAVE_ERRORS,
+	unreadable: 'This photo could not be opened. Choose another one, such as a JPEG.',
+});
+
+/**
+ * The text shown on and about a completed square. The dates are already written out for the user to read.
+ * @type {Readonly<{completedLabel: string, completedOn: function(string): string, datedByPhoto: function(string): string,
+ *     datedToday: function(string): string, openingPhoto: string}>}
+ */
+export const SQUARE_TEXT = Object.freeze({
+	// Screen readers read this between the square's goal and its date.
+	completedLabel: 'Completed ',
+	completedOn: (date) => `Completed ${date}`,
+	datedByPhoto: (date) => `This square will be dated ${date}, the day the photo was taken.`,
+	datedToday: (date) => `This square will be dated today, ${date}.`,
+	openingPhoto: 'Opening your photo…',
+});
+
+/**
+ * The messages shown when an image cannot be used as a watermark: every SAVE_ERRORS message, the codes readWatermark
+ * gives, and one for when no image has been chosen.
+ * @type {Readonly<Object<string, string>>}
  */
 export const WATERMARK_ERRORS = Object.freeze({
+	...SAVE_ERRORS,
+	noImage: 'Choose an image first.',
 	unreadable: 'This image could not be opened. Choose another one.',
 	wrongType: 'Choose a JPEG, PNG or WebP image.',
 });

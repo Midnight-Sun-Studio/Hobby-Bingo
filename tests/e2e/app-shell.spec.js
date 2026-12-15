@@ -37,6 +37,15 @@ test.describe('app shell', () => {
 		expect(errors).toEqual([]);
 	});
 
+	test('the footer links to the user guide on the GitHub wiki, in a new tab', async ({ page }) => {
+		await page.goto('./');
+		const guideLink = page.getByRole('contentinfo').getByRole('link', { name: 'User guide on the GitHub wiki' });
+
+		await expect(guideLink).toBeVisible();
+		await expect(guideLink).toHaveAttribute('href', 'https://github.com/Midnight-Sun-Studio/Hobby-Bingo/wiki');
+		await expect(guideLink).toHaveAttribute('target', '_blank');
+	});
+
 	test('the app requests nothing from another site', async ({ page, baseURL }) => {
 		const appOrigin = new URL(baseURL).origin;
 		const externalRequests = [];
@@ -75,10 +84,10 @@ test.describe('app shell', () => {
 		await page.goto('./');
 
 		const storage = await page.evaluate(async () => ({
-			databases: (await indexedDB.databases()).map((database) => database.name),
+			cards: await (await import(new URL('storage/card-storage.js', document.baseURI).href)).loadCards(),
 			storedItems: localStorage.length + sessionStorage.length,
 		}));
 
-		expect(storage).toEqual({ databases: [], storedItems: 0 });
+		expect(storage).toEqual({ cards: [], storedItems: 0 });
 	});
 });

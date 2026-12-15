@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 
 const SOURCE_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'src');
 const THEME_PATH = join(SOURCE_DIR, 'base', 'theme.css');
+const SQUARE_PATH = join(SOURCE_DIR, 'square', 'square.css');
 const WATERMARK_PATH = join(SOURCE_DIR, 'watermark', 'watermark.css');
 // WCAG 2.2 AA: 4.5:1 for normal text (1.4.3) and 3:1 for focus outlines and control borders (1.4.11).
 const NON_TEXT_CONTRAST = 3;
@@ -29,6 +30,7 @@ const TEXT_PAIRS = [
 	['--colour-text', '--colour-surface-hover'],
 	['--colour-text-muted', '--colour-background'],
 	['--colour-text-muted', '--colour-surface'],
+	['--colour-accent', '--colour-background'],
 	['--colour-accent', '--colour-surface'],
 	['--colour-accent-text', '--colour-accent'],
 	['--colour-accent-text', '--colour-accent-hover'],
@@ -64,13 +66,30 @@ describe('theme colours', () => {
 		});
 
 		for (const imageColour of ['#000000', '#ffffff']) {
-			test(`goals stay readable over a ${imageColour} watermark in the ${themeName} theme`, () => {
-				const palette = palettes[themeName];
-				const watermarked = blend(imageColour, palette['--colour-surface'], readWatermarkOpacity());
+			for (const background of ['--colour-surface', '--colour-surface-hover']) {
+				test(`goals stay readable over a ${imageColour} watermark on ${background} in the ${themeName} theme`, () => {
+					const palette = palettes[themeName];
+					const watermarked = blend(imageColour, palette[background], readOpacity(WATERMARK_PATH));
 
-				assertContrast({ ...palette, watermarked }, ['--colour-text', 'watermarked'], TEXT_CONTRAST);
-			});
+					assertContrast({ ...palette, watermarked }, ['--colour-text', 'watermarked'], TEXT_CONTRAST);
+				});
+			}
 		}
+
+		test(`goals stay readable over the cross on a crossed-off square in the ${themeName} theme`, () => {
+			const palette = palettes[themeName];
+			const crossed = blend(palette['--colour-accent'], palette['--colour-surface'], readOpacity(SQUARE_PATH));
+
+			assertContrast({ ...palette, crossed }, ['--colour-text', 'crossed'], TEXT_CONTRAST);
+		});
+
+		test(`goals on a crossed-off square have an outline they stand out from, whatever is behind them, in the ${themeName} theme`, () => {
+			const outlineColours = readGoalOutline();
+
+			// All eight directions, so every side of a letter is outlined.
+			assert.equal(outlineColours.length, 8);
+			outlineColours.forEach((name) => assertContrast(palettes[themeName], ['--colour-text', name], TEXT_CONTRAST));
+		});
 
 		for (const [foreground, background] of NON_TEXT_PAIRS) {
 			test(`${foreground} on ${background} meets AA non-text contrast in the ${themeName} theme`, () => {
@@ -162,6 +181,33 @@ function listCssFiles(dir) {
 }
 
 /**
+ * Reads the colours of the outline round the goal on a crossed-off square. A cross over a light watermark can leave too
+ * little contrast for the goal by itself, so the outline is what keeps it readable there.
+ * @returns {string[]} The variable name of each shadow that makes up the outline.
+ */
+function readGoalOutline() {
+	const css = stripComments(readFileSync(SQUARE_PATH, 'utf8'));
+	const [, shadows] = css.match(/\[data-mark='cross'\] \.card-square-goal\s*\{[^}]*\btext-shadow:([^;]*);/) ?? [];
+
+	assert.ok(shadows, 'the goal on a crossed-off square has no outline');
+
+	return [...shadows.matchAll(/var\((--colour-[a-z-]+)\)/g)].map(([, name]) => name);
+}
+
+/**
+ * Reads the first opacity a style sheet sets.
+ * @param {string} path - The style sheet, which draws one see-through thing: the watermark or the cross.
+ * @returns {number} The opacity, from 0 to 1.
+ */
+function readOpacity(path) {
+	const [, opacity] = stripComments(readFileSync(path, 'utf8')).match(/\bopacity:\s*([\d.]+)\s*;/) ?? [];
+
+	assert.ok(Number(opacity) > 0, `${path} sets no opacity`);
+
+	return Number(opacity);
+}
+
+/**
  * Reads the light and dark value of every light-dark() colour variable in the theme file.
  * @returns {{light: Object<string, string>, dark: Object<string, string>}} Hex colours keyed by variable name.
  */
@@ -175,18 +221,6 @@ function readPalettes() {
 	}
 
 	return palettes;
-}
-
-/**
- * Reads how solid the watermark is drawn.
- * @returns {number} The opacity, from 0 to 1.
- */
-function readWatermarkOpacity() {
-	const [, opacity] = stripComments(readFileSync(WATERMARK_PATH, 'utf8')).match(/\bopacity:\s*([\d.]+)\s*;/) ?? [];
-
-	assert.ok(Number(opacity) > 0, 'watermark.css sets no opacity');
-
-	return Number(opacity);
 }
 
 /**

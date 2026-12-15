@@ -1,10 +1,10 @@
 /*
- * Hobby Bingo watermark: the faint image on the card, and the buttons that add, change and remove it.
+ * Hobby Bingo watermark: the faint image on the card, and the form's buttons that add, change and remove it.
  */
 
 /*
  * The image is drawn over the squares' backgrounds, so it shows across the whole card, but under what the squares
- * hold (see .card-square-goal in card.css). The size and opacity are fixed (FR-22) and were chosen by eye in both
+ * hold (see .card-square-goal in square.css). The size and opacity are fixed (FR-22) and were chosen by eye in both
  * themes; downloaded card images must use the same values. A higher opacity makes the goals harder to read, which
  * tests/unit/base/theme-colours.test.js checks.
  */
@@ -28,5 +28,15 @@
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 0.5rem;
-	margin-top: 0.5rem;
+}
+
+/*
+ * Tablets and desktops. The three buttons together are slightly wider than the form, so the row may run past the form's
+ * edge into the empty space beside it, which keeps them next to each other.
+ */
+@media (min-width: 48rem) {
+	.watermark-controls {
+		flex-wrap: nowrap;
+		width: max-content;
+	}
 }

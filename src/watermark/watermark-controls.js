@@ -2,12 +2,14 @@
  * Copyright (c) 2026 Midnight Sun Studio
  *
  * File:        watermark-controls.js
- * Description: Shows the watermark on the card and connects the buttons that add, change and remove it.
+ * Description: Shows the watermark on the card, and connects the form's watermark box and the buttons that add, change and remove it.
  *
  * This file is part of Hobby Bingo.
  */
 
-import { withWatermark } from '../card/card-format.js';
+import { setImagePhoto } from '../photo/photo-image.js';
+import { askDialog } from '../shared/ask-dialog.js';
+import { showFieldError } from '../shared/field-error.js';
 import { WATERMARK_BUTTONS, WATERMARK_ERRORS } from '../strings/en.js';
 import { WATERMARK_TYPES } from './watermark-file.js';
 import { readWatermark } from './watermark-reader.js';
@@ -16,124 +18,108 @@ import { readWatermark } from './watermark-reader.js';
 const REMOVE_ANSWER = 'remove';
 
 /**
- * The watermark's page elements, found inside the card section.
- * @typedef {object} WatermarkElements
- * @property {HTMLButtonElement} chooseEl - The Add watermark or Change watermark button.
- * @property {HTMLElement} errorEl - The message shown when a file cannot be used.
- * @property {HTMLImageElement} imageEl - The watermark itself.
- * @property {HTMLInputElement} inputEl - The hidden file box the choose button opens.
- * @property {HTMLButtonElement} removeEl - The Remove watermark button.
+ * Starts the Clear image button, which shows while an image is chosen, because not every browser lets a chosen file be
+ * taken back. Choosing or clearing an image also clears the message about the last one.
+ * @param {HTMLInputElement} inputEl - The watermark box.
+ * @param {HTMLButtonElement} clearEl - The Clear image button.
  */
-
-/**
- * Finds the watermark's elements.
- * @param {HTMLElement} cardEl - The card section.
- * @returns {WatermarkElements} The elements.
- */
-function findElements(cardEl) {
-	return {
-		chooseEl: cardEl.querySelector('.watermark-choose'),
-		errorEl: cardEl.querySelector('.watermark-error'),
-		imageEl: cardEl.querySelector('.card-watermark'),
-		inputEl: cardEl.querySelector('.watermark-input'),
-		removeEl: cardEl.querySelector('.watermark-remove'),
+function startClearButton(inputEl, clearEl) {
+	const update = () => {
+		clearEl.hidden = inputEl.files.length === 0;
+		showFieldError(inputEl, null);
 	};
+
+	inputEl.addEventListener('change', update);
+	clearEl.addEventListener('click', () => {
+		inputEl.value = '';
+		update();
+		inputEl.focus();
+	});
 }
 
 /**
- * Shows a message about a file that cannot be used, or clears it.
- * @param {HTMLElement} errorEl - The message's element.
- * @param {string|null} errorCode - A code from readWatermark, or null to clear the message.
+ * Starts the form's watermark box and its buttons. An image chosen in the box is used by Make card, or is put on the
+ * card on show with Add watermark or Change watermark (FR-24). Removing the watermark asks first.
+ * @param {object} elements - The page elements the watermark uses.
+ * @param {HTMLDialogElement} elements.dialogEl - The dialog that asks before the watermark is removed.
+ * @param {HTMLElement} elements.fieldEl - The form field that holds the watermark box and its buttons.
+ * @param {HTMLImageElement} elements.imageEl - The watermark on the card.
+ * @param {function(import('../photo/photo-format.js').Photo|null): Promise<string|null>} saveWatermark - Saves the
+ *     card's new watermark, or none. It gives a code from WATERMARK_ERRORS, or null once it is saved.
+ * @returns {function(import('../photo/photo-format.js').Photo|null): void} Call this whenever a card is shown, with its
+ *     watermark image, or null when it has none.
  */
-function showError(errorEl, errorCode) {
-	errorEl.textContent = errorCode ? WATERMARK_ERRORS[errorCode] : '';
-	errorEl.hidden = !errorCode;
-}
-
-/**
- * Shows an image as the card's watermark, or none, and offers the buttons that fit.
- * @param {WatermarkElements} elements - The watermark's elements.
- * @param {import('../photo/photo-format.js').Photo|null} photo - The image, or null for no watermark.
- */
-function showWatermark({ chooseEl, imageEl, removeEl }, photo) {
-	const oldUrl = imageEl.getAttribute('src');
-
-	if (photo) {
-		imageEl.src = URL.createObjectURL(photo.blob);
-	}
-	else {
-		imageEl.removeAttribute('src');
-	}
-
-	// The browser keeps an image in memory until its address is given up.
-	if (oldUrl) {
-		URL.revokeObjectURL(oldUrl);
-	}
-
-	imageEl.hidden = !photo;
-	removeEl.hidden = !photo;
-	chooseEl.textContent = photo ? WATERMARK_BUTTONS.change : WATERMARK_BUTTONS.add;
-}
-
-/**
- * Starts the buttons that add, change and remove the watermark of the card on show (FR-24). Removing it asks first.
- * @param {HTMLElement} cardEl - The card section, holding the watermark and its buttons.
- * @param {HTMLDialogElement} dialogEl - The dialog that asks before the watermark is removed.
- * @returns {function(import('../card/card-format.js').Card, import('../photo/photo-format.js').Photo|null): void}
- *     Call this with each new card shown and its watermark image, or null when it has none.
- */
-export function startWatermarkControls(cardEl, dialogEl) {
-	const elements = findElements(cardEl);
-	const { chooseEl, errorEl, inputEl, removeEl } = elements;
-	// The card on show. Its record follows each change, ready for when cards are saved (#22).
-	let shownCard = null;
+export function startWatermarkControls({ dialogEl, fieldEl, imageEl }, saveWatermark) {
+	const applyEl = fieldEl.querySelector('.watermark-apply');
+	const inputEl = fieldEl.querySelector('input');
+	const removeEl = fieldEl.querySelector('.watermark-remove');
 	// Counts the changes, so an image that was slow to open is dropped if something newer has happened since.
 	let changeCount = 0;
 
-	const setWatermark = (card, photo) => {
+	const setWatermark = (photo) => {
 		changeCount += 1;
-		shownCard = withWatermark(card, photo?.id ?? null);
-		showWatermark(elements, photo);
-		showError(errorEl, null);
+		setImagePhoto(imageEl, photo);
+		applyEl.hidden = false;
+		applyEl.textContent = photo ? WATERMARK_BUTTONS.change : WATERMARK_BUTTONS.add;
+		removeEl.hidden = !photo;
+		showFieldError(inputEl, null);
 	};
-
-	inputEl.accept = WATERMARK_TYPES.join(',');
-	chooseEl.addEventListener('click', () => inputEl.click());
-	inputEl.addEventListener('change', async () => {
-		const [file] = inputEl.files;
-
-		// Forgets the choice, so choosing the same file again still counts as a change.
-		inputEl.value = '';
+	// Moves focus to the box, so screen readers read the message out.
+	const showProblem = (errorCode) => {
+		showFieldError(inputEl, WATERMARK_ERRORS[errorCode]);
+		inputEl.focus();
+	};
+	// Saves a new watermark, or none, before showing it. Gives true once it shows.
+	const changeWatermark = async (photo) => {
 		changeCount += 1;
 
 		const thisChange = changeCount;
-		const { errorCode, photo } = await readWatermark(file);
+		const errorCode = await saveWatermark(photo);
+
+		if (thisChange !== changeCount) {
+			return false;
+		}
+
+		if (errorCode) {
+			showProblem(errorCode);
+			return false;
+		}
+
+		setWatermark(photo);
+		return true;
+	};
+
+	inputEl.accept = WATERMARK_TYPES.join(',');
+	startClearButton(inputEl, fieldEl.querySelector('.watermark-clear'));
+
+	applyEl.addEventListener('click', async () => {
+		changeCount += 1;
+
+		const thisChange = changeCount;
+		const { errorCode, photo } = await readWatermark(inputEl.files[0]);
 
 		if (thisChange !== changeCount) {
 			return;
 		}
 
-		if (photo) {
-			setWatermark(shownCard, photo);
+		if (!photo) {
+			showProblem(errorCode ?? 'noImage');
 			return;
 		}
 
-		showError(errorEl, errorCode);
-	});
-
-	removeEl.addEventListener('click', () => {
-		// Escape closes a dialog without an answer, which would otherwise leave the last answer in place.
-		dialogEl.returnValue = '';
-		dialogEl.showModal();
-	});
-	dialogEl.addEventListener('close', () => {
-		if (dialogEl.returnValue !== REMOVE_ANSWER) {
-			return;
+		if (await changeWatermark(photo)) {
+			// The card can be off the screen on a phone, so focus moves to it, as it does when a card is made.
+			document.getElementById('bingo-card-title').focus();
 		}
+	});
 
-		setWatermark(shownCard, null);
-		// The Remove button has just been hidden, so focus moves to the button beside it.
-		chooseEl.focus();
+	removeEl.addEventListener('click', async () => {
+		const answer = await askDialog(dialogEl);
+
+		if (answer === REMOVE_ANSWER && await changeWatermark(null)) {
+			// The Remove button has just been hidden, so focus moves to the button beside it.
+			applyEl.focus();
+		}
 	});
 
 	return setWatermark;

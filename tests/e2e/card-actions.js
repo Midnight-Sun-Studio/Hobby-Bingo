@@ -1,0 +1,83 @@
+/*
+ * Copyright (c) 2026 Midnight Sun Studio
+ *
+ * File:        card-actions.js
+ * Description: Shared browser test helpers that make a card and mark its squares, the way the user would.
+ *
+ * This file is part of Hobby Bingo.
+ */
+
+import { expect } from '@playwright/test';
+
+import { cardSquares } from './card-squares.js';
+import { press } from './press.js';
+
+/**
+ * Chooses an image in the form's Watermark image box and puts it on the card on show.
+ * @param {import('@playwright/test').Page} page - The app page, showing a card.
+ * @param {string} buttonName - 'Add watermark' or 'Change watermark', whichever the form should be showing.
+ * @param {{buffer: Buffer, mimeType: string, name: string}} file - The image's file.
+ */
+export async function applyWatermark(page, buttonName, file) {
+	await page.getByLabel('Watermark image').setInputFiles(file);
+	await press(page.locator('.card-form').getByRole('button', { name: buttonName }));
+}
+
+/**
+ * Presses Add a photo in the open square's dialog and picks a file.
+ * @param {import('@playwright/test').Page} page - The app page, with a square's dialog open.
+ * @param {{buffer: Buffer, mimeType: string, name: string}} file - The file to pick.
+ */
+export async function choosePhoto(page, file) {
+	const picker = page.waitForEvent('filechooser');
+
+	await press(squareDialog(page).getByRole('button', { name: 'Add a photo' }));
+	await (await picker).setFiles(file);
+}
+
+/**
+ * Says yes to the question asked before a saved card is replaced.
+ * @param {import('@playwright/test').Page} page - The app page, just after Make card was pressed.
+ */
+export async function confirmReplace(page) {
+	await press(page.getByRole('dialog', { name: 'Replace your card?' }).getByRole('button', { name: 'Replace card' }));
+}
+
+/**
+ * Crosses off a square and waits for the dialog to close.
+ * @param {import('@playwright/test').Page} page - The app page, showing a card.
+ * @param {number} index - The square's place, counting from 0 in reading order.
+ */
+export async function crossOff(page, index) {
+	await openSquare(page, index);
+	await press(squareDialog(page).getByRole('button', { name: 'Cross off' }));
+	await expect(squareDialog(page)).toBeHidden();
+}
+
+/**
+ * Presses Make card, leaving the form as it is, and waits for the card.
+ * @param {import('@playwright/test').Page} page - The app page, with no card yet.
+ */
+export async function makeFirstCard(page) {
+	await press(page.getByRole('button', { name: 'Make card' }));
+	await expect(cardSquares(page)).toHaveCount(25);
+}
+
+/**
+ * Opens a square's dialog.
+ * @param {import('@playwright/test').Page} page - The app page, showing a card.
+ * @param {number} index - The square's place, counting from 0 in reading order.
+ */
+export async function openSquare(page, index) {
+	await press(cardSquares(page).nth(index).getByRole('button'));
+	await expect(squareDialog(page)).toBeVisible();
+}
+
+/**
+ * Finds the dialog that marks a square complete.
+ * @param {import('@playwright/test').Page} page - The app page.
+ * @returns {import('@playwright/test').Locator} The dialog.
+ */
+export function squareDialog(page) {
+	return page.locator('.square-dialog');
+}

@@ -8,22 +8,44 @@
  */
 
 import { startCardMaker } from './card/card-maker.js';
+import { CardPanel } from './card/card-panel.js';
+import { openSavedCard } from './card/card-saver.js';
 import { startThemePicker } from './settings/theme-picker.js';
 import { APP_VERSION } from './version.js';
 
 startApp();
 
 /**
+ * Shows the saved card, if there is one, or says that it could not be opened.
+ * @param {CardPanel} cardPanel - Shows the card.
+ * @returns {Promise<void>} Settles once the card is on show. It never rejects.
+ */
+async function showSavedCard(cardPanel) {
+	const { card, errorCode } = await openSavedCard();
+
+	document.querySelector('.card-open-error').hidden = !errorCode;
+
+	if (card) {
+		await cardPanel.show(card);
+	}
+}
+
+/**
  * Starts the app and its card maker, shows its version in the footer and marks the page as ready, so styles and tests can tell the scripts have loaded.
  */
 function startApp() {
 	startThemePicker(document.documentElement, document.querySelector('.theme-picker'));
-	startCardMaker({
+
+	const cardPanel = new CardPanel({
 		cardEl: document.querySelector('.bingo-card'),
-		formEl: document.querySelector('.card-form'),
+		squareDialogEl: document.querySelector('.square-dialog'),
 		squareTemplateEl: document.querySelector('.card-square-template'),
 		watermarkDialogEl: document.querySelector('.watermark-dialog'),
+		watermarkFieldEl: document.querySelector('.watermark-field'),
 	});
+	const makerElements = { formEl: document.querySelector('.card-form'), replaceDialogEl: document.querySelector('.replace-dialog') };
+
+	startCardMaker(makerElements, cardPanel, showSavedCard(cardPanel));
 	document.querySelector('.app-version-number').textContent = APP_VERSION;
 	document.documentElement.dataset.appReady = 'true';
 }
