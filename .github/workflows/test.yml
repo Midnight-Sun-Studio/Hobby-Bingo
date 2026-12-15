@@ -1,0 +1,53 @@
+# Runs the unit tests and the browser tests on every pull request into main, as scripts/run-tests.ps1 does locally.
+# The main branch ruleset requires these jobs by name before a pull request can be merged, so after renaming a job or
+# changing the browser list, update the ruleset too. Do not add a paths filter: a required check that never starts
+# leaves the pull request blocked.
+name: Run tests
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A new push to a pull request replaces the run for the previous push.
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      # Node.js comes with the runner, and the unit tests need no packages.
+      - name: Run the unit tests
+        run: npm run test:unit
+
+  browser:
+    name: Browser tests (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      # Let every browser finish, so one failure does not hide another.
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Install npm packages
+        run: npm ci
+
+      - name: Install the browser
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+
+      # Playwright starts the site itself. The wildcard runs the browser at every screen size in playwright.config.js.
+      - name: Run the browser tests
+        run: npm run test:e2e -- --project="${{ matrix.browser }}-*"

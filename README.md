@@ -37,3 +37,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\run-tests.ps1
 ```
 
 Add `-KeepSiteRunning` to leave the site open at http://localhost:4173/ afterwards, or `-SkipBrowserInstall` to skip the browser install check.
+
+### Tests on pull requests
+
+The `Run tests` workflow (`.github/workflows/test.yml`) runs the unit tests and the browser tests in Chromium, Firefox and WebKit on every pull request into `main`. A pull request cannot be merged until they all pass.

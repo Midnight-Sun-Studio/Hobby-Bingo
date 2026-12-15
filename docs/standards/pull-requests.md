@@ -136,6 +136,9 @@ Closes #<issue>
 ## Quality Gates
 
 - The unit and Playwright tests pass locally (see `testing.md`).
+- The `Run tests` workflow runs the same tests on every pull request into
+  `main`. Its checks are required by the `main` ruleset, so a pull request
+  cannot be merged until they all pass.
 - UI changes are checked at a phone size and a desktop size, in both themes.
 - A maintainer reviews and merges every pull request.
 - After merging, check the live GitHub Pages site, including offline use
