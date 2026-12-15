@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 
 const SOURCE_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'src');
 const THEME_PATH = join(SOURCE_DIR, 'base', 'theme.css');
+const WATERMARK_PATH = join(SOURCE_DIR, 'watermark', 'watermark.css');
 // WCAG 2.2 AA: 4.5:1 for normal text (1.4.3) and 3:1 for focus outlines and control borders (1.4.11).
 const NON_TEXT_CONTRAST = 3;
 // WCAG sets no ratio for a hover change. 1.5:1 between a button's normal and hover colour is this project's own bar
@@ -62,6 +63,15 @@ describe('theme colours', () => {
 			assertContrast(palettes[themeName], ['--colour-accent-hover', '--colour-accent'], HOVER_CONTRAST);
 		});
 
+		for (const imageColour of ['#000000', '#ffffff']) {
+			test(`goals stay readable over a ${imageColour} watermark in the ${themeName} theme`, () => {
+				const palette = palettes[themeName];
+				const watermarked = blend(imageColour, palette['--colour-surface'], readWatermarkOpacity());
+
+				assertContrast({ ...palette, watermarked }, ['--colour-text', 'watermarked'], TEXT_CONTRAST);
+			});
+		}
+
 		for (const [foreground, background] of NON_TEXT_PAIRS) {
 			test(`${foreground} on ${background} meets AA non-text contrast in the ${themeName} theme`, () => {
 				assertContrast(palettes[themeName], [foreground, background], NON_TEXT_CONTRAST);
@@ -103,6 +113,23 @@ function assertContrast(palette, [foreground, background], minimum) {
 	const ratio = contrastRatio(palette[foreground], palette[background]);
 
 	assert.ok(ratio >= minimum, `${foreground} on ${background} is ${ratio.toFixed(2)}:1, below ${minimum}:1`);
+}
+
+/**
+ * Works out the colour seen when a see-through colour is drawn over a solid one.
+ * @param {string} top - The hex colour drawn on top.
+ * @param {string} bottom - The hex colour underneath.
+ * @param {number} opacity - How solid the top colour is, from 0 to 1.
+ * @returns {string} The hex colour seen.
+ */
+function blend(top, bottom, opacity) {
+	const channels = [1, 3, 5].map((start) => {
+		const [topChannel, bottomChannel] = [top, bottom].map((hex) => Number.parseInt(hex.slice(start, start + 2), 16));
+
+		return Math.round((topChannel * opacity) + (bottomChannel * (1 - opacity))).toString(16).padStart(2, '0');
+	});
+
+	return `#${channels.join('')}`;
 }
 
 /**
@@ -148,6 +175,18 @@ function readPalettes() {
 	}
 
 	return palettes;
+}
+
+/**
+ * Reads how solid the watermark is drawn.
+ * @returns {number} The opacity, from 0 to 1.
+ */
+function readWatermarkOpacity() {
+	const [, opacity] = stripComments(readFileSync(WATERMARK_PATH, 'utf8')).match(/\bopacity:\s*([\d.]+)\s*;/) ?? [];
+
+	assert.ok(Number(opacity) > 0, 'watermark.css sets no opacity');
+
+	return Number(opacity);
 }
 
 /**

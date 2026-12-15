@@ -47,17 +47,25 @@
 }
 
 /*
+ * Holds the grid and the watermark over it.
  * On the narrowest phones (under 22.5rem, 360px) a square inside the page's padding is only about 48px wide, too
- * narrow for words such as "Character" at 0.75rem, and Chrome on Windows does not hyphenate. So there the grid
+ * narrow for words such as "Character" at 0.75rem, and Chrome on Windows does not hyphenate. So there the board
  * reaches halfway into the page's side padding, giving each square about 4px more; from 22.5rem up it does not.
  */
+.bingo-card-board {
+	position: relative;
+	/* Keeps the order the watermark and goals are stacked in from affecting anything outside the board. */
+	isolation: isolate;
+	width: calc(100% + 1rem);
+	max-width: 40rem;
+	margin: 0.5rem -0.5rem 0;
+}
+
 .bingo-card-grid {
 	display: grid;
 	grid-template-columns: repeat(5, minmax(0, 1fr));
 	gap: 0.125rem;
-	width: calc(100% + 1rem);
-	max-width: 40rem;
-	margin: 0.5rem -0.5rem 0;
+	margin: 0;
 	padding: 0;
 	list-style: none;
 }
@@ -83,13 +91,22 @@
 	overflow-wrap: anywhere;
 }
 
-/* Phones from 22.5rem up have room for the grid to keep inside the page's padding, with wider gaps. */
+/* Lifts the goal above the watermark, which is drawn over the square's background. */
+.card-square-goal {
+	position: relative;
+	z-index: 1;
+}
+
+/* Phones from 22.5rem up have room for the board to keep inside the page's padding, with wider gaps. */
 @media (min-width: 22.5rem) {
-	.bingo-card-grid {
-		gap: 0.25rem;
+	.bingo-card-board {
 		width: 100%;
 		margin-right: 0;
 		margin-left: 0;
+	}
+
+	.bingo-card-grid {
+		gap: 0.25rem;
 	}
 }
 

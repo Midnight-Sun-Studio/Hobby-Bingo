@@ -1,0 +1,30 @@
+/*
+ * Hobby Bingo dialogs: questions the app asks before doing something that cannot be undone.
+ * Colours come from theme.css.
+ */
+
+.app-dialog {
+	width: min(26rem, calc(100% - 2rem));
+	padding: 1.25rem;
+	border: 0.0625rem solid var(--colour-border);
+	border-radius: 0.75rem;
+	background-color: var(--colour-surface);
+	color: var(--colour-text);
+}
+
+.app-dialog::backdrop {
+	background-color: var(--colour-backdrop);
+	opacity: 0.6;
+}
+
+.app-dialog-content {
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+}
+
+.app-dialog-buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}

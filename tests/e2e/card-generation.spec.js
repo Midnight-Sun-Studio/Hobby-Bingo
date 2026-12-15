@@ -11,6 +11,7 @@ import { expect, test } from '@playwright/test';
 
 import { NAME_MAX_LENGTH, TITLE_MAX_LENGTH } from '../../src/card/card-details.js';
 import { DEFAULT_GOALS } from '../../src/card/default-goals.js';
+import { cardSquares } from './card-squares.js';
 import { press } from './press.js';
 
 // A fixed moment in December, when people make next year's card; the device's own time zone reads it as 2026.
@@ -228,15 +229,6 @@ function borderOf(locator) {
 
 		return { boxHeight: el.getBoundingClientRect().height, colour: style.borderTopColor, width: style.borderTopWidth };
 	});
-}
-
-/**
- * Finds the squares of the card on show.
- * @param {import('@playwright/test').Page} page - The app page.
- * @returns {import('@playwright/test').Locator} The squares, in reading order.
- */
-function cardSquares(page) {
-	return page.getByRole('list', { name: 'Card squares' }).getByRole('listitem');
 }
 
 /**

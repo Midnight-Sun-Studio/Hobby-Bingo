@@ -22,6 +22,7 @@ function startApp() {
 		cardEl: document.querySelector('.bingo-card'),
 		formEl: document.querySelector('.card-form'),
 		squareTemplateEl: document.querySelector('.card-square-template'),
+		watermarkDialogEl: document.querySelector('.watermark-dialog'),
 	});
 	document.querySelector('.app-version-number').textContent = APP_VERSION;
 	document.documentElement.dataset.appReady = 'true';

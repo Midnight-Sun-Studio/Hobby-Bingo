@@ -10,7 +10,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { CARD_FORMAT_VERSION, createCard, isValidCard, listPhotoIds, stampChangedSquares } from '../../../src/card/card-format.js';
+import { CARD_FORMAT_VERSION, createCard, isValidCard, listPhotoIds, stampChangedSquares, withWatermark } from '../../../src/card/card-format.js';
 
 const EARLIER = '2027-01-02T10:00:00.000Z';
 const NOW = new Date('2027-03-04T05:06:07.000Z');
@@ -181,6 +181,34 @@ describe('stampChangedSquares', () => {
 		stampChangedSquares(card, null, NOW);
 
 		assert.equal(card.squares[0].updatedAt, null);
+	});
+});
+
+describe('withWatermark', () => {
+	test('withWatermark puts the watermark image on the card', () => {
+		assert.equal(withWatermark(validCard(), 'w1').watermarkPhotoId, 'w1');
+	});
+
+	test('withWatermark replaces the watermark the card had', () => {
+		assert.equal(withWatermark(validCard({ watermarkPhotoId: 'w1' }), 'w2').watermarkPhotoId, 'w2');
+	});
+
+	test('withWatermark with null takes the watermark off the card', () => {
+		assert.equal(withWatermark(validCard({ watermarkPhotoId: 'w1' }), null).watermarkPhotoId, null);
+	});
+
+	test('withWatermark leaves the squares and other details as they were', () => {
+		const card = validCard({ squares: [{ goal: 'Terrain Piece', id: 's1', photoId: 'p1', updatedAt: EARLIER }], title: 'My Models' });
+
+		assert.deepEqual(withWatermark(card, 'w1'), { ...card, watermarkPhotoId: 'w1' });
+	});
+
+	test('withWatermark leaves the card it was given unchanged', () => {
+		const card = validCard({ watermarkPhotoId: 'w1' });
+
+		withWatermark(card, null);
+
+		assert.equal(card.watermarkPhotoId, 'w1');
 	});
 });
 

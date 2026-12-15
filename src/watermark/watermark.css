@@ -1,0 +1,32 @@
+/*
+ * Hobby Bingo watermark: the faint image on the card, and the buttons that add, change and remove it.
+ */
+
+/*
+ * The image is drawn over the squares' backgrounds, so it shows across the whole card, but under what the squares
+ * hold (see .card-square-goal in card.css). The size and opacity are fixed (FR-22) and were chosen by eye in both
+ * themes; downloaded card images must use the same values. A higher opacity makes the goals harder to read, which
+ * tests/unit/base/theme-colours.test.js checks.
+ */
+.card-watermark {
+	position: absolute;
+	inset: 10%;
+	width: 80%;
+	height: 80%;
+	object-fit: contain;
+	opacity: 0.25;
+	pointer-events: none;
+}
+
+/* base.css gives every image a display value, which would otherwise beat the hidden attribute. */
+.card-watermark[hidden] {
+	display: none;
+}
+
+.watermark-controls {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem;
+	margin-top: 0.5rem;
+}
