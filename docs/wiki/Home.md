@@ -5,6 +5,7 @@ Welcome to the Hobby Bingo wiki. Hobby Bingo is a web app from Midnight Sun Stud
 How to use Hobby Bingo, one page per part of the app. Pages are added here as each feature is released.
 
 - [[Getting Started|Getting-Started]]: how to open Hobby Bingo, which browsers it works in, choosing light or dark mode, finding the version number, and where your data is kept
+- [[Making a Card|Making-a-Card]]: how to make a bingo card with your title, year and name, how to read it, and how its goals are picked
 
 ## For contributors
 

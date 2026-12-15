@@ -15,7 +15,9 @@
 	--colour-text: light-dark(#1d1e22, #ecedf0);
 	--colour-text-muted: light-dark(#545a66, #b4b9c4);
 	--colour-accent: light-dark(#8a3b12, #f0a06a);
+	--colour-accent-hover: light-dark(#5c2408, #fbd8bc);
 	--colour-accent-text: light-dark(#ffffff, #15171c);
+	--colour-error: light-dark(#b3261e, #ffb4ab);
 	--colour-focus: light-dark(#1a5fb4, #8cb8ff);
 }
 
