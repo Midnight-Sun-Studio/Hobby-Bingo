@@ -10,7 +10,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { CARD_FORMAT_VERSION, createCard, isValidCard, latestCard, listPhotoIds, stampChangedSquares, withCompletedSquare, withWatermark } from '../../../src/card/card-format.js';
+import { CARD_FORMAT_VERSION, createCard, isValidCard, latestCard, listPhotoIds, stampChangedSquares, withCompletedSquare, withoutMarks, withWatermark } from '../../../src/card/card-format.js';
 
 const EARLIER = '2027-01-02T10:00:00.000Z';
 const NOW = new Date('2027-03-04T05:06:07.000Z');
@@ -254,6 +254,34 @@ describe('stampChangedSquares', () => {
 		stampChangedSquares(card, null, NOW);
 
 		assert.equal(card.squares[0].updatedAt, null);
+	});
+});
+
+describe('withoutMarks', () => {
+	test('withoutMarks gives a card with no square complete, crossed off or with a photo', () => {
+		const card = validCard({ squares: [
+			{ completedOn: '2027-03-10', goal: 'Terrain Piece', id: 's1', photoId: 'p1' },
+			{ completedOn: '2027-03-11', goal: 'Any Model', id: 's2', photoId: null },
+		] });
+
+		assert.deepEqual(withoutMarks(card).squares, [
+			{ completedOn: null, goal: 'Terrain Piece', id: 's1', photoId: null },
+			{ completedOn: null, goal: 'Any Model', id: 's2', photoId: null },
+		]);
+	});
+
+	test('withoutMarks keeps the watermark and other details, which are part of the original card', () => {
+		const card = validCard({ name: 'Pile of shame', watermarkPhotoId: 'w1' });
+
+		assert.deepEqual(withoutMarks(card), card);
+	});
+
+	test('withoutMarks leaves the card it was given unchanged', () => {
+		const card = validCard({ squares: [{ completedOn: '2027-03-10', id: 's1', photoId: 'p1' }] });
+
+		withoutMarks(card);
+
+		assert.equal(card.squares[0].completedOn, '2027-03-10');
 	});
 });
 

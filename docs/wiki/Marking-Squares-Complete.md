@@ -55,4 +55,5 @@ Tap a completed square to see its goal, its date and a larger view of its photo.
 - Extra details your camera stores in a photo, such as where it was taken, are not kept on your card.
 - If a message says there is no room left on your device, the square has not been marked. Free up some space, then try again.
 - Your photos stay on your device. They are never sent to Midnight Sun Studio or anyone else.
+- To show other people what you have finished, save your card as a picture. See [[Downloading Your Card|Downloading-Your-Card]].
 - Your card is saved as you go. See [[Getting Started|Getting-Started]] for how your browser can lose saved cards.

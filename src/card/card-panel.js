@@ -7,6 +7,7 @@
  * This file is part of Hobby Bingo.
  */
 
+import { startDownloadControls } from '../download/download-controls.js';
 import { SquareDialog } from '../square/square-dialog.js';
 import { startWatermarkControls } from '../watermark/watermark-controls.js';
 import { withCompletedSquare, withWatermark } from './card-format.js';
@@ -20,6 +21,7 @@ export class CardPanel {
 	#card = null;
 	#cardEl;
 	#gridEl;
+	#resetDownloads;
 	#setWatermark;
 	#squareDialog;
 	#squareTemplateEl;
@@ -28,14 +30,16 @@ export class CardPanel {
 	 * Connects the card section's controls.
 	 * @param {object} elements - The page elements the card uses.
 	 * @param {HTMLElement} elements.cardEl - The section that shows the card.
+	 * @param {HTMLElement} elements.downloadsEl - The section that holds the download buttons.
 	 * @param {HTMLDialogElement} elements.squareDialogEl - The dialog a square opens.
 	 * @param {HTMLTemplateElement} elements.squareTemplateEl - The template holding one empty square.
 	 * @param {HTMLDialogElement} elements.watermarkDialogEl - The dialog that asks before a watermark is removed.
 	 * @param {HTMLElement} elements.watermarkFieldEl - The form field that holds the watermark's box and buttons.
 	 */
-	constructor({ cardEl, squareDialogEl, squareTemplateEl, watermarkDialogEl, watermarkFieldEl }) {
+	constructor({ cardEl, downloadsEl, squareDialogEl, squareTemplateEl, watermarkDialogEl, watermarkFieldEl }) {
 		this.#cardEl = cardEl;
 		this.#gridEl = cardEl.querySelector('.bingo-card-grid');
+		this.#resetDownloads = startDownloadControls(downloadsEl, () => this.#card);
 		this.#squareTemplateEl = squareTemplateEl;
 		this.#squareDialog = new SquareDialog(squareDialogEl, (squareId, { completedOn, photo }) =>
 			this.#change((card) => withCompletedSquare(card, squareId, { completedOn, photoId: photo?.id }), photo));
@@ -70,6 +74,7 @@ export class CardPanel {
 		this.#card = card;
 		showCard(this.#cardEl, card, this.#squareTemplateEl);
 		this.#setWatermark(null);
+		this.#resetDownloads();
 
 		await Promise.all([this.#showWatermark(card), ...card.squares.map((square, index) => this.#showPhoto(square, index))]);
 	}
@@ -96,6 +101,7 @@ export class CardPanel {
 		const oldSquares = this.#card.squares;
 
 		this.#card = card;
+		this.#resetDownloads();
 		await Promise.all(card.squares.map((square, index) => {
 			const { completedOn, photoId } = oldSquares[index];
 

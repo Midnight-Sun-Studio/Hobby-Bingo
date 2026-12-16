@@ -174,6 +174,16 @@ export function withCompletedSquare(card, squareId, { completedOn, photoId = nul
 }
 
 /**
+ * Gives a copy of a card as it was before any square was marked, for the blank card download (FR-11). The watermark
+ * stays, because it is part of the card rather than a mark on it. Do not save the copy: its progress is gone.
+ * @param {Card} card - The card.
+ * @returns {Card} The unmarked card. The card passed in is left unchanged.
+ */
+export function withoutMarks(card) {
+	return { ...card, squares: card.squares.map((square) => ({ ...square, completedOn: null, photoId: null })) };
+}
+
+/**
  * Gives a copy of a card with a different watermark (FR-24). Its squares and other details stay as they are.
  * @param {Card} card - The card.
  * @param {string|null} photoId - The ID of the new watermark image's photo record, or null for no watermark.
