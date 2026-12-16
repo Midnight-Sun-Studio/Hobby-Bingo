@@ -18,6 +18,7 @@
 	<link rel="stylesheet" href="square/square.css">
 	<link rel="stylesheet" href="photo/photo-crop.css">
 	<link rel="stylesheet" href="watermark/watermark.css">
+	<link rel="stylesheet" href="download/download.css">
 	<script type="module" src="app.js"></script>
 </head>
 <body>
@@ -88,6 +89,16 @@
 				<ol class="bingo-card-grid" aria-label="Card squares"></ol>
 				<img class="card-watermark" alt="" hidden>
 			</div>
+		</section>
+		<section class="card-downloads" aria-labelledby="card-downloads-heading" hidden>
+			<h2 class="section-heading" id="card-downloads-heading">Download your card</h2>
+			<p class="form-hint">Save your card as a picture to share or print. The blank card shows your goals with nothing marked.</p>
+			<div class="download-buttons">
+				<button class="button-primary download-card" type="button">Download card</button>
+				<button class="button-secondary download-blank" type="button">Download blank card</button>
+			</div>
+			<p class="download-status" role="status"></p>
+			<p class="form-error download-error" role="alert" hidden></p>
 		</section>
 		<template class="card-square-template">
 			<li class="card-square">

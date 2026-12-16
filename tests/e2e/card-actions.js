@@ -74,10 +74,34 @@ export async function openSquare(page, index) {
 }
 
 /**
+ * Presses a key on one of the crop's sliders.
+ * @param {import('@playwright/test').Page} page - The app page, with the crop showing.
+ * @param {string} name - The slider's label.
+ * @param {string} key - The key, such as 'Home' for the lowest value.
+ */
+export async function pressOnSlider(page, name, key) {
+	const slider = squareDialog(page).getByLabel(name);
+
+	// focus() does not wait for the crop step to show, and a hidden slider would miss the key.
+	await expect(slider).toBeVisible();
+	await slider.focus();
+	await page.keyboard.press(key);
+}
+
+/**
  * Finds the dialog that marks a square complete.
  * @param {import('@playwright/test').Page} page - The app page.
  * @returns {import('@playwright/test').Locator} The dialog.
  */
 export function squareDialog(page) {
 	return page.locator('.square-dialog');
+}
+
+/**
+ * Presses Use photo and waits for the dialog to close.
+ * @param {import('@playwright/test').Page} page - The app page, with the crop showing.
+ */
+export async function usePhoto(page) {
+	await press(squareDialog(page).getByRole('button', { name: 'Use photo' }));
+	await expect(squareDialog(page)).toBeHidden();
 }

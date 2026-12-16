@@ -19,6 +19,25 @@ export const WATERMARK_BUTTONS = Object.freeze({
 });
 
 /**
+ * The messages shown when a card cannot be downloaded as an image, or the image leaves something out.
+ * @type {Readonly<{failed: string, missingPictures: string}>}
+ */
+export const DOWNLOAD_ERRORS = Object.freeze({
+	failed: 'The picture of your card could not be made. Close some other tabs or apps to free up memory, then try again.',
+	missingPictures: 'At least one of your photos, or your watermark, could not be opened, so it was left out of the picture.',
+});
+
+/**
+ * The text shown while a card is downloaded as an image, and the title its blank version is named after.
+ * @type {Readonly<{blankTitle: function(string): string, making: string, ready: function(string): string}>}
+ */
+export const DOWNLOAD_TEXT = Object.freeze({
+	blankTitle: (title) => `${title} blank`,
+	making: 'Making your picture…',
+	ready: (fileName) => `Your picture is ready: ${fileName}`,
+});
+
+/**
  * The messages shown when a card or a change to it cannot be saved, by the code saveErrorCode gives.
  * @type {Readonly<{failed: string, full: string, missing: string}>}
  */

@@ -10,7 +10,7 @@
 import { expect, test } from '@playwright/test';
 
 import { addExif, buildExif } from '../exif-photo.js';
-import { applyWatermark, choosePhoto, confirmReplace, crossOff, makeFirstCard, openSquare, squareDialog } from './card-actions.js';
+import { applyWatermark, choosePhoto, confirmReplace, crossOff, makeFirstCard, openSquare, pressOnSlider, squareDialog, usePhoto } from './card-actions.js';
 import { cardSquares } from './card-squares.js';
 import { heicPhoto, middleColour, stripedImage } from './image-files.js';
 import { press } from './press.js';
@@ -615,21 +615,6 @@ function photo(page, index) {
 }
 
 /**
- * Presses a key on one of the crop's sliders.
- * @param {import('@playwright/test').Page} page - The app page, with the crop showing.
- * @param {string} name - The slider's label.
- * @param {string} key - The key, such as 'Home' for the lowest value.
- */
-async function pressOnSlider(page, name, key) {
-	const slider = squareDialog(page).getByLabel(name);
-
-	// focus() does not wait for the crop step to show, and a hidden slider would miss the key.
-	await expect(slider).toBeVisible();
-	await slider.focus();
-	await page.keyboard.press(key);
-}
-
-/**
  * Finds the crop preview.
  * @param {import('@playwright/test').Page} page - The app page.
  * @returns {import('@playwright/test').Locator} The preview.
@@ -670,13 +655,4 @@ function savedPhotoType(page, index) {
  */
 function squareButton(page, index) {
 	return cardSquares(page).nth(index).getByRole('button');
-}
-
-/**
- * Presses Use photo and waits for the dialog to close.
- * @param {import('@playwright/test').Page} page - The app page, with the crop showing.
- */
-async function usePhoto(page) {
-	await press(squareDialog(page).getByRole('button', { name: 'Use photo' }));
-	await expect(squareDialog(page)).toBeHidden();
 }

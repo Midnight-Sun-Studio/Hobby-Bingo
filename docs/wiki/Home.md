@@ -7,6 +7,7 @@ How to use Hobby Bingo, one page per part of the app. Pages are added here as ea
 - [[Getting Started|Getting-Started]]: how to open Hobby Bingo, which browsers it works in, choosing light or dark mode, finding the version number and this guide, and where your data is kept
 - [[Making a Card|Making-a-Card]]: how to make a bingo card with your title, year and name, how to read it, how to put your own picture behind it, and how its goals are picked
 - [[Marking Squares Complete|Marking-Squares-Complete]]: how to cross off a square or add a photo of what you made, how to crop the photo, and which date is shown
+- [[Downloading Your Card|Downloading-Your-Card]]: how to save your card as a picture to share or print, blank or with your progress
 
 ## For contributors
 
