@@ -59,7 +59,7 @@ test.describe('the download buttons', () => {
 		await downloadButton(page, CARD_BUTTON).focus();
 		await page.keyboard.press('Enter');
 
-		expect((await downloading).suggestedFilename()).toBe('My Hobby Bingo 2027.png');
+		expect(downloadName(await downloading)).toBe('My Hobby Bingo 2027.png');
 		await expect(downloadButton(page, CARD_BUTTON)).toBeFocused();
 	});
 });
@@ -132,7 +132,7 @@ test.describe('the messages', () => {
 		await makeFirstCard(page);
 		await holdImages(page);
 		const names = [];
-		page.on('download', (file) => names.push(file.suggestedFilename()));
+		page.on('download', (file) => names.push(downloadName(file)));
 		// Playwright's Chromium can put off making an image for several seconds, so this waits for the file before reading the message.
 		const downloading = page.waitForEvent('download');
 
@@ -395,7 +395,7 @@ async function download(page, buttonName) {
 	// Every PNG starts with the same 8 bytes, and has its width and height at bytes 16 and 20.
 	expect(buffer.subarray(1, 4).toString('latin1')).toBe('PNG');
 
-	return { buffer, height: buffer.readUInt32BE(20), name: file.suggestedFilename(), width: buffer.readUInt32BE(16) };
+	return { buffer, height: buffer.readUInt32BE(20), name: downloadName(file), width: buffer.readUInt32BE(16) };
 }
 
 /**
@@ -406,6 +406,16 @@ async function download(page, buttonName) {
  */
 function downloadButton(page, name) {
 	return page.getByRole('button', { name });
+}
+
+/**
+ * Reads the name a file downloads with.
+ * @param {import('@playwright/test').Download} file - The download.
+ * @returns {string} The name, with spaces for any underscores.
+ */
+function downloadName(file) {
+	// WebKit on Linux swaps the spaces in download names for underscores. Safari and the other engines keep them.
+	return file.suggestedFilename().replaceAll('_', ' ');
 }
 
 /**
