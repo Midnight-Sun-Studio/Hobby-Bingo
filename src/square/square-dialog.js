@@ -11,8 +11,10 @@ import { PhotoCropper } from '../photo/photo-cropper.js';
 import { completionDateOf, readPhotoDate } from '../photo/photo-date.js';
 import { createPhoto } from '../photo/photo-format.js';
 import { openImage, setImagePhoto } from '../photo/photo-image.js';
-import { calendarDateOf, formatCalendarDate } from '../shared/calendar-date.js';
+import { displayDate } from '../settings/date-display.js';
+import { calendarDateOf } from '../shared/calendar-date.js';
 import { SQUARE_ERRORS, SQUARE_TEXT } from '../strings/en.js';
+import { openingStep } from './square-step.js';
 
 /**
  * Saves a square as complete. It gives null once it is saved, or an error code from SQUARE_ERRORS.
@@ -26,7 +28,8 @@ import { SQUARE_ERRORS, SQUARE_TEXT } from '../strings/en.js';
 
 /**
  * The dialog that marks a square complete. It shows one step at a time: 'choose' for a square still to do, 'crop' once
- * a photo is picked, and 'done' for a square that is already complete.
+ * a photo is picked, 'done' for a square that is already complete, and 'locked' for a square still to do on a card
+ * that can no longer be changed.
  */
 export class SquareDialog {
 	#completedOn = null;
@@ -75,16 +78,19 @@ export class SquareDialog {
 	 * @param {Promise<import('../photo/photo-format.js').Photo|null>} photoLoad - The square's photo, if it has one. The
 	 *     dialog opens at once and shows the photo when it has loaded. It must not reject.
 	 * @param {number} squareWidth - The square's width on the card, in CSS pixels.
+	 * @param {string|null} [lockedText] - Why the card is locked, or null when it is not. A locked card's squares still to
+	 *     do show this in place of the ways to mark them.
 	 */
-	async open(square, photoLoad, squareWidth) {
+	async open(square, photoLoad, squareWidth, lockedText = null) {
 		this.#turn += 1;
 		this.#square = square;
 		this.#squareWidth = squareWidth;
 		this.#find('.square-dialog-goal').textContent = square.goal;
-		this.#showStep(square.completedOn ? 'done' : 'choose');
+		this.#find('.square-locked-text').textContent = lockedText ?? '';
+		this.#showStep(openingStep(square, Boolean(lockedText)));
 
 		if (square.completedOn) {
-			this.#find('.square-done-date').textContent = SQUARE_TEXT.completedOn(formatCalendarDate(square.completedOn));
+			this.#find('.square-done-date').textContent = SQUARE_TEXT.completedOn(displayDate(square.completedOn));
 		}
 
 		this.#dialogEl.showModal();
@@ -121,10 +127,10 @@ export class SquareDialog {
 			this.#image = image;
 			this.#completedOn = completionDateOf(photoDate, today);
 			this.#find('.square-crop-date').textContent = this.#completedOn === photoDate
-				? SQUARE_TEXT.datedByPhoto(formatCalendarDate(photoDate))
-				: SQUARE_TEXT.datedToday(formatCalendarDate(today));
+				? SQUARE_TEXT.datedByPhoto(displayDate(photoDate))
+				: SQUARE_TEXT.datedToday(displayDate(today));
 			this.#showStep('crop');
-			this.#cropper.start(image, { dateText: formatCalendarDate(this.#completedOn), width: this.#squareWidth });
+			this.#cropper.start(image, { dateText: displayDate(this.#completedOn), width: this.#squareWidth });
 		}
 		catch {
 			if (thisTurn === this.#turn) {
@@ -212,7 +218,7 @@ export class SquareDialog {
 
 	/**
 	 * Shows one step of the dialog and hides the others.
-	 * @param {'choose'|'crop'|'done'} stepName - The step.
+	 * @param {'choose'|'crop'|'done'|'locked'} stepName - The step.
 	 */
 	#showStep(stepName) {
 		this.#showMessages();

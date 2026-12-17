@@ -1,0 +1,57 @@
+/*
+ * Hobby Bingo settings: the header's Settings button and the Settings dialog's choices.
+ */
+
+.app-header-tools {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 0.75rem;
+}
+
+/* Lines the button up with the bottom of the theme picker beside it, which .button-secondary would otherwise undo. */
+.settings-open {
+	align-self: auto;
+}
+
+.settings-choices {
+	min-inline-size: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.settings-choices .form-label {
+	padding: 0;
+}
+
+/* The whole label is the touch target, so it is at least 44 pixels high. */
+.settings-choice {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	min-height: 2.75rem;
+	cursor: pointer;
+}
+
+.settings-choice-input {
+	width: 1.25rem;
+	height: 1.25rem;
+	margin: 0;
+	accent-color: var(--colour-accent);
+	cursor: pointer;
+}
+
+.settings-transfer-heading {
+	font-size: 1rem;
+}
+
+.settings-transfer {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+}
+
+.settings-status:empty {
+	display: none;
+}

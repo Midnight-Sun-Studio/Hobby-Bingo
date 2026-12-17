@@ -8,7 +8,8 @@
  */
 
 import { placePhoto, setImagePhoto } from '../photo/photo-image.js';
-import { formatCalendarDate } from '../shared/calendar-date.js';
+import { displayDate } from '../settings/date-display.js';
+import { splitAtYear } from '../settings/date-format.js';
 import { SQUARE_TEXT } from '../strings/en.js';
 import { formatCardTitle } from './card-details.js';
 
@@ -33,6 +34,37 @@ function buildSquare(squareTemplateEl, square) {
 }
 
 /**
+ * Writes a completion date into a square's date banner, in the date format chosen in the settings, so that it only
+ * wraps between its year and the rest.
+ * @param {HTMLElement} bannerEl - The square's date banner.
+ * @param {string} completedOn - The completion date, as YYYY-MM-DD.
+ */
+function showBannerDate(bannerEl, completedOn) {
+	const dateEl = bannerEl.querySelector('.square-date');
+	const parts = splitAtYear(displayDate(completedOn));
+
+	dateEl.dateTime = completedOn;
+
+	// A date in words is left to wrap between its words like any other text.
+	if (parts.length === 1) {
+		dateEl.textContent = parts[0];
+		return;
+	}
+
+	const partEls = parts.map((part) => {
+		const partEl = document.createElement('span');
+
+		partEl.className = 'square-date-part';
+		partEl.textContent = part;
+
+		return partEl;
+	});
+
+	// Each part stays on one line, and <wbr> lets a narrow square wrap the date between them.
+	dateEl.replaceChildren(...partEls.flatMap((partEl, index) => (index === 0 ? [partEl] : [document.createElement('wbr'), partEl])));
+}
+
+/**
  * Shows a card in the card section, replacing any card shown before, and reveals the section.
  * @param {HTMLElement} cardEl - The card section, holding the title, name line and grid.
  * @param {import('./card-format.js').Card} card - The card to show.
@@ -48,6 +80,19 @@ export function showCard(cardEl, card, squareTemplateEl) {
 	gridEl.querySelectorAll('.square-photo').forEach((imageEl) => setImagePhoto(imageEl, null));
 	gridEl.replaceChildren(...card.squares.map((square) => buildSquare(squareTemplateEl, square)));
 	cardEl.hidden = false;
+}
+
+/**
+ * Writes every completed square's date again, such as after the date format has changed, leaving the rest as it is.
+ * @param {HTMLElement} gridEl - The card's grid, holding one list item per square in reading order.
+ * @param {import('./card-format.js').Square[]} squares - The card's squares, in the same order.
+ */
+export function showCardDates(gridEl, squares) {
+	squares.forEach((square, index) => {
+		if (square.completedOn) {
+			showBannerDate(gridEl.children[index].querySelector('.square-date-banner'), square.completedOn);
+		}
+	});
 }
 
 /**
@@ -69,6 +114,5 @@ export function showSquare(squareEl, square, photo = null) {
 
 	buttonEl.dataset.mark = square.photoId ? 'photo' : 'cross';
 	bannerEl.querySelector('.square-date-label').textContent = SQUARE_TEXT.completedLabel;
-	bannerEl.querySelector('.square-date').textContent = formatCalendarDate(square.completedOn);
-	bannerEl.querySelector('.square-date').dateTime = square.completedOn;
+	showBannerDate(bannerEl, square.completedOn);
 }

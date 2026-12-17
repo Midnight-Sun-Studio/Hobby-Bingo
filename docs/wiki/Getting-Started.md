@@ -6,7 +6,7 @@ Hobby Bingo runs in your web browser, so there is nothing to download or install
 2. Go to **https://hobbybingo.midnightsunstudio.uk/**.
 3. The Hobby Bingo page opens. Bookmark it so you can find it again.
 
-To make your first card, see [[Making a Card|Making-a-Card]]. To record what you finish, see [[Marking Squares Complete|Marking-Squares-Complete]].
+To make your first card, see [[Making a Card|Making-a-Card]]. To record what you finish, see [[Marking Squares Complete|Marking-Squares-Complete]]. To choose how dates look and what happens when the year ends, see [[Settings|Settings]].
 
 ## Browsers you can use
 
@@ -31,7 +31,7 @@ Hobby Bingo can show light colours or dark colours. Dark colours are easier on t
 
 The **Theme** buttons at the top of the page choose which colours you see:
 
-![The top of the Hobby Bingo page, with the Theme buttons Auto, Light and Dark under the title. Auto is chosen.](images/theme-buttons.png)
+![The top of the Hobby Bingo page, with the Theme buttons Auto, Light and Dark under the title, and the Settings button beside them. Auto is chosen.](images/theme-buttons.png)
 
 - **Auto** follows your device's light or dark setting. If your phone or computer is set to dark mode, the app shows dark colours. This is how Hobby Bingo starts.
 - **Light** always shows light colours.
@@ -39,7 +39,7 @@ The **Theme** buttons at the top of the page choose which colours you see:
 
 Tap or click the one you want. The colours change straight away, and Hobby Bingo remembers your choice the next time you open it.
 
-Your theme choice is saved in this browser on this device only. If you use Hobby Bingo on another device or browser, choose the theme there too. If your browser is set to block site data, the theme you pick lasts only until you close the page.
+Your theme choice is saved in this browser on this device only. To use it on another device or browser, choose it there too, or copy all your settings across with **Export settings** and **Import settings**. See [[Settings|Settings]]. If your browser is set to block site data, the theme you pick lasts only until you close the page.
 
 ## Which version you are using
 

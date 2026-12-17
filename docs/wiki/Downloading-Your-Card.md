@@ -9,7 +9,7 @@ The **Download your card** buttons are under your card. They show once you have 
 ![The Download your card section, with the Download card and Download blank card buttons.](images/download-buttons.png)
 
 1. Tap or click one of the buttons:
-   - **Download card** gives you the card as it is now, with your photos, crosses and dates. You can use it at any time, whether you have finished one square or all of them.
+   - **Download card** gives you the card as it is now, with your photos, crosses and dates. You can use it at any time, whether you have finished one square or all of them. The dates are written in the format you chose in [[Settings|Settings]].
    - **Download blank card** gives you the card with its goals and nothing marked, so none of your photos, crosses or dates. If it has a watermark now, that is in the picture too.
 2. Wait a moment while the picture is made. A message says "Your picture is ready" and gives the name of the file.
 3. Find the picture where your browser saves downloads. Your browser may ask you first whether to download it, or where to save it.

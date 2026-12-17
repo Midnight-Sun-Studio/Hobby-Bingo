@@ -8,7 +8,7 @@
  */
 
 import { formatCardTitle } from '../card/card-details.js';
-import { formatCalendarDate } from '../shared/calendar-date.js';
+import { displayDate } from '../settings/date-display.js';
 import {
 	containBox, CORNER_RADIUS, CROSS_OPACITY, CROSS_WIDTH, INNER_CORNER_RADIUS, layoutCard, OUTLINE_DIRECTIONS, OUTLINE_WIDTH, photoBox,
 	WATERMARK_OPACITY,
@@ -185,7 +185,7 @@ export class CardPainter {
 	 * @returns {import('./card-image-layout.js').CardLayout} The layout.
 	 */
 	#layOut(card) {
-		const squares = card.squares.map(({ completedOn, goal }) => ({ dateText: completedOn ? formatCalendarDate(completedOn) : null, goal }));
+		const squares = card.squares.map(({ completedOn, goal }) => ({ dateText: completedOn ? displayDate(completedOn) : null, goal }));
 		const measureIn = (weight) => (text, fontSize) => {
 			this.#setFont(fontSize, weight);
 

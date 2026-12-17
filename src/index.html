@@ -14,6 +14,7 @@
 	<link rel="stylesheet" href="base/dialog.css">
 	<link rel="stylesheet" href="shell/shell.css">
 	<link rel="stylesheet" href="settings/theme-picker.css">
+	<link rel="stylesheet" href="settings/settings.css">
 	<link rel="stylesheet" href="card/card.css">
 	<link rel="stylesheet" href="square/square.css">
 	<link rel="stylesheet" href="photo/photo-crop.css">
@@ -24,23 +25,26 @@
 <body>
 	<header class="app-header">
 		<h1 class="app-title">Hobby Bingo</h1>
-		<fieldset class="theme-picker">
-			<legend class="theme-picker-legend">Theme</legend>
-			<div class="theme-picker-options">
-				<label class="theme-option">
-					<input class="theme-option-input" type="radio" name="theme" value="system" checked>
-					<span class="theme-option-text">Auto</span>
-				</label>
-				<label class="theme-option">
-					<input class="theme-option-input" type="radio" name="theme" value="light">
-					<span class="theme-option-text">Light</span>
-				</label>
-				<label class="theme-option">
-					<input class="theme-option-input" type="radio" name="theme" value="dark">
-					<span class="theme-option-text">Dark</span>
-				</label>
-			</div>
-		</fieldset>
+		<div class="app-header-tools">
+			<fieldset class="theme-picker">
+				<legend class="theme-picker-legend">Theme</legend>
+				<div class="theme-picker-options">
+					<label class="theme-option">
+						<input class="theme-option-input" type="radio" name="theme" value="system" checked>
+						<span class="theme-option-text">Auto</span>
+					</label>
+					<label class="theme-option">
+						<input class="theme-option-input" type="radio" name="theme" value="light">
+						<span class="theme-option-text">Light</span>
+					</label>
+					<label class="theme-option">
+						<input class="theme-option-input" type="radio" name="theme" value="dark">
+						<span class="theme-option-text">Dark</span>
+					</label>
+				</div>
+			</fieldset>
+			<button class="button-secondary settings-open" type="button">Settings</button>
+		</div>
 	</header>
 	<main class="app-main">
 		<p class="app-intro">A year of hobby goals for model builders and painters, as a bingo card.</p>
@@ -84,7 +88,7 @@
 			<!-- tabindex="-1" lets the script move focus here once a card is made, without adding a stop to the Tab order. -->
 			<h2 class="bingo-card-title" id="bingo-card-title" tabindex="-1"></h2>
 			<p class="bingo-card-name" hidden></p>
-			<p class="form-hint">Choose a square to mark it complete.</p>
+			<p class="form-hint bingo-card-hint">Choose a square to mark it complete.</p>
 			<div class="bingo-card-board">
 				<ol class="bingo-card-grid" aria-label="Card squares"></ol>
 				<img class="card-watermark" alt="" hidden>
@@ -154,6 +158,12 @@
 						<button class="button-secondary square-dialog-close" type="button">Cancel</button>
 					</div>
 				</div>
+				<div class="app-dialog-content" data-step="locked" hidden>
+					<p class="square-locked-text"></p>
+					<div class="app-dialog-buttons">
+						<button class="button-secondary square-dialog-close" type="button">Close</button>
+					</div>
+				</div>
 				<div class="app-dialog-content" data-step="done" hidden>
 					<img class="square-done-photo" alt="Your photo for this square" hidden>
 					<p class="square-done-date"></p>
@@ -172,6 +182,44 @@
 					<button class="button-primary" value="remove">Remove watermark</button>
 				</div>
 			</form>
+		</dialog>
+		<dialog class="app-dialog settings-dialog" aria-labelledby="settings-dialog-heading">
+			<div class="app-dialog-content">
+				<h2 class="section-heading" id="settings-dialog-heading">Settings</h2>
+				<form class="app-dialog-content settings-form">
+					<div class="form-field">
+						<label class="form-label" for="settings-date-format">Date format</label>
+						<select class="form-input" id="settings-date-format" name="dateFormat" aria-describedby="settings-date-format-hint">
+							<option value="locale">Your browser's setting</option>
+							<option value="day-first">Day first: 31/12/2027</option>
+							<option value="month-first">Month first: 12/31/2027</option>
+							<option value="iso">ISO: 2027-12-31</option>
+						</select>
+						<p class="form-hint" id="settings-date-format-hint">Used for the completion dates on all your cards.</p>
+					</div>
+					<fieldset class="form-field settings-choices" aria-describedby="settings-year-end-hint">
+						<legend class="form-label">When a card's year ends</legend>
+						<label class="settings-choice"><input class="settings-choice-input" type="radio" name="yearEnd" value="lock"> Lock the card</label>
+						<label class="settings-choice"><input class="settings-choice-input" type="radio" name="yearEnd" value="editable"> Keep it editable</label>
+						<p class="form-hint" id="settings-year-end-hint">A locked card keeps its squares and watermark as they were on 31 December.</p>
+					</fieldset>
+				</form>
+				<section class="settings-transfer" aria-labelledby="settings-transfer-heading">
+					<h3 class="form-label settings-transfer-heading" id="settings-transfer-heading">Copy your settings to another device</h3>
+					<p class="form-hint">Export your settings to a file, then import that file on your other device. Your cards are not included.</p>
+					<div class="app-dialog-buttons">
+						<button class="button-secondary settings-export" type="button">Export settings</button>
+						<button class="button-secondary settings-import" type="button">Import settings</button>
+					</div>
+					<!-- The Import settings button opens this file box, which stays hidden because browsers each draw it differently. -->
+					<input class="settings-file-input" type="file" accept=".json,application/json" hidden>
+					<p class="settings-status" role="status"></p>
+					<p class="form-error settings-error" role="alert" hidden></p>
+				</section>
+				<div class="app-dialog-buttons">
+					<button class="button-primary settings-close" type="button">Close</button>
+				</div>
+			</div>
 		</dialog>
 	</main>
 	<footer class="app-footer">
