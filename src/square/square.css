@@ -134,6 +134,11 @@
 	display: none;
 }
 
+/* A date in numbers wraps only between its parts (see splitAtYear in date-format.js), never as 2027-03- over 04. */
+.square-date-part {
+	white-space: nowrap;
+}
+
 /* Read out by screen readers but not shown, because the cross or photo already says the square is complete. */
 .square-date-label {
 	position: absolute;

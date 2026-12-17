@@ -19,6 +19,15 @@ export const WATERMARK_BUTTONS = Object.freeze({
 });
 
 /**
+ * The line under the card's title: how to use the card, or why it can no longer be changed (FR-46).
+ * @type {Readonly<{hint: string, locked: function(number): string}>}
+ */
+export const CARD_TEXT = Object.freeze({
+	hint: 'Choose a square to mark it complete.',
+	locked: (year) => `${year} has ended, so this card is locked. To change it, choose Keep it editable in Settings.`,
+});
+
+/**
  * The messages shown when a card cannot be downloaded as an image, or the image leaves something out.
  * @type {Readonly<{failed: string, missingPictures: string}>}
  */
@@ -38,13 +47,37 @@ export const DOWNLOAD_TEXT = Object.freeze({
 });
 
 /**
- * The messages shown when a card or a change to it cannot be saved, by the code saveErrorCode gives.
- * @type {Readonly<{failed: string, full: string, missing: string}>}
+ * The messages shown when a card or a change to it cannot be saved: by the code saveErrorCode gives, and one for a
+ * card that locked because its year ended while it was open.
+ * @type {Readonly<{failed: string, full: string, locked: string, missing: string}>}
  */
 export const SAVE_ERRORS = Object.freeze({
 	failed: 'This could not be saved. Check that your browser allows this site to store data, then try again.',
 	full: 'This could not be saved because there is no room left on your device. Free up some space, then try again.',
+	locked: 'This could not be saved because the card\'s year has ended, so it is locked.',
 	missing: 'This could not be saved because the card has been replaced. Reload the page to see your latest card.',
+});
+
+/**
+ * The messages shown when a settings file cannot be imported: by the reason readSettingsFile gives, and for a file
+ * that will not open or settings that cannot be saved.
+ * @type {Readonly<Object<string, string>>}
+ */
+export const SETTINGS_FILE_ERRORS = Object.freeze({
+	'damaged': 'This settings file is damaged, so nothing was changed. Export your settings again and import the new file.',
+	'newer-version': 'This settings file was made by a newer version of Hobby Bingo, so nothing was changed. Reload the page to update the app, then try again.',
+	'not-settings': 'This is not a Hobby Bingo settings file, so nothing was changed. Choose the file that Export settings made.',
+	'saveFailed': 'Your settings could not be saved, so nothing was changed. Check that your browser allows this site to store data, then try again.',
+	'unreadable': 'This file could not be opened, so nothing was changed. Choose it again.',
+});
+
+/**
+ * The messages the settings show once a settings file has been exported or imported.
+ * @type {Readonly<{exported: function(string): string, imported: string}>}
+ */
+export const SETTINGS_TEXT = Object.freeze({
+	exported: (fileName) => `Your settings file is ready: ${fileName}`,
+	imported: 'Your settings have been imported.',
 });
 
 /**

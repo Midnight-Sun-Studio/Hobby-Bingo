@@ -46,8 +46,9 @@ function startClearButton(inputEl, clearEl) {
  * @param {HTMLImageElement} elements.imageEl - The watermark on the card.
  * @param {function(import('../photo/photo-format.js').Photo|null): Promise<string|null>} saveWatermark - Saves the
  *     card's new watermark, or none. It gives a code from WATERMARK_ERRORS, or null once it is saved.
- * @returns {function(import('../photo/photo-format.js').Photo|null): void} Call this whenever a card is shown, with its
- *     watermark image, or null when it has none.
+ * @returns {{setLocked: function(boolean): void, setWatermark: function(import('../photo/photo-format.js').Photo|null): void}}
+ *     Call setWatermark whenever a card is shown, with its watermark image, or null when it has none. Call setLocked
+ *     whenever the card locks or unlocks (FR-46), which hides or shows the buttons that change its watermark.
  */
 export function startWatermarkControls({ dialogEl, fieldEl, imageEl }, saveWatermark) {
 	const applyEl = fieldEl.querySelector('.watermark-apply');
@@ -55,13 +56,19 @@ export function startWatermarkControls({ dialogEl, fieldEl, imageEl }, saveWater
 	const removeEl = fieldEl.querySelector('.watermark-remove');
 	// Counts the changes, so an image that was slow to open is dropped if something newer has happened since.
 	let changeCount = 0;
+	let hasWatermark = false;
+	let isLocked = false;
 
+	const showButtons = () => {
+		applyEl.hidden = isLocked;
+		applyEl.textContent = hasWatermark ? WATERMARK_BUTTONS.change : WATERMARK_BUTTONS.add;
+		removeEl.hidden = isLocked || !hasWatermark;
+	};
 	const setWatermark = (photo) => {
 		changeCount += 1;
+		hasWatermark = Boolean(photo);
 		setImagePhoto(imageEl, photo);
-		applyEl.hidden = false;
-		applyEl.textContent = photo ? WATERMARK_BUTTONS.change : WATERMARK_BUTTONS.add;
-		removeEl.hidden = !photo;
+		showButtons();
 		showFieldError(inputEl, null);
 	};
 	// Moves focus to the box, so screen readers read the message out.
@@ -122,5 +129,11 @@ export function startWatermarkControls({ dialogEl, fieldEl, imageEl }, saveWater
 		}
 	});
 
-	return setWatermark;
+	return {
+		setLocked: (isCardLocked) => {
+			isLocked = isCardLocked;
+			showButtons();
+		},
+		setWatermark,
+	};
 }

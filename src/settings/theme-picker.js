@@ -8,7 +8,7 @@
  */
 
 import { loadSettings, saveSettings } from '../storage/settings-storage.js';
-import { withTheme } from './settings-format.js';
+import { withSetting } from './settings-format.js';
 import { themeAttributeFor } from './theme.js';
 
 /**
@@ -31,19 +31,24 @@ function applyTheme(pageEl, theme) {
  * Applies the saved theme to the page, ticks the matching option, and saves and applies each new choice.
  * @param {HTMLElement} pageEl - The element that carries the data-theme attribute, normally document.documentElement.
  * @param {HTMLFieldSetElement} pickerEl - The theme picker, holding one radio button per theme.
+ * @returns {function(string): void} Call this with a theme choice to show it when the theme was changed elsewhere, such
+ *     as by importing settings. It applies the theme and ticks its option, without saving.
  */
 export function startThemePicker(pageEl, pickerEl) {
-	const { theme } = loadSettings();
-	const savedOptionEl = pickerEl.querySelector(`input[value="${theme}"]`);
+	const showTheme = (theme) => {
+		applyTheme(pageEl, theme);
+		pickerEl.querySelector(`input[value="${theme}"]`).checked = true;
+	};
 
-	applyTheme(pageEl, theme);
-	savedOptionEl.checked = true;
+	showTheme(loadSettings().theme);
 
 	pickerEl.addEventListener('change', (event) => {
-		const newSettings = withTheme(loadSettings(), event.target.value);
+		const newSettings = withSetting(loadSettings(), 'theme', event.target.value);
 
 		applyTheme(pageEl, newSettings.theme);
 		// If the browser blocks storage the choice still applies until the page is closed, which is the best it can do.
 		saveSettings(newSettings);
 	});
+
+	return showTheme;
 }

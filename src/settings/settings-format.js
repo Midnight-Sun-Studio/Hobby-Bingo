@@ -7,20 +7,44 @@
  * This file is part of Hobby Bingo.
  */
 
-import { DEFAULT_THEME, normaliseTheme } from './theme.js';
+import { normaliseDateFormat } from './date-format.js';
+import { normaliseTheme } from './theme.js';
+import { normaliseYearEnd } from './year-end-lock.js';
+
+// Turns any value of each setting into a valid one, by setting name.
+const NORMALISERS = Object.freeze({ dateFormat: normaliseDateFormat, theme: normaliseTheme, yearEnd: normaliseYearEnd });
 
 /**
  * The version of the settings record. Raise it, and convert older records when reading, whenever the shape changes.
+ * Version 2 added dateFormat and yearEnd. A version 1 record is read by filling them in with their defaults.
  * @type {number}
  */
-export const SETTINGS_FORMAT_VERSION = 1;
+export const SETTINGS_FORMAT_VERSION = 2;
+
+/**
+ * The names of the settings this version of the app knows, apart from formatVersion.
+ * @type {readonly string[]}
+ */
+export const SETTING_NAMES = Object.freeze(Object.keys(NORMALISERS));
 
 /**
  * The app settings as they are stored.
  * @typedef {object} Settings
+ * @property {string} dateFormat - One of DATE_FORMAT_CHOICES.
  * @property {number} formatVersion - The SETTINGS_FORMAT_VERSION the record was written with.
  * @property {string} theme - One of THEME_CHOICES.
+ * @property {string} yearEnd - One of YEAR_END_CHOICES.
  */
+
+/**
+ * Tells whether a value is one of the choices a setting allows, without replacing it with the default.
+ * @param {string} name - The setting's name, such as 'theme'.
+ * @param {*} value - The value to check.
+ * @returns {boolean} True when the value is a valid choice for the setting.
+ */
+export function isValidSetting(name, value) {
+	return Object.hasOwn(NORMALISERS, name) && NORMALISERS[name](value) === value;
+}
 
 /**
  * Parses JSON text that should hold an object.
@@ -51,8 +75,9 @@ function parseObject(text) {
  */
 export function parseSettings(text) {
 	const stored = parseObject(text);
+	const known = Object.fromEntries(Object.entries(NORMALISERS).map(([name, normalise]) => [name, normalise(stored[name])]));
 
-	return { ...stored, formatVersion: SETTINGS_FORMAT_VERSION, theme: normaliseTheme(stored.theme ?? DEFAULT_THEME) };
+	return { ...stored, ...known, formatVersion: SETTINGS_FORMAT_VERSION };
 }
 
 /**
@@ -65,11 +90,17 @@ export function serialiseSettings(settings) {
 }
 
 /**
- * Gives a copy of the settings with a new theme, leaving the original unchanged.
+ * Gives a copy of the settings with one setting changed, leaving the original unchanged.
  * @param {Settings} settings - The current settings.
- * @param {string} theme - The chosen theme. An unknown theme becomes DEFAULT_THEME.
+ * @param {string} name - The setting to change: 'dateFormat', 'theme' or 'yearEnd'.
+ * @param {*} value - The chosen value. An unknown value becomes that setting's default.
  * @returns {Settings} The new settings.
+ * @throws {RangeError} If there is no setting with that name.
  */
-export function withTheme(settings, theme) {
-	return { ...settings, theme: normaliseTheme(theme) };
+export function withSetting(settings, name, value) {
+	if (!Object.hasOwn(NORMALISERS, name)) {
+		throw new RangeError(`There is no setting called ${name}.`);
+	}
+
+	return { ...settings, [name]: NORMALISERS[name](value) };
 }

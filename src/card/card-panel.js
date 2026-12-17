@@ -8,11 +8,14 @@
  */
 
 import { startDownloadControls } from '../download/download-controls.js';
+import { isCardLocked } from '../settings/year-end-lock.js';
 import { SquareDialog } from '../square/square-dialog.js';
+import { loadSettings } from '../storage/settings-storage.js';
+import { CARD_TEXT } from '../strings/en.js';
 import { startWatermarkControls } from '../watermark/watermark-controls.js';
 import { withCompletedSquare, withWatermark } from './card-format.js';
 import { openPhoto, saveCardChange } from './card-saver.js';
-import { showCard, showSquare } from './card-view.js';
+import { showCard, showCardDates, showSquare } from './card-view.js';
 
 /**
  * The card on show. Every change is saved before it is shown, so what is on screen is always what is stored.
@@ -21,10 +24,11 @@ export class CardPanel {
 	#card = null;
 	#cardEl;
 	#gridEl;
+	#hintEl;
 	#resetDownloads;
-	#setWatermark;
 	#squareDialog;
 	#squareTemplateEl;
+	#watermark;
 
 	/**
 	 * Connects the card section's controls.
@@ -39,13 +43,14 @@ export class CardPanel {
 	constructor({ cardEl, downloadsEl, squareDialogEl, squareTemplateEl, watermarkDialogEl, watermarkFieldEl }) {
 		this.#cardEl = cardEl;
 		this.#gridEl = cardEl.querySelector('.bingo-card-grid');
+		this.#hintEl = cardEl.querySelector('.bingo-card-hint');
 		this.#resetDownloads = startDownloadControls(downloadsEl, () => this.#card);
 		this.#squareTemplateEl = squareTemplateEl;
 		this.#squareDialog = new SquareDialog(squareDialogEl, (squareId, { completedOn, photo }) =>
 			this.#change((card) => withCompletedSquare(card, squareId, { completedOn, photoId: photo?.id }), photo));
 		const watermarkEls = { dialogEl: watermarkDialogEl, fieldEl: watermarkFieldEl, imageEl: cardEl.querySelector('.card-watermark') };
 
-		this.#setWatermark = startWatermarkControls(watermarkEls, (photo) =>
+		this.#watermark = startWatermarkControls(watermarkEls, (photo) =>
 			this.#change((card) => withWatermark(card, photo?.id ?? null), photo));
 
 		this.#gridEl.addEventListener('click', (event) => {
@@ -66,6 +71,19 @@ export class CardPanel {
 	}
 
 	/**
+	 * Shows the card on show again after the settings have changed: its dates in the chosen format, and whether it is
+	 * locked. Nothing is loaded or saved.
+	 */
+	refresh() {
+		if (!this.#card) {
+			return;
+		}
+
+		showCardDates(this.#gridEl, this.#card.squares);
+		this.#showLock();
+	}
+
+	/**
 	 * Shows a saved card in place of any card shown before. The card shows at once and its photos follow.
 	 * @param {import('./card-format.js').Card} card - The card, as it is in storage.
 	 * @returns {Promise<void>} Settles once the photos are showing. It never rejects.
@@ -73,7 +91,8 @@ export class CardPanel {
 	async show(card) {
 		this.#card = card;
 		showCard(this.#cardEl, card, this.#squareTemplateEl);
-		this.#setWatermark(null);
+		this.#watermark.setWatermark(null);
+		this.#showLock();
 		this.#resetDownloads();
 
 		await Promise.all([this.#showWatermark(card), ...card.squares.map((square, index) => this.#showPhoto(square, index))]);
@@ -87,6 +106,12 @@ export class CardPanel {
 	 * @returns {Promise<string|null>} An error code, or null once the change is saved and showing.
 	 */
 	async #change(changeCard, photo) {
+		// The year can end while the card is open, after its buttons were shown.
+		if (this.#isLocked()) {
+			this.#showLock();
+			return 'locked';
+		}
+
 		const { card, errorCode } = await saveCardChange(this.#card.id, changeCard, photo);
 
 		if (errorCode) {
@@ -117,16 +142,35 @@ export class CardPanel {
 	}
 
 	/**
+	 * Tells whether the card on show is locked because its year has ended (FR-46), as the settings stand now.
+	 * @returns {boolean} True when the card cannot be changed.
+	 */
+	#isLocked() {
+		return isCardLocked(this.#card, loadSettings().yearEnd, new Date());
+	}
+
+	/**
 	 * Opens the dialog for a square, and puts focus back on the square afterwards.
 	 * @param {number} index - The square's place in reading order.
 	 */
 	#openSquare(index) {
 		const buttonEl = this.#gridEl.children[index].querySelector('.square-button');
 		const square = this.#card.squares[index];
+		const lockedText = this.#isLocked() ? CARD_TEXT.locked(this.#card.year) : null;
 
 		// Safari does not focus a button when it is clicked, so the browser would not know where to return focus to.
 		buttonEl.focus();
-		this.#squareDialog.open(square, openPhoto(square.photoId), buttonEl.clientWidth);
+		this.#squareDialog.open(square, openPhoto(square.photoId), buttonEl.clientWidth, lockedText);
+	}
+
+	/**
+	 * Shows whether the card on show is locked: the line under its title, and the buttons that change its watermark.
+	 */
+	#showLock() {
+		const isLocked = this.#isLocked();
+
+		this.#hintEl.textContent = isLocked ? CARD_TEXT.locked(this.#card.year) : CARD_TEXT.hint;
+		this.#watermark.setLocked(isLocked);
 	}
 
 	/**
@@ -153,7 +197,7 @@ export class CardPanel {
 
 		// The card or its watermark may have been changed while this one loaded.
 		if (photo && this.#card.watermarkPhotoId === photo.id) {
-			this.#setWatermark(photo);
+			this.#watermark.setWatermark(photo);
 		}
 	}
 }

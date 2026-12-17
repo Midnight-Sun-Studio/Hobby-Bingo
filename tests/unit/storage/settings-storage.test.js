@@ -12,9 +12,12 @@ import { describe, test } from 'node:test';
 
 import { loadSettings, saveSettings, SETTINGS_STORAGE_KEY } from '../../../src/storage/settings-storage.js';
 
+const DEFAULTS = { dateFormat: 'locale', formatVersion: 2, theme: 'system', yearEnd: 'lock' };
+const DARK = { ...DEFAULTS, theme: 'dark' };
+
 describe('loadSettings', () => {
 	test('loadSettings gives the defaults when nothing has been saved', () => {
-		assert.deepEqual(loadSettings(createFakeStorage()), { formatVersion: 1, theme: 'system' });
+		assert.deepEqual(loadSettings(createFakeStorage()), DEFAULTS);
 	});
 
 	test('loadSettings reads the settings saved under the Hobby Bingo key', () => {
@@ -24,7 +27,7 @@ describe('loadSettings', () => {
 	});
 
 	test('loadSettings gives the defaults when the browser blocks storage', () => {
-		assert.deepEqual(loadSettings(createBlockedStorage()), { formatVersion: 1, theme: 'system' });
+		assert.deepEqual(loadSettings(createBlockedStorage()), DEFAULTS);
 	});
 });
 
@@ -32,17 +35,17 @@ describe('saveSettings', () => {
 	test('saveSettings stores settings that loadSettings reads back', () => {
 		const storage = createFakeStorage();
 
-		saveSettings({ formatVersion: 1, theme: 'dark' }, storage);
+		saveSettings(DARK, storage);
 
-		assert.deepEqual(loadSettings(storage), { formatVersion: 1, theme: 'dark' });
+		assert.deepEqual(loadSettings(storage), DARK);
 	});
 
 	test('saveSettings reports success', () => {
-		assert.equal(saveSettings({ formatVersion: 1, theme: 'dark' }, createFakeStorage()), true);
+		assert.equal(saveSettings(DARK, createFakeStorage()), true);
 	});
 
 	test('saveSettings reports failure instead of throwing when the browser blocks storage', () => {
-		assert.equal(saveSettings({ formatVersion: 1, theme: 'dark' }, createBlockedStorage()), false);
+		assert.equal(saveSettings(DARK, createBlockedStorage()), false);
 	});
 });
 

@@ -68,6 +68,8 @@ If you have not chosen a picture, a message says "Choose an image first."
 
 To take the picture off the card, tap **Remove watermark**, which shows when the card has a watermark. Hobby Bingo asks you first: tap **Remove watermark** to remove it, or **Keep watermark** to leave it.
 
+These buttons are hidden once a card is locked because its year has ended. See [[Settings|Settings]].
+
 The picture can be a JPEG, PNG or WebP image. If you choose another kind of file, or a picture that is damaged, a message asks you to choose a different one. The whole picture is always shown, without being stretched or cut off, so a square picture fills the most space. Its size and faintness are set by Hobby Bingo and cannot be changed yet.
 
 ## Make a different card
