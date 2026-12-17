@@ -84,6 +84,6 @@ Hobby Bingo then picks a new set of goals and shows the new card in place of the
 
 - Your watermark picture stays on your device. It is never sent to Midnight Sun Studio or anyone else. A large picture is saved at up to 1,000 pixels on its longest side.
 - A dark picture can be hard to see in the dark theme, and a pale one in the light theme.
-- Your card and its watermark are saved in this browser on this device only. Clearing your browser's data deletes them.
+- Your card and its watermark are saved in this browser on this device only. Clearing your browser's data deletes them, so export your card now and then to keep a copy. See [[Backing Up and Sharing Your Card|Backing-Up-and-Sharing-Your-Card]].
 - You can save your card as a picture to share or print, blank or with your progress. See [[Downloading Your Card|Downloading-Your-Card]].
 - The goal list cannot be changed yet. Your own goal lists are planned for a later version.

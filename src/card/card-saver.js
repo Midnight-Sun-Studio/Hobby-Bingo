@@ -57,6 +57,18 @@ export function saveCardChange(cardId, changeCard, photo) {
 }
 
 /**
+ * Saves a card imported from a card file in place of the one on show, keeping the times its squares last changed.
+ * Ask the user to confirm first when there is a card on show.
+ * @param {import('./card-format.js').Card} card - The imported card.
+ * @param {import('../photo/photo-format.js').Photo[]} photos - The photos it uses.
+ * @param {string|null} replacesCardId - The ID of the card it takes the place of, or null.
+ * @returns {Promise<CardResult>} The card as saved.
+ */
+export function saveImportedCard(card, photos, replacesCardId) {
+	return toResult(() => saveCard(card, { keepsChangeTimes: true, photos, replacesCardId }));
+}
+
+/**
  * Saves a new card in place of the one on show. Ask the user to confirm first when there is one.
  * @param {import('./card-format.js').Card} card - The new card.
  * @param {import('../photo/photo-format.js').Photo|null} watermark - Its watermark image, or null.

@@ -10,11 +10,17 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { createPhoto, isValidPhoto, PHOTO_FORMAT_VERSION } from '../../../src/photo/photo-format.js';
+import { createPhoto, isValidPhoto, PHOTO_FORMAT_VERSION, PHOTO_TYPES } from '../../../src/photo/photo-format.js';
 
 describe('photo format version', () => {
 	test('the photo format starts at version 1', () => {
 		assert.equal(PHOTO_FORMAT_VERSION, 1);
+	});
+});
+
+describe('photo types', () => {
+	test('photos can be JPEG, PNG or WebP images, which every supported browser can show', () => {
+		assert.deepEqual(PHOTO_TYPES, ['image/jpeg', 'image/png', 'image/webp']);
 	});
 });
 

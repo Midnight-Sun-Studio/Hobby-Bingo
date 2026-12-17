@@ -13,6 +13,7 @@ import { expect, test } from '@playwright/test';
 
 import { applyWatermark, choosePhoto, confirmReplace, crossOff, makeFirstCard, openSquare, pressOnSlider, usePhoto } from './card-actions.js';
 import { cardSquares } from './card-squares.js';
+import { downloadName } from './download-name.js';
 import { stripedImage } from './image-files.js';
 import { press } from './press.js';
 
@@ -406,16 +407,6 @@ async function download(page, buttonName) {
  */
 function downloadButton(page, name) {
 	return page.getByRole('button', { name });
-}
-
-/**
- * Reads the name a file downloads with.
- * @param {import('@playwright/test').Download} file - The download.
- * @returns {string} The name, with spaces for any underscores.
- */
-function downloadName(file) {
-	// WebKit on Linux swaps the spaces in download names for underscores. Safari and the other engines keep them.
-	return file.suggestedFilename().replaceAll('_', ' ');
 }
 
 /**

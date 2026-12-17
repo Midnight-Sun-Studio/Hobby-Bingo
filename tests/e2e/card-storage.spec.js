@@ -49,6 +49,21 @@ test.describe('card storage', () => {
 		expect(saved.squares.map((square) => square.updatedAt)).toEqual([FIRST_SAVE, FIRST_SAVE]);
 	});
 
+	test('saving with keepsChangeTimes keeps the times the squares already have, as an imported card needs', async ({ page }) => {
+		const times = await page.evaluate(async ([firstSave, secondSave]) => {
+			const { createCard } = await import(new URL('card/card-format.js', document.baseURI).href);
+			const { loadCards, saveCard } = await import(new URL('storage/card-storage.js', document.baseURI).href);
+			const card = createCard({ goals: ['Terrain Piece', 'Any Model'] });
+			const imported = { ...card, squares: [{ ...card.squares[0], updatedAt: firstSave }, card.squares[1]] };
+
+			await saveCard(imported, { keepsChangeTimes: true, now: new Date(secondSave) });
+
+			return (await loadCards())[0].squares.map((square) => square.updatedAt);
+		}, [FIRST_SAVE, SECOND_SAVE]);
+
+		expect(times).toEqual([FIRST_SAVE, null]);
+	});
+
 	test('saving again records a new time only on the squares that changed', async ({ page }) => {
 		const times = await page.evaluate(async ([firstSave, secondSave]) => {
 			const { createCard } = await import(new URL('card/card-format.js', document.baseURI).href);

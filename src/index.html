@@ -20,6 +20,7 @@
 	<link rel="stylesheet" href="photo/photo-crop.css">
 	<link rel="stylesheet" href="watermark/watermark.css">
 	<link rel="stylesheet" href="download/download.css">
+	<link rel="stylesheet" href="backup/backup.css">
 	<script type="module" src="app.js"></script>
 </head>
 <body>
@@ -103,6 +104,19 @@
 			</div>
 			<p class="download-status" role="status"></p>
 			<p class="form-error download-error" role="alert" hidden></p>
+		</section>
+		<section class="card-backup" aria-labelledby="card-backup-heading">
+			<h2 class="section-heading" id="card-backup-heading">Back up or share your card</h2>
+			<p class="form-hint">Export your card and its photos to a card file, to keep a copy safe or send it to a friend. Import a card file to restore your card or open one someone shared with you.</p>
+			<div class="backup-buttons">
+				<!-- Hidden until there is a card to export. -->
+				<button class="button-primary backup-export" type="button" hidden>Export card</button>
+				<button class="button-secondary backup-import" type="button">Import card</button>
+			</div>
+			<!-- The Import card button opens this file box, which stays hidden because browsers each draw it differently. -->
+			<input class="backup-file-input" type="file" accept=".json,application/json" hidden>
+			<p class="backup-status" role="status"></p>
+			<p class="form-error backup-error" role="alert" hidden></p>
 		</section>
 		<template class="card-square-template">
 			<li class="card-square">

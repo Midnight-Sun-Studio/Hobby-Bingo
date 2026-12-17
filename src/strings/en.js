@@ -59,6 +59,32 @@ export const SAVE_ERRORS = Object.freeze({
 });
 
 /**
+ * The messages shown when a card file cannot be exported or imported: every SAVE_ERRORS message, the reasons
+ * readDataFile and cardToImport give, one for a card whose photos cannot be opened for export, one for any other
+ * export failure, and one for a file that will not open.
+ * @type {Readonly<Object<string, string>>}
+ */
+export const CARD_FILE_ERRORS = Object.freeze({
+	...SAVE_ERRORS,
+	'damaged': 'This card file is damaged, so nothing was changed. Export the card again and import the new file.',
+	'exportFailed': 'Your card file could not be made. Close some other tabs or apps to free up memory, then try again.',
+	'missingPhotos': 'At least one of your photos, or your watermark, could not be opened, so the card file was not made. Reload the page, then try again.',
+	'newer-version': 'This card file was made by a newer version of Hobby Bingo, so nothing was changed. Reload the page to update the app, then try again.',
+	'no-card': 'This card file holds no card, so nothing was changed.',
+	'not-hobby-bingo': 'This is not a Hobby Bingo card file, so nothing was changed. Choose a file that Export card made.',
+	'unreadable': 'This file could not be opened, so nothing was changed. Choose it again.',
+});
+
+/**
+ * The messages shown once a card file has been exported or imported.
+ * @type {Readonly<{exported: function(string): string, imported: string}>}
+ */
+export const CARD_FILE_TEXT = Object.freeze({
+	exported: (fileName) => `Your card file is ready: ${fileName}`,
+	imported: 'Your card has been imported.',
+});
+
+/**
  * The messages shown when a settings file cannot be imported: by the reason readSettingsFile gives, and for a file
  * that will not open or settings that cannot be saved.
  * @type {Readonly<Object<string, string>>}

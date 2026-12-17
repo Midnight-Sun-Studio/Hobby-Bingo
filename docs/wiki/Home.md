@@ -8,6 +8,7 @@ How to use Hobby Bingo, one page per part of the app. Pages are added here as ea
 - [[Making a Card|Making-a-Card]]: how to make a bingo card with your title, year and name, how to read it, how to put your own picture behind it, and how its goals are picked
 - [[Marking Squares Complete|Marking-Squares-Complete]]: how to cross off a square or add a photo of what you made, how to crop the photo, and which date is shown
 - [[Downloading Your Card|Downloading-Your-Card]]: how to save your card as a picture to share or print, blank or with your progress
+- [[Backing Up and Sharing Your Card|Backing-Up-and-Sharing-Your-Card]]: how to save your card and its photos to a file, restore it or move it to another device, and open a card someone shared with you
 - [[Settings|Settings]]: how to choose the date format, lock cards when their year ends, and copy your settings to another device
 
 ## For contributors

@@ -22,6 +22,15 @@ const FIELD_NAMES = ['title', 'year', 'name', 'watermark'];
 const REPLACE_ANSWER = 'replace';
 
 /**
+ * Asks before the card on show is replaced, such as by a new or imported card.
+ * @param {HTMLDialogElement} replaceDialogEl - The dialog that asks before a card is replaced.
+ * @returns {Promise<boolean>} True when the user chose Replace card.
+ */
+export async function askToReplace(replaceDialogEl) {
+	return await askDialog(replaceDialogEl) === REPLACE_ANSWER;
+}
+
+/**
  * Makes a card, saves it and shows it. When a card is already on show, it asks before replacing it.
  * @param {import('./card-details.js').CardDetails} details - The new card's details.
  * @param {import('../photo/photo-format.js').Photo|null} watermark - Its watermark image, or null.
@@ -30,7 +39,7 @@ const REPLACE_ANSWER = 'replace';
  * @returns {Promise<string|null>} A code from SAVE_ERRORS, or null when the card was made or the user kept the old one.
  */
 async function makeCard(details, watermark, cardPanel, replaceDialogEl) {
-	if (cardPanel.cardId && await askDialog(replaceDialogEl) !== REPLACE_ANSWER) {
+	if (cardPanel.cardId && !await askToReplace(replaceDialogEl)) {
 		return null;
 	}
 
@@ -44,7 +53,7 @@ async function makeCard(details, watermark, cardPanel, replaceDialogEl) {
 	const showing = cardPanel.show(card);
 
 	// The title is there at once, so focus does not wait for the watermark to load.
-	document.getElementById('bingo-card-title').focus();
+	cardPanel.focusTitle();
 	await showing;
 
 	return null;

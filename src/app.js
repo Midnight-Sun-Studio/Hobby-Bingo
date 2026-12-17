@@ -7,6 +7,7 @@
  * This file is part of Hobby Bingo.
  */
 
+import { startCardImport } from './backup/card-import.js';
 import { startCardMaker } from './card/card-maker.js';
 import { CardPanel } from './card/card-panel.js';
 import { openSavedCard } from './card/card-saver.js';
@@ -32,12 +33,14 @@ async function showSavedCard(cardPanel) {
 }
 
 /**
- * Starts the app, its settings and its card maker, shows its version in the footer and marks the page as ready, so styles and tests can tell the scripts have loaded.
+ * Starts the app, its settings, its card maker and card import, shows its version in the footer and marks the page as ready, so styles and tests can tell the scripts have loaded.
  */
 function startApp() {
 	const showTheme = startThemePicker(document.documentElement, document.querySelector('.theme-picker'));
 
+	const backupEl = document.querySelector('.card-backup');
 	const cardPanel = new CardPanel({
+		backupEl,
 		cardEl: document.querySelector('.bingo-card'),
 		downloadsEl: document.querySelector('.card-downloads'),
 		squareDialogEl: document.querySelector('.square-dialog'),
@@ -52,7 +55,11 @@ function startApp() {
 		showTheme(settings.theme);
 		cardPanel.refresh();
 	});
-	startCardMaker(makerElements, cardPanel, showSavedCard(cardPanel));
+
+	const opening = showSavedCard(cardPanel);
+
+	startCardMaker(makerElements, cardPanel, opening);
+	startCardImport({ replaceDialogEl: makerElements.replaceDialogEl, sectionEl: backupEl }, cardPanel, opening);
 	document.querySelector('.app-version-number').textContent = APP_VERSION;
 	document.documentElement.dataset.appReady = 'true';
 }

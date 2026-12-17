@@ -31,6 +31,6 @@ The picture is 2,400 pixels wide, which prints sharply at up to about 8 inches (
 ## Things to know
 
 - The picture is made on your own device, so your photos are not sent to Midnight Sun Studio or anyone else. Once you share the picture, anyone who has it can see the photos in it.
-- A picture is not a backup. You cannot turn it back into a card in Hobby Bingo.
+- A picture is not a backup. You cannot turn it back into a card in Hobby Bingo. To back up your card, see [[Backing Up and Sharing Your Card|Backing-Up-and-Sharing-Your-Card]].
 - If a message says the picture could not be made, your device has probably run short of memory. Close some other tabs or apps, then try again.
 - If a message says at least one of your photos, or your watermark, could not be opened, the picture is still saved, with those left out.
