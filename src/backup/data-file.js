@@ -7,8 +7,12 @@
  * This file is part of Hobby Bingo.
  */
 
-import { CARD_FORMAT_VERSION, isValidCard } from '../card/card-format.js';
-import { PHOTO_FORMAT_VERSION } from '../photo/photo-format.js';
+import { formatCardTitle, NAME_MAX_LENGTH, TITLE_MAX_LENGTH } from '../card/card-details.js';
+import { CARD_FORMAT_VERSION, isValidCard, latestCard, listPhotoIds } from '../card/card-format.js';
+import { CARD_SIZE } from '../card/card-generator.js';
+import { PHOTO_FORMAT_VERSION, PHOTO_TYPES } from '../photo/photo-format.js';
+import { base64ToBytes, bytesToBase64 } from '../shared/base64.js';
+import { safeFileName } from '../shared/file-name.js';
 import { hasId, isPlainObject, isReadableVersion } from '../shared/record-checks.js';
 
 /**
@@ -49,14 +53,43 @@ export const DATA_FILE_FORMAT_VERSION = 1;
 export class DataFileError extends Error {
 	/**
 	 * Creates the error.
-	 * @param {'damaged'|'newer-version'|'not-hobby-bingo'} reason - Why the file cannot be read: it is damaged, it was
-	 *     made by a newer version of the app, or it is not a Hobby Bingo file.
+	 * @param {'damaged'|'newer-version'|'no-card'|'not-hobby-bingo'} reason - Why the file cannot be used: it is
+	 *     damaged, it was made by a newer version of the app, it holds no card, or it is not a Hobby Bingo file.
 	 */
 	constructor(reason) {
 		super(`The file cannot be read: ${reason}`);
 		this.name = 'DataFileError';
 		this.reason = reason;
 	}
+}
+
+/**
+ * Gives the name a card file is saved under: the card's title with its year.
+ * @param {import('../card/card-format.js').Card} card - The card in the file.
+ * @returns {string} The file name, ending in .json.
+ */
+export function cardFileName(card) {
+	return safeFileName(formatCardTitle(card), 'json');
+}
+
+/**
+ * Picks the card to import from a data file's contents, with the photos it uses as images ready to save. Version 1
+ * shows one card at a time, so when a file holds more than one, the one used most recently is imported.
+ * @param {{cards: import('../card/card-format.js').Card[], photos: FilePhoto[]}} contents - What readDataFile gave.
+ * @returns {{card: import('../card/card-format.js').Card, photos: import('../photo/photo-format.js').Photo[]}} The
+ *     card and its photos.
+ * @throws {DataFileError} With reason no-card if the file holds no card, or damaged if a photo's image is not Base64.
+ */
+export function cardToImport({ cards, photos }) {
+	const card = latestCard(cards);
+
+	if (!card) {
+		throw new DataFileError('no-card');
+	}
+
+	const photoIds = new Set(listPhotoIds(card));
+
+	return { card, photos: photos.filter(({ id }) => photoIds.has(id)).map(fromFilePhoto) };
 }
 
 /**
@@ -67,7 +100,7 @@ export class DataFileError extends Error {
 function checkCard(card) {
 	checkVersion(card?.formatVersion, CARD_FORMAT_VERSION);
 
-	if (!isValidCard(card)) {
+	if (!isValidCard(card) || !hasCardDetails(card) || !card.squares.every(hasSquareDetails)) {
 		throw new DataFileError('damaged');
 	}
 }
@@ -84,7 +117,7 @@ function checkPhoto(photo) {
 
 	checkVersion(photo.formatVersion, PHOTO_FORMAT_VERSION);
 
-	const hasImage = typeof photo.type === 'string' && photo.type !== '' && typeof photo.data === 'string';
+	const hasImage = PHOTO_TYPES.includes(photo.type) && typeof photo.data === 'string';
 
 	if (!hasId(photo) || !hasImage) {
 		throw new DataFileError('damaged');
@@ -107,6 +140,30 @@ function checkVersion(version, currentVersion) {
 }
 
 /**
+ * Writes a card and its photos as the text of a data file, to back the card up or share it.
+ * @param {object} contents - What the file holds.
+ * @param {import('../card/card-format.js').Card} contents.card - The card.
+ * @param {Date} contents.exportedAt - When the file is being made.
+ * @param {import('../photo/photo-format.js').Photo[]} contents.photos - The card's photos. Any it does not use are
+ *     left out.
+ * @returns {Promise<string>} The file's JSON text.
+ * @throws {TypeError} If a photo the card uses is missing, because the file could not be imported without it.
+ */
+export async function createCardFileText({ card, exportedAt, photos }) {
+	const photoIds = new Set(listPhotoIds(card));
+	const usedPhotos = photos.filter(({ id }) => photoIds.has(id));
+
+	if (!hasEveryPhoto(card, usedPhotos)) {
+		throw new TypeError('A photo the card uses is missing, so the card file was not made.');
+	}
+
+	const filePhotos = await Promise.all(usedPhotos.map(toFilePhoto));
+
+	// Not indented, unlike the settings file, because the photos make it too long to read anyway.
+	return JSON.stringify(createDataFile({ cards: [card], exportedAt, photos: filePhotos }));
+}
+
+/**
  * Builds a data file holding cards and their photos.
  * @param {object} contents - What the file holds.
  * @param {import('../card/card-format.js').Card[]} contents.cards - The cards.
@@ -116,6 +173,65 @@ function checkVersion(version, currentVersion) {
  */
 export function createDataFile({ cards, exportedAt, photos }) {
 	return { app: DATA_FILE_APP, cards, exportedAt: exportedAt.toISOString(), formatVersion: DATA_FILE_FORMAT_VERSION, photos };
+}
+
+/**
+ * Turns a photo from a data file back into a Photo record.
+ * @param {FilePhoto} filePhoto - The photo as it is in the file.
+ * @returns {import('../photo/photo-format.js').Photo} The photo with its image as a Blob.
+ * @throws {DataFileError} With reason damaged if the image is not Base64.
+ */
+function fromFilePhoto({ data, type, ...fields }) {
+	try {
+		return { ...fields, blob: new Blob([base64ToBytes(data)], { type }) };
+	}
+	catch {
+		throw new DataFileError('damaged');
+	}
+}
+
+/**
+ * Tells whether a card holds the details the app needs to show it: a title and year, an optional name, and a square
+ * for every place on the grid.
+ * @param {import('../card/card-format.js').Card} card - A card that isValidCard accepts.
+ * @returns {boolean} True when the card can be shown.
+ */
+function hasCardDetails(card) {
+	const hasTitle = typeof card.title === 'string' && card.title.length <= TITLE_MAX_LENGTH;
+	const hasName = card.name === undefined || (typeof card.name === 'string' && card.name.length <= NAME_MAX_LENGTH);
+
+	return hasTitle && hasName && Number.isInteger(card.year) && card.squares.length === CARD_SIZE * CARD_SIZE &&
+		isOptionalText(card.watermarkPhotoId);
+}
+
+/**
+ * Tells whether every photo a card uses is among some photos.
+ * @param {import('../card/card-format.js').Card} card - The card.
+ * @param {{id: string}[]} photos - The photos, in a data file or loaded from the device.
+ * @returns {boolean} True when none of the card's photos is missing.
+ */
+function hasEveryPhoto(card, photos) {
+	const photoIds = new Set(photos.map(({ id }) => id));
+
+	return listPhotoIds(card).every((photoId) => photoIds.has(photoId));
+}
+
+/**
+ * Tells whether a square holds the details the app needs to show it: its goal, and the ID of its photo if it has one.
+ * @param {import('../card/card-format.js').Square} square - A square that isValidCard accepts.
+ * @returns {boolean} True when the square can be shown.
+ */
+function hasSquareDetails(square) {
+	return typeof square.goal === 'string' && isOptionalText(square.photoId);
+}
+
+/**
+ * Tells whether a value is text, null or left out, as an optional ID is.
+ * @param {*} value - The value.
+ * @returns {boolean} True for text, null and undefined.
+ */
+function isOptionalText(value) {
+	return value === undefined || value === null || typeof value === 'string';
 }
 
 /**
@@ -156,5 +272,18 @@ export function readDataFile(text) {
 	file.cards.forEach(checkCard);
 	file.photos.forEach(checkPhoto);
 
+	if (!file.cards.every((card) => hasEveryPhoto(card, file.photos))) {
+		throw new DataFileError('damaged');
+	}
+
 	return { cards: file.cards, photos: file.photos };
+}
+
+/**
+ * Turns a photo into the form it is written in a data file.
+ * @param {import('../photo/photo-format.js').Photo} photo - The photo.
+ * @returns {Promise<FilePhoto>} The photo with its image as Base64 text.
+ */
+async function toFilePhoto({ blob, ...fields }) {
+	return { ...fields, data: bytesToBase64(new Uint8Array(await blob.arrayBuffer())), type: blob.type };
 }

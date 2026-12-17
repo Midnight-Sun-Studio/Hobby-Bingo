@@ -16,6 +16,13 @@ import { hasId, isPlainObject, isReadableVersion } from '../shared/record-checks
 export const PHOTO_FORMAT_VERSION = 1;
 
 /**
+ * The image types a photo or watermark can be kept as. Every supported browser can show them, and the app makes no
+ * others: photos are saved as JPEG, and watermarks as JPEG, WebP or PNG.
+ * @type {readonly string[]}
+ */
+export const PHOTO_TYPES = Object.freeze(['image/jpeg', 'image/png', 'image/webp']);
+
+/**
  * A photo or watermark image as it is stored on the device. Cards refer to it by ID, so a card can be loaded and
  * saved without reading every image.
  * @typedef {object} Photo

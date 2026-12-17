@@ -9,10 +9,10 @@
 
 import { formatCardTitle } from '../card/card-details.js';
 import { withoutMarks } from '../card/card-format.js';
+import { safeFileName } from '../shared/file-name.js';
 import { saveFile } from '../shared/save-file.js';
 import { DOWNLOAD_ERRORS, DOWNLOAD_TEXT } from '../strings/en.js';
 import { makeCardImage } from './card-image.js';
-import { imageFileName } from './image-file-name.js';
 
 /**
  * Starts the download buttons, which stay hidden until there is a card.
@@ -38,7 +38,7 @@ export function startDownloadControls(sectionEl, getCard) {
 		}
 
 		const shownCard = getCard();
-		const fileName = imageFileName(makeTitle(formatCardTitle(shownCard)));
+		const fileName = safeFileName(makeTitle(formatCardTitle(shownCard)), 'png');
 
 		isMaking = true;
 		showMessages({ status: DOWNLOAD_TEXT.making });

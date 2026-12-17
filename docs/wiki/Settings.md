@@ -52,7 +52,7 @@ On the other device:
 2. Tap **Import settings** and choose the **hobby-bingo-settings.json** file.
 3. The message **Your settings have been imported** shows, and the new settings are used straight away.
 
-The file holds your theme, date format and year-end choice. It does not hold your cards or photos.
+The file holds your theme, date format and year-end choice. It does not hold your cards or photos. To copy those, see [[Backing Up and Sharing Your Card|Backing-Up-and-Sharing-Your-Card]].
 
 If the file cannot be used, a message in red says why, and your settings stay exactly as they were. This happens when:
 

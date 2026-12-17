@@ -1,0 +1,23 @@
+/*
+ * Hobby Bingo backups: the buttons under the card that export it to a card file and import one.
+ */
+
+.card-backup {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+}
+
+.backup-buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
+/*
+ * A long file name wraps rather than running off a phone's screen. The line is not hidden while it is empty, because
+ * screen readers can miss words that arrive in an element that was hidden.
+ */
+.backup-status {
+	overflow-wrap: anywhere;
+}

@@ -57,6 +57,8 @@ The bottom of the Hobby Bingo page has a link called **User guide on the GitHub 
 
 Hobby Bingo has no accounts and no sign-in. Your card is saved as you go, and it is there the next time you open Hobby Bingo. Your card, photos and settings are kept in this browser on this device only, and are never sent to Midnight Sun Studio or anyone else. This means:
 
-- A card made on your phone does not appear on your computer.
+- A card made on your phone does not appear on your computer until you export it and import it there.
 - Clearing your browser's data, or using a private or incognito window, removes what you have saved.
-- Safari can delete saved cards if you do not open Hobby Bingo for about a week, so open it now and then. Backing up your card to a file is still being built.
+- Safari can delete saved cards if you do not open Hobby Bingo for about a week, so open it now and then.
+
+To keep a copy of your card safe, or move it to another device, export it to a card file. See [[Backing Up and Sharing Your Card|Backing-Up-and-Sharing-Your-Card]].

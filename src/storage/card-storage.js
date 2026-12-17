@@ -147,11 +147,14 @@ async function removeCard(transaction, cardId) {
 }
 
 /**
- * Saves a whole card, replacing the saved copy, and stamps each new or changed square with the save time.
+ * Saves a whole card, replacing the saved copy, and stamps each new or changed square with the save time unless told
+ * to keep the times the card already has.
  * Photos the saved copy used and the new card no longer does are deleted in the same transaction, after the new card
  * is written, so they are only removed if the card that replaces them is saved.
  * @param {import('../card/card-format.js').Card} card - The card to save.
  * @param {object} [options] - Save options.
+ * @param {boolean} [options.keepsChangeTimes] - True to keep the change times the squares already have, rather than
+ *     stamping changed squares, as for a card imported from a file whose times say when it changed on another device.
  * @param {Date} [options.now] - The time of the save. Defaults to the current time.
  * @param {import('../photo/photo-format.js').Photo[]} [options.photos] - New photos the card uses, saved with it.
  * @param {string|null} [options.replacesCardId] - The ID of a card this one takes the place of. It is deleted, with
@@ -160,7 +163,7 @@ async function removeCard(transaction, cardId) {
  * @throws {TypeError} If the card or a photo is not valid. Nothing is saved then.
  * @throws {DOMException} If the browser blocks storage or it is full. The saved copy is left as it was.
  */
-export async function saveCard(card, { now = new Date(), photos = [], replacesCardId = null } = {}) {
+export async function saveCard(card, { keepsChangeTimes = false, now = new Date(), photos = [], replacesCardId = null } = {}) {
 	if (!isValidCard(card)) {
 		throw new TypeError('The card is not valid, so it was not saved.');
 	}
@@ -169,13 +172,14 @@ export async function saveCard(card, { now = new Date(), photos = [], replacesCa
 
 	return withTransaction('readwrite', async (transaction) => {
 		const savedCard = (await requestResult(transaction.objectStore(CARD_STORE).get(card.id))) ?? null;
-		const stampedCard = writeCard(transaction, { card: stampChangedSquares(card, savedCard, now), savedCard, storedPhotos });
+		const cardToWrite = keepsChangeTimes ? card : stampChangedSquares(card, savedCard, now);
+		const writtenCard = writeCard(transaction, { card: cardToWrite, savedCard, storedPhotos });
 
 		if (replacesCardId !== null && replacesCardId !== card.id) {
 			await removeCard(transaction, replacesCardId);
 		}
 
-		return stampedCard;
+		return writtenCard;
 	});
 }
 

@@ -7,6 +7,7 @@
  * This file is part of Hobby Bingo.
  */
 
+import { startCardExport } from '../backup/card-export.js';
 import { startDownloadControls } from '../download/download-controls.js';
 import { isCardLocked } from '../settings/year-end-lock.js';
 import { SquareDialog } from '../square/square-dialog.js';
@@ -26,6 +27,7 @@ export class CardPanel {
 	#gridEl;
 	#hintEl;
 	#resetDownloads;
+	#resetExport;
 	#squareDialog;
 	#squareTemplateEl;
 	#watermark;
@@ -33,6 +35,7 @@ export class CardPanel {
 	/**
 	 * Connects the card section's controls.
 	 * @param {object} elements - The page elements the card uses.
+	 * @param {HTMLElement} elements.backupEl - The section that holds the Export card button.
 	 * @param {HTMLElement} elements.cardEl - The section that shows the card.
 	 * @param {HTMLElement} elements.downloadsEl - The section that holds the download buttons.
 	 * @param {HTMLDialogElement} elements.squareDialogEl - The dialog a square opens.
@@ -40,11 +43,12 @@ export class CardPanel {
 	 * @param {HTMLDialogElement} elements.watermarkDialogEl - The dialog that asks before a watermark is removed.
 	 * @param {HTMLElement} elements.watermarkFieldEl - The form field that holds the watermark's box and buttons.
 	 */
-	constructor({ cardEl, downloadsEl, squareDialogEl, squareTemplateEl, watermarkDialogEl, watermarkFieldEl }) {
+	constructor({ backupEl, cardEl, downloadsEl, squareDialogEl, squareTemplateEl, watermarkDialogEl, watermarkFieldEl }) {
 		this.#cardEl = cardEl;
 		this.#gridEl = cardEl.querySelector('.bingo-card-grid');
 		this.#hintEl = cardEl.querySelector('.bingo-card-hint');
 		this.#resetDownloads = startDownloadControls(downloadsEl, () => this.#card);
+		this.#resetExport = startCardExport(backupEl, () => this.#card);
 		this.#squareTemplateEl = squareTemplateEl;
 		this.#squareDialog = new SquareDialog(squareDialogEl, (squareId, { completedOn, photo }) =>
 			this.#change((card) => withCompletedSquare(card, squareId, { completedOn, photoId: photo?.id }), photo));
@@ -71,6 +75,13 @@ export class CardPanel {
 	}
 
 	/**
+	 * Moves focus to the card's title, so keyboard and screen reader users start from the top of a card just shown.
+	 */
+	focusTitle() {
+		this.#cardEl.querySelector('.bingo-card-title').focus();
+	}
+
+	/**
 	 * Shows the card on show again after the settings have changed: its dates in the chosen format, and whether it is
 	 * locked. Nothing is loaded or saved.
 	 */
@@ -94,6 +105,7 @@ export class CardPanel {
 		this.#watermark.setWatermark(null);
 		this.#showLock();
 		this.#resetDownloads();
+		this.#resetExport();
 
 		await Promise.all([this.#showWatermark(card), ...card.squares.map((square, index) => this.#showPhoto(square, index))]);
 	}
@@ -127,6 +139,7 @@ export class CardPanel {
 
 		this.#card = card;
 		this.#resetDownloads();
+		this.#resetExport();
 		await Promise.all(card.squares.map((square, index) => {
 			const { completedOn, photoId } = oldSquares[index];
 
