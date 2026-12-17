@@ -13,6 +13,7 @@ import { expect, test } from '@playwright/test';
 
 import { applyWatermark, choosePhoto, confirmReplace, crossOff, makeFirstCard, openSquare, usePhoto } from './card-actions.js';
 import { cardSquares } from './card-squares.js';
+import { downloadName } from './download-name.js';
 import { middleColour, stripedImage } from './image-files.js';
 import { press } from './press.js';
 
@@ -35,7 +36,7 @@ test.describe('exporting a card', () => {
 
 		const { download } = await exportCard(page);
 
-		expect(download.suggestedFilename()).toBe('My Hobby Bingo 2026.json');
+		expect(downloadName(download)).toBe('My Hobby Bingo 2026.json');
 		await expect(backupSection(page).getByRole('status')).toContainText('Your card file is ready: My Hobby Bingo 2026.json');
 	});
 
