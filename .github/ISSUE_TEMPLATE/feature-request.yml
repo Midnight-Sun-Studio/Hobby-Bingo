@@ -1,5 +1,6 @@
 name: Feature request
 description: Suggest something new for Hobby Bingo, or a way to make it better.
+title: "[FEATURE] "
 type: Feature
 body:
   - type: markdown
