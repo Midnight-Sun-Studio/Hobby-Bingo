@@ -59,6 +59,6 @@ Hobby Bingo has no accounts and no sign-in. Your card is saved as you go, and it
 
 - A card made on your phone does not appear on your computer until you export it and import it there.
 - Clearing your browser's data, or using a private or incognito window, removes what you have saved.
-- Safari can delete saved cards if you do not open Hobby Bingo for about a week, so open it now and then.
+- Safari can delete saved cards if you do not open Hobby Bingo for about a week, so open it now and then, or add it to your Home Screen.
 
-To keep a copy of your card safe, or move it to another device, export it to a card file. See [[Backing Up and Sharing Your Card|Backing-Up-and-Sharing-Your-Card]].
+To keep a copy of your card safe, or move it to another device, export it to a card file. See [[Backing Up and Sharing Your Card|Backing-Up-and-Sharing-Your-Card]]. For how cards can be lost, how to add Hobby Bingo to an iPhone or iPad Home Screen, and the **Privacy notice** at the bottom of the page, see [[Keeping Your Cards Safe|Keeping-Your-Cards-Safe]].

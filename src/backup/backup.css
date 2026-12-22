@@ -21,3 +21,9 @@
 .backup-status {
 	overflow-wrap: anywhere;
 }
+
+/* A border sets the warning apart from the hints around it, without a colour of its own that would need checking for contrast. */
+.backup-warning {
+	padding-left: 0.75rem;
+	border-left: 0.25rem solid var(--colour-accent);
+}

@@ -19,8 +19,8 @@ const HEIC_LIBRARY = join('photo', 'libheif', 'libheif.js');
 // Browser features that send data to a server or another site.
 const NETWORK_APIS = /\b(?:fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource|RTCPeerConnection)\b/;
 const SOURCE_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'src');
-// Browser storage features. The storage/ modules are the only place allowed to use them.
-const STORAGE_APIS = /\b(?:indexedDB|localStorage|sessionStorage|caches|IDBKeyRange|document\.cookie)\b/;
+// Browser storage features, including the storage manager that asks to keep data. The storage/ modules are the only place allowed to use them.
+const STORAGE_APIS = /\b(?:indexedDB|localStorage|sessionStorage|caches|IDBKeyRange|document\.cookie|navigator\??\.storage)\b/;
 const STORAGE_DIR = `storage${sep}`;
 
 describe('storage boundaries', () => {

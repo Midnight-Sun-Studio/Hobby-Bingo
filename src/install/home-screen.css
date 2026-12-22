@@ -1,0 +1,19 @@
+/*
+ * Hobby Bingo Home Screen tip: shown on iPhones and iPads to suggest adding the app to the Home Screen.
+ * Colours come from theme.css.
+ */
+
+.home-screen-tip {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+	padding: 1rem;
+	border: 0.0625rem solid var(--colour-accent);
+	border-radius: 0.75rem;
+	background-color: var(--colour-surface);
+}
+
+/* display: flex above would otherwise beat the hidden attribute. */
+.home-screen-tip[hidden] {
+	display: none;
+}
