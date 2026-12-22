@@ -13,11 +13,17 @@ import { dirname, join, relative } from 'node:path';
 import { describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-const SOURCE_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'src');
+const REPO_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+const SOURCE_DIR = join(REPO_DIR, 'src');
 const INDEX_PATH = join(SOURCE_DIR, 'index.html');
-// The footer's link to the user guide. It is the one address on another site the app may hold, because nothing loads from
-// it: the browser only goes there when the user chooses the link.
-const GUIDE_LINK = { file: INDEX_PATH, reference: 'https://github.com/Midnight-Sun-Studio/Hobby-Bingo/wiki' };
+const ISSUE_FORMS_DIR = join(REPO_DIR, '.github', 'ISSUE_TEMPLATE');
+const REPORT_URL = 'https://github.com/Midnight-Sun-Studio/Hobby-Bingo/issues/new?template=bug-report.yml';
+// The footer's links to the user guide and the bug report form. They are the only addresses on another site the app may
+// hold, because nothing loads from them: the browser only goes there when the user chooses a link.
+const FOOTER_LINKS = [
+	{ file: INDEX_PATH, reference: 'https://github.com/Midnight-Sun-Studio/Hobby-Bingo/wiki' },
+	{ file: INDEX_PATH, reference: REPORT_URL },
+];
 // Matches src and href attributes in HTML, url() in CSS, and import specifiers in JavaScript.
 const REFERENCE_PATTERNS = [
 	/\b(?:src|href)\s*=\s*["']([^"']+)["']/g,
@@ -40,10 +46,16 @@ describe('app shell files', () => {
 		assert.match(html, /<meta\s+name="color-scheme"\s+content="light dark"/);
 	});
 
-	test('no source file references another site, apart from the footer\'s user guide link', () => {
+	test('no source file references another site, apart from the footer\'s user guide and report links', () => {
 		const external = findReferences().filter(({ reference }) => isExternal(reference));
 
-		assert.deepEqual(external, [GUIDE_LINK]);
+		assert.deepEqual(external, FOOTER_LINKS);
+	});
+
+	test('the bug report form that the footer opens exists', () => {
+		const formName = new URL(REPORT_URL).searchParams.get('template');
+
+		assert.ok(existsSync(join(ISSUE_FORMS_DIR, formName)), `.github/ISSUE_TEMPLATE/${formName} is missing`);
 	});
 
 	test('no source file uses a root-relative path, which would break if the app were served from a subfolder', () => {

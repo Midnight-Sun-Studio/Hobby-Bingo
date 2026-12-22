@@ -45,7 +45,7 @@ Your theme choice is saved in this browser on this device only. To use it on ano
 
 The bottom of the Hobby Bingo page shows the version you are using, for example **Version 1.4.84**. The number changes each time the app is updated.
 
-If you report a problem, include the version number. It tells Midnight Sun Studio exactly which version of the app you were using.
+If you report a problem, include the version number. It tells Midnight Sun Studio exactly which version of the app you were using. See [[Reporting a Problem or Suggesting an Idea|Reporting-a-Problem-or-Suggesting-an-Idea]].
 
 If the version is older than you expect, reload the page while you are online, wait a few seconds, then reload it again. The first reload fetches the latest version and the second one shows it.
 

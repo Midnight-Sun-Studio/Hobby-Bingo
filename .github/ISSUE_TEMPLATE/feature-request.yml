@@ -1,0 +1,31 @@
+name: Feature request
+description: Suggest something new for Hobby Bingo, or a way to make it better.
+type: Feature
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping to improve Hobby Bingo.
+
+        **Before you start:** please [look through the existing issues](https://github.com/Midnight-Sun-Studio/Hobby-Bingo/issues) in case someone has already suggested this, or it is already planned.
+
+        **Anyone can read what you post here.** Please leave out personal details, and do not attach a card file you exported from Hobby Bingo, because it contains your card and photos.
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like Hobby Bingo to do?
+      placeholder: I would like to choose the colour of the grid lines on my card.
+    validations:
+      required: true
+  - type: textarea
+    id: reason
+    attributes:
+      label: Why would this help you?
+      description: Tell us what you would use it for, or what you do at the moment instead.
+    validations:
+      required: true
+  - type: textarea
+    id: extras
+    attributes:
+      label: Anything else?
+      description: Optional. Add examples or pictures if they help to explain your idea.

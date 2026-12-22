@@ -36,6 +36,14 @@ test.describe('privacy notice', () => {
 		await expect(privacyNotice(page)).toContainText('Clearing your browser\'s data for this site deletes your cards and photos');
 	});
 
+	test('the privacy notice says that reporting a problem opens GitHub', async ({ page }) => {
+		await page.goto('./');
+
+		await press(page.getByRole('contentinfo').getByRole('button', { name: 'Privacy notice' }));
+
+		await expect(privacyNotice(page)).toContainText('the form for reporting a problem, which the footer links open on GitHub');
+	});
+
 	test('Close shuts the privacy notice and returns to the footer', async ({ page }) => {
 		await page.goto('./');
 		const openButton = page.getByRole('contentinfo').getByRole('button', { name: 'Privacy notice' });

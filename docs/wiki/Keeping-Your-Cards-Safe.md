@@ -56,3 +56,4 @@ In short:
 - Your cards, photos and settings are never sent to Midnight Sun Studio or anyone else.
 - Hobby Bingo uses no cookies, analytics, advertising or tracking, and loads nothing from other sites.
 - Hobby Bingo is served by GitHub Pages. GitHub records the IP address of each visitor for security, as most website hosts do. Hobby Bingo does not see or keep these records.
+- The user guide and the form for reporting a problem are on GitHub. Nothing from your card is sent when you open them. Anything you write in the form is public.
