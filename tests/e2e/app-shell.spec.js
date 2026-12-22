@@ -46,6 +46,15 @@ test.describe('app shell', () => {
 		await expect(guideLink).toHaveAttribute('target', '_blank');
 	});
 
+	test('the footer\'s Report a problem link opens the bug report form on GitHub, in a new tab', async ({ page }) => {
+		await page.goto('./');
+		const reportLink = page.getByRole('contentinfo').getByRole('link', { name: 'Report a problem' });
+
+		await expect(reportLink).toBeVisible();
+		await expect(reportLink).toHaveAttribute('href', 'https://github.com/Midnight-Sun-Studio/Hobby-Bingo/issues/new?template=bug-report.yml');
+		await expect(reportLink).toHaveAttribute('target', '_blank');
+	});
+
 	test('the app requests nothing from another site', async ({ page, baseURL }) => {
 		const appOrigin = new URL(baseURL).origin;
 		const externalRequests = [];

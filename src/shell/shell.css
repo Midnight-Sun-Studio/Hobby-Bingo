@@ -93,7 +93,7 @@ body {
 }
 
 /* As tall as a button, so it is easy to tap. */
-.app-guide-link {
+.app-footer-link {
 	display: inline-flex;
 	align-items: center;
 	min-height: 2.75rem;

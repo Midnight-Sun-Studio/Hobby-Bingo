@@ -1,0 +1,51 @@
+name: Bug report
+description: Tell us about something in Hobby Bingo that is not working.
+type: Bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping to improve Hobby Bingo.
+
+        **Before you start:** please [look through the existing issues](https://github.com/Midnight-Sun-Studio/Hobby-Bingo/issues) in case someone has already reported this problem.
+
+        **Anyone can read what you post here.** Please leave out personal details, and do not attach a card file you exported from Hobby Bingo, because it contains your card and photos.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What went wrong?
+      description: Tell us what happened, and what you expected to happen instead.
+      placeholder: I added a photo to a square, but the square stayed empty. I expected to see my photo.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What were you doing when it happened?
+      description: List the steps in order, so that we can try the same thing.
+      placeholder: |
+        1. I opened my card.
+        2. I tapped a square.
+        3. I chose a photo.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Which version of Hobby Bingo are you using?
+      description: The version number is at the bottom of the Hobby Bingo page.
+      placeholder: Version 1.4.84
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Which device and browser are you using?
+      placeholder: iPhone with Safari, or Windows PC with Chrome
+    validations:
+      required: true
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots
+      description: Optional. Add pictures of the problem if you have them. Check first that they show nothing you want to keep private.

@@ -53,7 +53,7 @@ Firefox cannot install web apps on a Mac or Linux computer. Hobby Bingo still wo
 
 Open Hobby Bingo once while you are online and give it a few seconds. It keeps a copy of itself on your device, about 2 MB. After that, open it whenever you like, with or without a connection.
 
-Everything works offline: making a card, crossing off squares, adding and cropping photos, downloading your card, exporting and importing, and settings. Only this guide needs a connection.
+Everything works offline: making a card, crossing off squares, adding and cropping photos, downloading your card, exporting and importing, and settings. Only this guide and the form for reporting a problem need a connection.
 
 - The app on an iPhone or iPad Home Screen keeps its own copy, so open it from its new icon once while you are online.
 - A private or incognito window may not work offline.

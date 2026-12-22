@@ -12,6 +12,7 @@ How to use Hobby Bingo, one page per part of the app. Pages are added here as ea
 - [[Backing Up and Sharing Your Card|Backing-Up-and-Sharing-Your-Card]]: how to save your card and its photos to a file, restore it or move it to another device, and open a card someone shared with you
 - [[Keeping Your Cards Safe|Keeping-Your-Cards-Safe]]: how a card can be lost, how to stop your browser deleting it, adding Hobby Bingo to an iPhone or iPad Home Screen, and the privacy notice
 - [[Settings|Settings]]: how to choose the date format, lock cards when their year ends, and copy your settings to another device
+- [[Reporting a Problem or Suggesting an Idea|Reporting-a-Problem-or-Suggesting-an-Idea]]: how to tell Midnight Sun Studio about something that is not working, or ask for a new feature
 
 ## For contributors
 
