@@ -49,6 +49,8 @@ These are the coding standards for Hobby Bingo, a browser-only Progressive Web A
 
 Plain modern JavaScript, with no framework and no jQuery. These rules apply to every `.js` file except third-party libraries.
 
+ESLint checks the rules a tool can judge, using `eslint.config.js`. Run it with `npm run lint`. Code must pass with no errors before it is committed. To break a rule on purpose, use `// eslint-disable-next-line rule-name -- reason` with a genuine reason.
+
 ### File header
 
 Every file starts with this header. Author and dates are left out because git records them.
@@ -236,7 +238,7 @@ Do not write the logic first and add tests afterwards. If that happens, write th
 
 ### Definition of done
 
-- The unit and Playwright suites pass locally.
+- The ESLint check (`npm run lint`) and the unit and Playwright suites pass locally.
 - New or changed logic has new or updated unit tests.
 - New or changed interactive behaviour has a Playwright test that passes in all three engines.
 - The pull request's **Testing** section lists the tests added or changed.

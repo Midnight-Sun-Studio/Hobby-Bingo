@@ -82,7 +82,7 @@ Unit tests are optional (but welcome) for:
 
 ## Definition of Done
 
-- The unit tests and the Playwright tests all pass locally.
+- The ESLint check, the unit tests and the Playwright tests all pass locally.
 - New or changed logic has new or updated unit tests, not just a green suite.
 - New or changed interactive behaviour has a Playwright test that passes in
   all three browser engines.

@@ -4,6 +4,22 @@ Applies to every `.js` file in Hobby Bingo except third-party libraries.
 Hobby Bingo is a browser-only PWA written in plain modern JavaScript, with no
 framework and no jQuery.
 
+## Automatic Checks
+
+ESLint checks the parts of this standard that a tool can judge. Run it with
+`npm run lint`; `npm test` and `scripts/run-tests.ps1` run it too. The rules
+are in `eslint.config.js`, so change them there when this standard changes.
+
+- Code must pass with no errors before it is committed. Warnings are guidance.
+- To break a rule on purpose, use `// eslint-disable-next-line rule-name --
+  reason` on that line, with a genuine reason. Do not switch a rule off for a
+  whole file.
+- A name that ESLint reports as undefined may be a browser feature the app has
+  not used before. Check it against the supported browsers, then add it to the
+  list in `eslint.config.js`.
+- Formatting, file order, file headers and JSDoc are not checked, so review
+  those by eye.
+
 ## File Header (Required)
 
 ```javascript

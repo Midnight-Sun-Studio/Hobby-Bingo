@@ -1,4 +1,4 @@
-# Runs the unit tests and the browser tests on every pull request into main, as scripts/run-tests.ps1 does locally.
+# Runs the ESLint check, the unit tests and the browser tests on every pull request into main, as scripts/run-tests.ps1 does locally.
 # The main branch ruleset requires these jobs by name before a pull request can be merged, so after renaming a job or
 # changing the browser list, update the ruleset too. Do not add a paths filter: a required check that never starts
 # leaves the pull request blocked.
@@ -17,6 +17,20 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  lint:
+    name: Code checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Install npm packages
+        run: npm ci
+
+      - name: Check the code with ESLint
+        run: npm run lint
+
   unit:
     name: Unit tests
     runs-on: ubuntu-latest
