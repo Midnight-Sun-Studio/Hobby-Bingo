@@ -7,6 +7,7 @@
  * This file is part of Hobby Bingo.
  */
 
+import { openDialogFrom } from '../shared/open-dialog.js';
 import { saveFile } from '../shared/save-file.js';
 import { loadSettings, saveSettings } from '../storage/settings-storage.js';
 import { SETTINGS_FILE_ERRORS, SETTINGS_TEXT } from '../strings/en.js';
@@ -72,9 +73,7 @@ export function startSettingsPanel({ buttonEl, dialogEl }, onChange) {
 	buttonEl.addEventListener('click', () => {
 		showSettings(formEl, loadSettings());
 		showMessages();
-		// Safari does not focus a button when it is clicked, so the browser would not know where to return focus to.
-		buttonEl.focus();
-		dialogEl.showModal();
+		openDialogFrom(buttonEl, dialogEl);
 	});
 
 	formEl.addEventListener('change', (event) => {

@@ -187,10 +187,10 @@ Storing everything on the device (NFR-2) settles privacy and moderation, and bri
 
 These points can bring personal data in by accident and need checking during design. They are not legal advice, so confirm the GDPR position with a qualified source before launch.
 
-- [ ] **Server access logs:** web servers usually log visitor IP addresses, which GDPR treats as personal data. Disable these logs, anonymise the IPs, or keep them only briefly.
-- [ ] **Hosting provider:** check what the host logs or keeps by default, outside the app's control.
-- [ ] **Analytics:** most analytics tools send visitor data to a third party. Leave them out, or choose a cookieless option that stores no personal data.
-- [ ] **Third-party fonts and CDNs:** loading fonts, scripts or styles from another domain sends the visitor's IP address there. Serve these files from the app's own server.
+- [ ] **Server access logs:** web servers usually log visitor IP addresses, which GDPR treats as personal data. Disable these logs, anonymise the IPs, or keep them only briefly. Checked December 2026: GitHub Pages logs and stores each visitor's IP address for security, whether or not they are signed in to GitHub ([GitHub Docs](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages)). Site owners cannot turn this off. The privacy notice (FR-41) tells visitors. Whether this needs anything more is for the GDPR confirmation above.
+- [x] **Hosting provider:** check what the host logs or keeps by default, outside the app's control. GitHub Pages keeps visitor IP addresses, as above, under the [GitHub General Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+- [x] **Analytics:** most analytics tools send visitor data to a third party. Leave them out, or choose a cookieless option that stores no personal data. The app has none, and `tests/unit/storage/storage-boundaries.test.js` fails if code that sends data is added.
+- [x] **Third-party fonts and CDNs:** loading fonts, scripts or styles from another domain sends the visitor's IP address there. Serve these files from the app's own server. The app uses the system fonts and loads nothing from another site: `tests/unit/shell/app-shell-files.test.js` and `tests/e2e/app-shell.spec.js` check this.
 - [ ] **Cloud sync sign-in:** sign-in to the user's cloud provider happens in the browser, so no access tokens or account details reach the app's server. All three chosen providers support this (see Technical approach).
 - [ ] **Image generation:** if card images are drawn on the server, the photos must be processed in memory and never stored or logged.
 

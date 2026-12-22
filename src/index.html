@@ -21,6 +21,8 @@
 	<link rel="stylesheet" href="watermark/watermark.css">
 	<link rel="stylesheet" href="download/download.css">
 	<link rel="stylesheet" href="backup/backup.css">
+	<link rel="stylesheet" href="install/home-screen.css">
+	<link rel="stylesheet" href="privacy/privacy.css">
 	<script type="module" src="app.js"></script>
 </head>
 <body>
@@ -49,6 +51,13 @@
 	</header>
 	<main class="app-main">
 		<p class="app-intro">A year of hobby goals for model builders and painters, as a bingo card.</p>
+		<!-- Shown only on iPhones and iPads that have not opened the app from the Home Screen (FR-50). -->
+		<section class="home-screen-tip" aria-labelledby="home-screen-tip-heading" hidden>
+			<h2 class="section-heading" id="home-screen-tip-heading">Add Hobby Bingo to your Home Screen</h2>
+			<p>Your iPhone or iPad can delete your cards and photos if you do not open Hobby Bingo for a while. It is more likely to keep them when Hobby Bingo is on your Home Screen.</p>
+			<p>Tap Share (in newer versions of Safari it is in the ··· menu), then Add to Home Screen. From then on, open Hobby Bingo from its new icon. A card you made here does not move across by itself, so export it first and import it there.</p>
+			<button class="button-secondary home-screen-tip-hide" type="button">Hide this tip</button>
+		</section>
 		<section class="card-maker" aria-labelledby="card-maker-heading">
 			<p class="form-error card-open-error" role="alert" hidden>Your saved card could not be opened. Check that your browser allows this site to store data, then reload the page.</p>
 			<h2 class="section-heading" id="card-maker-heading">Make a card</h2>
@@ -108,6 +117,7 @@
 		<section class="card-backup" aria-labelledby="card-backup-heading">
 			<h2 class="section-heading" id="card-backup-heading">Back up or share your card</h2>
 			<p class="form-hint">Export your card and its photos to a card file, to keep a copy safe or send it to a friend. Import a card file to restore your card or open one someone shared with you.</p>
+			<p class="backup-warning">Your card is kept only in this browser, on this device. Clearing your browser's data for this site deletes your card and its photos, and so does closing a private window. Export your card now and then to keep a copy.</p>
 			<div class="backup-buttons">
 				<!-- Hidden until there is a card to export. -->
 				<button class="button-primary backup-export" type="button" hidden>Export card</button>
@@ -235,10 +245,28 @@
 				</div>
 			</div>
 		</dialog>
+		<dialog class="app-dialog privacy-dialog" aria-labelledby="privacy-dialog-heading">
+			<div class="app-dialog-content">
+				<h2 class="section-heading" id="privacy-dialog-heading">Privacy notice</h2>
+				<p>Hobby Bingo has no accounts and does not ask who you are. The name or nickname on a card is optional, and it stays on your device with the card.</p>
+				<h3 class="privacy-heading">Your cards stay with you</h3>
+				<p>Your cards, photos and settings are stored only in this browser, on this device. They are never sent to Midnight Sun Studio or anyone else, because Hobby Bingo has no server to send them to. A card file or picture you export goes only where you save or send it.</p>
+				<h3 class="privacy-heading">No tracking</h3>
+				<p>Hobby Bingo uses no cookies, analytics, advertising or tracking. Everything it needs comes from its own site, and nothing is loaded from any other.</p>
+				<h3 class="privacy-heading">The website host</h3>
+				<p>Hobby Bingo is served by GitHub Pages. Like most website hosts, GitHub records the IP address of each visitor for security. Hobby Bingo does not see or keep these records. GitHub's General Privacy Statement, on GitHub's website, explains how GitHub uses them. It also covers the user guide, which the footer link opens on GitHub.</p>
+				<h3 class="privacy-heading">Keeping your cards safe</h3>
+				<p>Clearing your browser's data for this site deletes your cards and photos, and so does closing a private window. Export your card now and then to keep a copy. Hobby Bingo asks your browser to keep its data, but the browser decides.</p>
+				<div class="app-dialog-buttons">
+					<button class="button-primary privacy-close" type="button">Close</button>
+				</div>
+			</div>
+		</dialog>
 	</main>
 	<footer class="app-footer">
 		<p>Your cards, photos and settings stay on this device.</p>
 		<!-- Opens in a new tab, so a half-filled form is not lost. -->
+		<p><button class="app-footer-button privacy-open" type="button">Privacy notice</button></p>
 		<p><a class="app-guide-link" href="https://github.com/Midnight-Sun-Studio/Hobby-Bingo/wiki" target="_blank" rel="noopener noreferrer">User guide on the GitHub wiki (opens in a new tab)</a></p>
 		<p class="app-version">Version <span class="app-version-number"></span></p>
 	</footer>

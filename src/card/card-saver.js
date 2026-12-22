@@ -8,6 +8,7 @@
  */
 
 import { loadCards, loadPhoto, saveCard, updateCard } from '../storage/card-storage.js';
+import { askToKeepData } from '../storage/persistent-storage.js';
 import { saveErrorCode } from '../storage/save-error.js';
 import { latestCard } from './card-format.js';
 
@@ -57,7 +58,8 @@ export function saveCardChange(cardId, changeCard, photo) {
 }
 
 /**
- * Saves a card imported from a card file in place of the one on show, keeping the times its squares last changed.
+ * Saves a card imported from a card file in place of the one on show, keeping the times its squares last changed, then
+ * asks the browser to keep the app's data.
  * Ask the user to confirm first when there is a card on show.
  * @param {import('./card-format.js').Card} card - The imported card.
  * @param {import('../photo/photo-format.js').Photo[]} photos - The photos it uses.
@@ -65,18 +67,19 @@ export function saveCardChange(cardId, changeCard, photo) {
  * @returns {Promise<CardResult>} The card as saved.
  */
 export function saveImportedCard(card, photos, replacesCardId) {
-	return toResult(() => saveCard(card, { keepsChangeTimes: true, photos, replacesCardId }));
+	return toResultKeepingData(() => saveCard(card, { keepsChangeTimes: true, photos, replacesCardId }));
 }
 
 /**
- * Saves a new card in place of the one on show. Ask the user to confirm first when there is one.
+ * Saves a new card in place of the one on show, then asks the browser to keep the app's data. Ask the user to confirm
+ * first when there is a card on show.
  * @param {import('./card-format.js').Card} card - The new card.
  * @param {import('../photo/photo-format.js').Photo|null} watermark - Its watermark image, or null.
  * @param {string|null} replacesCardId - The ID of the card it takes the place of, or null.
  * @returns {Promise<CardResult>} The card as saved.
  */
 export function saveNewCard(card, watermark, replacesCardId) {
-	return toResult(() => saveCard(card, { photos: watermark ? [watermark] : [], replacesCardId }));
+	return toResultKeepingData(() => saveCard(card, { photos: watermark ? [watermark] : [], replacesCardId }));
 }
 
 /**
@@ -91,4 +94,22 @@ async function toResult(work) {
 	catch (error) {
 		return { card: null, errorCode: saveErrorCode(error) };
 	}
+}
+
+/**
+ * Runs some storage work like toResult, then, once a card is saved, asks the browser to keep the app's data (FR-50).
+ * Asking then, rather than when the app opens, means Firefox's question comes just after the user has made something
+ * worth keeping.
+ * @param {function(): Promise<import('./card-format.js').Card|null>} work - The work.
+ * @returns {Promise<CardResult>} The card the work gave, or why it failed.
+ */
+async function toResultKeepingData(work) {
+	const result = await toResult(work);
+
+	if (result.card) {
+		// Not awaited, because Firefox waits for the user to answer and the card should show meanwhile. It never rejects.
+		askToKeepData();
+	}
+
+	return result;
 }
