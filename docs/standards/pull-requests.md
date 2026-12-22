@@ -72,9 +72,9 @@ example `1.4.83`. The deploy workflow sets it when a pull request is merged
 to `main`, so never edit the number by hand except as described here.
 
 - **VERSION** is the requirements release being built towards (1, 2 or 3 in
-  `docs/requirements.md`). Change the first number in `src/version.js` by
-  hand, in a pull request, when work moves to the next release. Leave the
-  other two numbers at `0`.
+  `docs/requirements.md`). Change the first number in `src/version.js`
+  and `src/service-worker.js` by hand, in a pull request, when work moves to
+  the next release. Leave the other two numbers at `0`.
 - **BUILD** counts the merges to `main` that changed `src/`. Merges that only
   change docs, tests or tooling leave it as it is.
 - **ISSUE** is the lowest-numbered Feature or Bug issue the pull request

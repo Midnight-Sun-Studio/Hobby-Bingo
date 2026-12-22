@@ -10,7 +10,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { DEFAULT_THEME, normaliseTheme, THEME_CHOICES, themeAttributeFor } from '../../../src/settings/theme.js';
+import { barColourMedia, DEFAULT_THEME, normaliseTheme, THEME_CHOICES, themeAttributeFor } from '../../../src/settings/theme.js';
 
 describe('theme choices', () => {
 	test('the choices are following the device, light and dark', () => {
@@ -65,5 +65,25 @@ describe('themeAttributeFor', () => {
 
 	test('themeAttributeFor gives null for an unknown theme', () => {
 		assert.equal(themeAttributeFor('sepia'), null);
+	});
+});
+
+describe('barColourMedia', () => {
+	for (const scheme of ['light', 'dark']) {
+		test(`barColourMedia uses the ${scheme} colour on a ${scheme} device when the theme follows the device`, () => {
+			assert.equal(barColourMedia('system', scheme), `(prefers-color-scheme: ${scheme})`);
+		});
+
+		test(`barColourMedia always uses the ${scheme} colour once the ${scheme} theme is chosen`, () => {
+			assert.equal(barColourMedia(scheme, scheme), 'all');
+		});
+	}
+
+	test('barColourMedia never uses the light colour once the dark theme is chosen', () => {
+		assert.equal(barColourMedia('dark', 'light'), 'not all');
+	});
+
+	test('barColourMedia follows the device for an unknown theme', () => {
+		assert.equal(barColourMedia('sepia', 'dark'), '(prefers-color-scheme: dark)');
 	});
 });

@@ -1,0 +1,44 @@
+<!-- The Hobby Bingo icon: a bingo card with a crossed-off diagonal, in front of two crossed paintbrushes. Browser tabs show the dark version on devices set to dark. The colours are the theme's, written out because an icon file cannot read the page's style sheets. The PNG icons are drawn from the light version, because an installed app can have only one. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+	<style>
+		.background { fill: #8a3b12; }
+		.square, .bristles { fill: #fafaf7; }
+		.handle { fill: #f0a06a; }
+		.collar { fill: #d6d6d0; }
+		.cross { fill: none; stroke: #8a3b12; }
+
+		@media (prefers-color-scheme: dark) {
+			.background { fill: #1f222a; }
+			.square { fill: #f0a06a; }
+			.bristles { fill: #ecedf0; }
+			.collar { fill: #858b98; }
+			.cross { stroke: #1f222a; }
+		}
+	</style>
+	<rect width="512" height="512" rx="96" class="background"/>
+	<g>
+		<g transform="translate(256 256) rotate(45)">
+			<path d="M-17 -150L-12 270Q0 302 12 270L17 -150Z" class="handle"/>
+			<rect x="-23" y="-214" width="46" height="66" rx="5" class="collar"/>
+			<path d="M-23 -212C-42 -250 -22 -276 0 -306C22 -276 42 -250 23 -212Z" class="bristles"/>
+		</g>
+		<g transform="translate(256 256) rotate(-45)">
+			<path d="M-17 -150L-12 270Q0 302 12 270L17 -150Z" class="handle"/>
+			<rect x="-23" y="-214" width="46" height="66" rx="5" class="collar"/>
+			<path d="M-23 -212C-42 -250 -22 -276 0 -306C22 -276 42 -250 23 -212Z" class="bristles"/>
+		</g>
+		<rect x="118" y="118" width="276" height="276" rx="22" class="background"/>
+		<g class="square">
+			<rect x="130" y="130" width="76" height="76" rx="11"/>
+			<rect x="218" y="130" width="76" height="76" rx="11"/>
+			<rect x="306" y="130" width="76" height="76" rx="11"/>
+			<rect x="130" y="218" width="76" height="76" rx="11"/>
+			<rect x="218" y="218" width="76" height="76" rx="11"/>
+			<rect x="306" y="218" width="76" height="76" rx="11"/>
+			<rect x="130" y="306" width="76" height="76" rx="11"/>
+			<rect x="218" y="306" width="76" height="76" rx="11"/>
+			<rect x="306" y="306" width="76" height="76" rx="11"/>
+		</g>
+		<path d="M151 151l34 34m0-34l-34 34M239 239l34 34m0-34l-34 34M327 327l34 34m0-34l-34 34" class="cross" stroke-width="15" stroke-linecap="round"/>
+	</g>
+</svg>

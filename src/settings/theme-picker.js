@@ -9,15 +9,20 @@
 
 import { loadSettings, saveSettings } from '../storage/settings-storage.js';
 import { withSetting } from './settings-format.js';
-import { themeAttributeFor } from './theme.js';
+import { barColourMedia, themeAttributeFor } from './theme.js';
 
 /**
- * Sets or removes the page's data-theme attribute, which theme.css uses to pick the colours.
+ * Sets or removes the page's data-theme attribute, which theme.css uses to pick the colours, and colours the browser's
+ * bars to match.
  * @param {HTMLElement} pageEl - The element that carries the data-theme attribute.
  * @param {string} theme - A theme choice.
  */
 function applyTheme(pageEl, theme) {
 	const attribute = themeAttributeFor(theme);
+
+	pageEl.querySelectorAll('meta[name="theme-color"]').forEach((metaEl) => {
+		metaEl.media = barColourMedia(theme, metaEl.dataset.scheme);
+	});
 
 	if (attribute === null) {
 		delete pageEl.dataset.theme;

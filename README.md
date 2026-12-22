@@ -24,9 +24,14 @@ npx playwright install
 | Command | What it does |
 | --- | --- |
 | `npm start` | Serves the app at http://localhost:4173/, from the site root as on the live site |
+| `npm run start:offline` | Serves a copy that works offline at http://localhost:4174/. Restarting it acts as releasing an update |
 | `npm run test:unit` | Runs every unit test in `tests/unit/` with Node's built-in test runner |
 | `npm run test:e2e` | Runs the Playwright tests in `tests/e2e/` in Chromium, Firefox and WebKit, at phone and desktop sizes |
 | `npm test` | Runs the unit tests, then the Playwright tests |
+
+`npm start` serves a copy that never works offline, so your edits always show after a reload. To try offline use, run `npm run start:offline`, open the app, then stop the site and reload the page.
+
+A new file in `src/` must also be added to the list in `src/offline/app-files.js`, or it will be missing offline. A unit test fails until it is.
 
 ### Run everything on Windows
 

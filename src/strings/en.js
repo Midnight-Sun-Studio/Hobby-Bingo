@@ -69,7 +69,7 @@ export const CARD_FILE_ERRORS = Object.freeze({
 	'damaged': 'This card file is damaged, so nothing was changed. Export the card again and import the new file.',
 	'exportFailed': 'Your card file could not be made. Close some other tabs or apps to free up memory, then try again.',
 	'missingPhotos': 'At least one of your photos, or your watermark, could not be opened, so the card file was not made. Reload the page, then try again.',
-	'newer-version': 'This card file was made by a newer version of Hobby Bingo, so nothing was changed. Reload the page to update the app, then try again.',
+	'newer-version': 'This card file was made by a newer version of Hobby Bingo, so nothing was changed. To update the app, reload the page while you are online, wait a few seconds and reload it again. Then try again.',
 	'no-card': 'This card file holds no card, so nothing was changed.',
 	'not-hobby-bingo': 'This is not a Hobby Bingo card file, so nothing was changed. Choose a file that Export card made.',
 	'unreadable': 'This file could not be opened, so nothing was changed. Choose it again.',
@@ -91,7 +91,7 @@ export const CARD_FILE_TEXT = Object.freeze({
  */
 export const SETTINGS_FILE_ERRORS = Object.freeze({
 	'damaged': 'This settings file is damaged, so nothing was changed. Export your settings again and import the new file.',
-	'newer-version': 'This settings file was made by a newer version of Hobby Bingo, so nothing was changed. Reload the page to update the app, then try again.',
+	'newer-version': 'This settings file was made by a newer version of Hobby Bingo, so nothing was changed. To update the app, reload the page while you are online, wait a few seconds and reload it again. Then try again.',
 	'not-settings': 'This is not a Hobby Bingo settings file, so nothing was changed. Choose the file that Export settings made.',
 	'saveFailed': 'Your settings could not be saved, so nothing was changed. Check that your browser allows this site to store data, then try again.',
 	'unreadable': 'This file could not be opened, so nothing was changed. Choose it again.',

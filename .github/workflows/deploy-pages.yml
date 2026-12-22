@@ -1,8 +1,9 @@
 # Publishes the app in src/ to GitHub Pages whenever it changes on main.
 # Only src/ is published, so the docs, tests and tooling are never served.
 # The repository's Pages source must be set to "GitHub Actions" for this to run.
-# Before uploading, it stamps the app version (VERSION.BUILD.ISSUE) into the runner's copy of src/version.js. Nothing
-# is committed back to main. After a successful deploy of a new version, it tags the commit and creates a GitHub release.
+# Before uploading, it stamps the app version (VERSION.BUILD.ISSUE) into the runner's copy of src/version.js and
+# src/service-worker.js. Nothing is committed back to main. After a successful deploy of a new version, it tags the
+# commit and creates a GitHub release.
 name: Deploy app to GitHub Pages
 
 on:

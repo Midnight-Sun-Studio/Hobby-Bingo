@@ -20,6 +20,23 @@ export const DEFAULT_THEME = 'system';
 export const THEME_CHOICES = Object.freeze(['system', 'light', 'dark']);
 
 /**
+ * Gives the media query for one of the page's two theme-color tags, which colour the browser's bars. The browser uses
+ * the first tag whose query matches.
+ * @param {string} theme - The theme choice.
+ * @param {string} scheme - The theme the tag's colour belongs to, 'light' or 'dark'.
+ * @returns {string} The query: the device's setting, or always or never when the choice forces a theme.
+ */
+export function barColourMedia(theme, scheme) {
+	const forced = themeAttributeFor(theme);
+
+	if (forced === null) {
+		return `(prefers-color-scheme: ${scheme})`;
+	}
+
+	return forced === scheme ? 'all' : 'not all';
+}
+
+/**
  * Turns any stored or submitted value into a valid theme choice, so bad data never breaks the page.
  * @param {*} value - The value to check, such as a stored setting.
  * @returns {string} The value if it is one of THEME_CHOICES, otherwise DEFAULT_THEME.

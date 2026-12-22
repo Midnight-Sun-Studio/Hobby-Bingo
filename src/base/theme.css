@@ -20,6 +20,12 @@
 	--colour-error: light-dark(#b3261e, #ffb4ab);
 	--colour-backdrop: light-dark(#1d1e22, #000000);
 	--colour-focus: light-dark(#1a5fb4, #8cb8ff);
+	/* The app icon in the header. icons/app-icon.svg repeats these for the browser tab. */
+	--colour-icon-background: light-dark(#8a3b12, #1f222a);
+	--colour-icon-bristles: light-dark(#fafaf7, #ecedf0);
+	--colour-icon-collar: light-dark(#d6d6d0, #858b98);
+	--colour-icon-handle: light-dark(#f0a06a, #f0a06a);
+	--colour-icon-square: light-dark(#fafaf7, #f0a06a);
 }
 
 :root[data-theme='light'] {

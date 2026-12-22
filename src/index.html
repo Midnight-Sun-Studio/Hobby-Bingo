@@ -4,10 +4,16 @@
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 	<meta name="color-scheme" content="light dark">
+	<!-- The browser's bars, or the installed app's title bar, match the header. These repeat the two values of --colour-surface because this tag cannot use a CSS variable. theme-picker.js chooses between them. -->
+	<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" data-scheme="light">
+	<meta name="theme-color" content="#1f222a" media="(prefers-color-scheme: dark)" data-scheme="dark">
 	<meta name="description" content="A year of hobby goals for model builders and painters, as a bingo card.">
 	<title>Hobby Bingo</title>
-	<!-- An empty icon until the app icons arrive with the installable app (#45). Without one, Chrome and Edge request /favicon.ico from the site root, outside the app's folder, and log a 404. -->
-	<link rel="icon" href="data:,">
+	<!-- For browsers that do not use an SVG icon in the tab. -->
+	<link rel="icon" href="icons/app-icon-192.png" type="image/png" sizes="192x192">
+	<link rel="icon" href="icons/app-icon.svg" type="image/svg+xml" sizes="any">
+	<link rel="apple-touch-icon" href="icons/app-icon-apple-180.png">
+	<link rel="manifest" href="manifest.webmanifest">
 	<link rel="stylesheet" href="base/theme.css">
 	<link rel="stylesheet" href="base/base.css">
 	<link rel="stylesheet" href="base/forms.css">
@@ -27,7 +33,38 @@
 </head>
 <body>
 	<header class="app-header">
-		<h1 class="app-title">Hobby Bingo</h1>
+		<h1 class="app-title">
+			<!-- The shapes of icons/app-icon.svg, repeated here because an image file follows the device's dark setting and not the Theme buttons. A unit test checks that the two match. -->
+			<svg class="app-icon" viewBox="0 0 512 512" aria-hidden="true">
+				<rect width="512" height="512" rx="96" class="app-icon-background"/>
+				<g>
+					<g transform="translate(256 256) rotate(45)">
+						<path d="M-17 -150L-12 270Q0 302 12 270L17 -150Z" class="app-icon-handle"/>
+						<rect x="-23" y="-214" width="46" height="66" rx="5" class="app-icon-collar"/>
+						<path d="M-23 -212C-42 -250 -22 -276 0 -306C22 -276 42 -250 23 -212Z" class="app-icon-bristles"/>
+					</g>
+					<g transform="translate(256 256) rotate(-45)">
+						<path d="M-17 -150L-12 270Q0 302 12 270L17 -150Z" class="app-icon-handle"/>
+						<rect x="-23" y="-214" width="46" height="66" rx="5" class="app-icon-collar"/>
+						<path d="M-23 -212C-42 -250 -22 -276 0 -306C22 -276 42 -250 23 -212Z" class="app-icon-bristles"/>
+					</g>
+					<rect x="118" y="118" width="276" height="276" rx="22" class="app-icon-background"/>
+					<g class="app-icon-square">
+						<rect x="130" y="130" width="76" height="76" rx="11"/>
+						<rect x="218" y="130" width="76" height="76" rx="11"/>
+						<rect x="306" y="130" width="76" height="76" rx="11"/>
+						<rect x="130" y="218" width="76" height="76" rx="11"/>
+						<rect x="218" y="218" width="76" height="76" rx="11"/>
+						<rect x="306" y="218" width="76" height="76" rx="11"/>
+						<rect x="130" y="306" width="76" height="76" rx="11"/>
+						<rect x="218" y="306" width="76" height="76" rx="11"/>
+						<rect x="306" y="306" width="76" height="76" rx="11"/>
+					</g>
+					<path d="M151 151l34 34m0-34l-34 34M239 239l34 34m0-34l-34 34M327 327l34 34m0-34l-34 34" class="app-icon-cross" stroke-width="15" stroke-linecap="round"/>
+				</g>
+			</svg>
+			Hobby Bingo
+		</h1>
 		<div class="app-header-tools">
 			<fieldset class="theme-picker">
 				<legend class="theme-picker-legend">Theme</legend>

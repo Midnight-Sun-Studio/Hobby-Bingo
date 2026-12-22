@@ -14,6 +14,7 @@ import { applyWatermark, choosePhoto, confirmReplace, crossOff, makeFirstCard, o
 import { cardSquares } from './card-squares.js';
 import { heicPhoto, middleColour, stripedImage } from './image-files.js';
 import { press } from './press.js';
+import { watchRequests } from './watch-requests.js';
 
 const DAMAGED_PHOTO = { buffer: Buffer.from('not really a photo'), mimeType: 'image/jpeg', name: 'damaged.jpg' };
 const NOW = new Date('2027-03-10T12:00:00');
@@ -286,12 +287,11 @@ test.describe('adding a photo to a square', () => {
 	});
 
 	test('adding a photo sends nothing off the device', async ({ page }) => {
-		const requests = [];
-		page.on('request', (request) => requests.push(request.url()));
+		const requests = watchRequests(page);
 
 		await addPhoto(page, 3, await stripedImage(page));
 
-		expect(requests.filter((url) => !url.startsWith('blob:') && !url.startsWith('data:'))).toEqual([]);
+		expect(requests.map((request) => request.url())).toEqual([]);
 	});
 });
 
@@ -330,16 +330,13 @@ test.describe('adding an iPhone HEIC photo', () => {
 	});
 
 	test('opening a HEIC photo sends nothing off the device', async ({ page }) => {
-		const requests = [];
-		page.on('request', (request) => requests.push(request));
+		const requests = watchRequests(page);
 
 		await addPhoto(page, 3, heicPhoto());
 
-		const sent = requests.filter((request) => !request.url().startsWith('blob:') && !request.url().startsWith('data:'));
-
 		// Only the app's own HEIC scripts are fetched, with nothing sent along.
-		expect(sent.every((request) => new URL(request.url()).origin === new URL(page.url()).origin)).toBe(true);
-		expect(sent.every((request) => request.url().endsWith('.js') && request.method() === 'GET' && !request.postData())).toBe(true);
+		expect(requests.every((request) => new URL(request.url()).origin === new URL(page.url()).origin)).toBe(true);
+		expect(requests.every((request) => request.url().endsWith('.js') && request.method() === 'GET' && !request.postData())).toBe(true);
 	});
 });
 

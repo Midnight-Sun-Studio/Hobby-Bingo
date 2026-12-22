@@ -58,7 +58,7 @@ If the file cannot be used, a message in red says why, and your settings stay ex
 
 - The file is not a Hobby Bingo settings file, such as a photo or a different file you chose by mistake.
 - The file is damaged, for example because it was changed by hand. Export your settings again and use the new file.
-- The file was made by a newer version of Hobby Bingo. Reload the page on this device to update the app, then import the file again.
+- The file was made by a newer version of Hobby Bingo. Reload the page on this device while you are online, wait a few seconds and reload it again to update the app, then import the file again.
 
 ## Things to know
 

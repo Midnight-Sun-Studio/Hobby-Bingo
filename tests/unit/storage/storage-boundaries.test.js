@@ -19,6 +19,10 @@ const HEIC_LIBRARY = join('photo', 'libheif', 'libheif.js');
 // Browser features that send data to a server or another site.
 const NETWORK_APIS = /\b(?:fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource|RTCPeerConnection)\b/;
 const SOURCE_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'src');
+// The service worker downloads the app's own files, so it is the one script that may use the network. These are the only
+// two ways it may name fetch: to hear about a download the page asked for, and to pass that same request on unchanged.
+const SERVICE_WORKER = 'service-worker.js';
+const SERVICE_WORKER_FETCHES = /addEventListener\('fetch'|\bfetch\(event\.request\)/g;
 // Browser storage features, including the storage manager that asks to keep data. The storage/ modules are the only place allowed to use them.
 const STORAGE_APIS = /\b(?:indexedDB|localStorage|sessionStorage|caches|IDBKeyRange|document\.cookie|navigator\??\.storage)\b/;
 const STORAGE_DIR = `storage${sep}`;
@@ -37,9 +41,15 @@ describe('storage boundaries', () => {
 		const offenders = listScripts(SOURCE_DIR)
 			.filter((file) => NETWORK_APIS.test(codeWithoutComments(file)))
 			.map((file) => relative(SOURCE_DIR, file))
-			.filter((file) => file !== HEIC_LIBRARY);
+			.filter((file) => file !== HEIC_LIBRARY && file !== SERVICE_WORKER);
 
 		assert.deepEqual(offenders, []);
+	});
+
+	test('the service worker only passes on requests the page made', () => {
+		const code = codeWithoutComments(join(SOURCE_DIR, SERVICE_WORKER)).replace(SERVICE_WORKER_FETCHES, '');
+
+		assert.doesNotMatch(code, NETWORK_APIS);
 	});
 });
 
