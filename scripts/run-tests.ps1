@@ -2,7 +2,7 @@
  * Copyright (c) 2026 Midnight Sun Studio
  *
  * File:        run-tests.ps1
- * Description: Starts the Hobby Bingo site and runs the unit tests and the browser tests in every installed supported browser.
+ * Description: Starts the Hobby Bingo site and runs the ESLint check, the unit tests and the browser tests in every installed supported browser.
  *
  * This file is part of Hobby Bingo.
 
@@ -12,9 +12,10 @@ Starts the Hobby Bingo site locally and runs every test against it.
 .DESCRIPTION
 1. Installs the npm packages and Playwright's browsers if they are missing.
 2. Starts the site at http://localhost:4173/, unless it is already running.
-3. Runs the unit tests in tests/unit/.
-4. Runs the browser tests in tests/e2e/ in Chromium, Firefox and WebKit (Safari's engine), and in Google Chrome and Microsoft Edge when they are installed, each at phone and desktop sizes.
-5. Stops the site again, unless -KeepSiteRunning is given.
+3. Checks the JavaScript with ESLint.
+4. Runs the unit tests in tests/unit/.
+5. Runs the browser tests in tests/e2e/ in Chromium, Firefox and WebKit (Safari's engine), and in Google Chrome and Microsoft Edge when they are installed, each at phone and desktop sizes.
+6. Stops the site again, unless -KeepSiteRunning is given.
 
 It calls npm.cmd and npx.cmd rather than npm and npx, so it works even when the PowerShell execution policy blocks npm.ps1.
 
@@ -96,7 +97,7 @@ function Start-Site {
 Set-Location $RepoRoot
 
 if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
-	throw 'Node.js was not found. Install Node.js 22 or later from https://nodejs.org and run this script again.'
+	throw 'Node.js was not found. Install Node.js 22.13 or later from https://nodejs.org and run this script again.'
 }
 
 # npm writes node_modules\.package-lock.json on every install, so a newer package-lock.json means the packages changed since.
@@ -121,12 +122,18 @@ if ($channels -contains 'chrome') { $browserList += 'Google Chrome' }
 if ($channels -contains 'msedge') { $browserList += 'Microsoft Edge' }
 
 $siteProcess = $null
+$lintExit = 1
 $unitExit = 1
 $browserExit = 1
 $previousChannels = $env:HOBBY_BINGO_CHANNELS
 
 try {
 	$siteProcess = Start-Site
+
+	Write-Host ''
+	Write-Host '== ESLint check ==' -ForegroundColor Cyan
+	& npm.cmd run lint
+	$lintExit = $LASTEXITCODE
 
 	Write-Host ''
 	Write-Host '== Unit tests ==' -ForegroundColor Cyan
@@ -149,6 +156,7 @@ finally {
 
 Write-Host ''
 Write-Host '== Summary ==' -ForegroundColor Cyan
+Write-Host ("ESLint check:  {0}" -f $(if ($lintExit -eq 0) { 'passed' } else { 'FAILED' }))
 Write-Host ("Unit tests:    {0}" -f $(if ($unitExit -eq 0) { 'passed' } else { 'FAILED' }))
 Write-Host ("Browser tests: {0}" -f $(if ($browserExit -eq 0) { 'passed' } else { 'FAILED' }))
 Write-Host 'Real Safari only runs on macOS and iOS, so WebKit stands in for it on Windows.'
@@ -156,7 +164,7 @@ if ($KeepSiteRunning -and $siteProcess) {
 	Write-Host "The site is still running at $SiteUrl. Close its minimized window to stop it."
 }
 
-if ($unitExit -ne 0 -or $browserExit -ne 0) {
+if ($lintExit -ne 0 -or $unitExit -ne 0 -or $browserExit -ne 0) {
 	exit 1
 }
 exit 0
