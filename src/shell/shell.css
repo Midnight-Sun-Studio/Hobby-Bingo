@@ -29,9 +29,43 @@ body {
 }
 
 .app-title {
+	display: flex;
+	align-items: center;
+	gap: 0.625rem;
 	color: var(--colour-accent);
 	font-size: 1.75rem;
 	line-height: 1.2;
+}
+
+.app-icon {
+	flex: none;
+	width: 2.75rem;
+	height: 2.75rem;
+}
+
+.app-icon-background {
+	fill: var(--colour-icon-background);
+}
+
+.app-icon-bristles {
+	fill: var(--colour-icon-bristles);
+}
+
+.app-icon-collar {
+	fill: var(--colour-icon-collar);
+}
+
+.app-icon-cross {
+	fill: none;
+	stroke: var(--colour-icon-background);
+}
+
+.app-icon-handle {
+	fill: var(--colour-icon-handle);
+}
+
+.app-icon-square {
+	fill: var(--colour-icon-square);
 }
 
 .app-main {
@@ -82,6 +116,11 @@ body {
 
 	.app-title {
 		font-size: 2.25rem;
+	}
+
+	.app-icon {
+		width: 3.5rem;
+		height: 3.5rem;
 	}
 
 	.app-main {

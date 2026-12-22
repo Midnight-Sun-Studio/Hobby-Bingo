@@ -14,6 +14,12 @@ import { press } from './press.js';
 // The page background in each theme, as the browser reports it. These match --colour-background in theme.css.
 const DARK_BACKGROUND = 'rgb(21, 23, 28)';
 const LIGHT_BACKGROUND = 'rgb(250, 250, 247)';
+// The background of the app icon in each theme.
+const DARK_ICON = 'rgb(31, 34, 42)';
+const LIGHT_ICON = 'rgb(138, 59, 18)';
+// The header's background in each theme, --colour-surface in theme.css, which the browser's own bars match.
+const DARK_HEADER = '#1f222a';
+const LIGHT_HEADER = '#ffffff';
 
 test.describe('theme', () => {
 	test('the theme picker starts on Auto, following the device', async ({ page }) => {
@@ -67,6 +73,45 @@ test.describe('theme', () => {
 		await expect(page.locator('body')).toHaveCSS('background-color', DARK_BACKGROUND);
 	});
 
+	for (const [colorScheme, background] of [['light', LIGHT_ICON], ['dark', DARK_ICON]]) {
+		test(`the browser tab's icon has a ${colorScheme} version`, async ({ page }) => {
+			await page.emulateMedia({ colorScheme });
+			await page.goto('./icons/app-icon.svg');
+
+			await expect(page.locator('.background').first()).toHaveCSS('fill', background);
+		});
+	}
+
+	test('the icon in the header follows the chosen theme, not the device', async ({ page }) => {
+		await page.emulateMedia({ colorScheme: 'light' });
+		await page.goto('./');
+		const background = page.getByRole('banner').locator('.app-icon-background').first();
+		await expect(background).toHaveCSS('fill', LIGHT_ICON);
+
+		await chooseTheme(page, 'Dark');
+
+		await expect(background).toHaveCSS('fill', DARK_ICON);
+	});
+
+	test('choosing Dark makes the browser\'s bars dark on a device set to light', async ({ page }) => {
+		await page.emulateMedia({ colorScheme: 'light' });
+		await page.goto('./');
+
+		await chooseTheme(page, 'Dark');
+
+		expect(await barColour(page)).toBe(DARK_HEADER);
+	});
+
+	test('choosing Auto after Dark lets the browser\'s bars follow the device again', async ({ page }) => {
+		await page.emulateMedia({ colorScheme: 'light' });
+		await page.goto('./');
+		await chooseTheme(page, 'Dark');
+
+		await chooseTheme(page, 'Auto');
+
+		expect(await barColour(page)).toBe(LIGHT_HEADER);
+	});
+
 	test('the theme can be chosen with the arrow keys', async ({ page }) => {
 		await page.emulateMedia({ colorScheme: 'light' });
 		await page.goto('./');
@@ -103,6 +148,15 @@ test.describe('theme', () => {
 		}
 	});
 });
+
+/**
+ * Reads the colour the page asks the browser to give its bars.
+ * @param {import('@playwright/test').Page} page - The app page.
+ * @returns {Promise<string>} The colour of the first theme-color tag that applies, which is the one browsers use.
+ */
+function barColour(page) {
+	return page.evaluate(() => [...document.querySelectorAll('meta[name="theme-color"]')].find(({ media }) => matchMedia(media).matches).content);
+}
 
 /**
  * Chooses a theme the way the user would: a tap on touch screens and a click elsewhere.

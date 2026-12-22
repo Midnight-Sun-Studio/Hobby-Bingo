@@ -16,6 +16,8 @@ const DEPLOYED_SHA = 'd'.repeat(40);
 const NOTES_PATH = 'notes.md';
 const OLDER_SHA = 'c'.repeat(40);
 const REPOSITORY = 'Midnight-Sun-Studio/Hobby-Bingo';
+const SERVICE_WORKER_FILE = 'src/service-worker.js';
+const SERVICE_WORKER_SOURCE = "const APP_VERSION = '1.0.0';\n";
 const VERSION_FILE = 'src/version.js';
 const VERSION_SOURCE = "export const APP_VERSION = '1.0.0';\n";
 
@@ -24,6 +26,12 @@ describe('prepareRelease', () => {
 		const { files } = runPrepareRelease();
 
 		assert.equal(files.get(VERSION_FILE), "export const APP_VERSION = '1.4.83';\n");
+	});
+
+	test('stamps the same version into the service worker, so browsers notice the update', () => {
+		const { files } = runPrepareRelease();
+
+		assert.equal(files.get(SERVICE_WORKER_FILE), "const APP_VERSION = '1.4.83';\n");
 	});
 
 	test('returns the version and its tag', () => {
@@ -225,7 +233,7 @@ function fakeRepository({
  */
 function runPrepareRelease(repositoryOptions, env = { GITHUB_REPOSITORY: REPOSITORY, GITHUB_SHA: DEPLOYED_SHA }) {
 	const { calls, run } = fakeRepository(repositoryOptions);
-	const files = new Map([[VERSION_FILE, VERSION_SOURCE]]);
+	const files = new Map([[SERVICE_WORKER_FILE, SERVICE_WORKER_SOURCE], [VERSION_FILE, VERSION_SOURCE]]);
 	const result = prepareRelease({
 		env,
 		notesPath: NOTES_PATH,

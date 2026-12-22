@@ -44,7 +44,7 @@ Hobby Bingo checks the whole file before it changes anything. If the file cannot
 
 - The file is not a Hobby Bingo card file, such as a photo, a settings file or a different file you chose by mistake.
 - The file is damaged, for example because it was changed by hand or only partly downloaded. Export the card again and use the new file.
-- The file was made by a newer version of Hobby Bingo. Reload the page on this device to update the app, then import the file again.
+- The file was made by a newer version of Hobby Bingo. Reload the page on this device while you are online, wait a few seconds and reload it again to update the app, then import the file again.
 - The file holds no card.
 
 ## Things to know

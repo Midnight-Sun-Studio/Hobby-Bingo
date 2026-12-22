@@ -30,6 +30,8 @@ export default defineConfig({
 	use: {
 		// The app is served from the site root, as on the custom domain; tests open './'.
 		baseURL: `http://localhost:${PORT}/`,
+		// The app would otherwise download all its files again in every test. offline.spec.js turns this back on.
+		serviceWorkers: 'block',
 		trace: 'on-first-retry',
 	},
 	// Every test gets a fresh browser context, so storage always starts empty.

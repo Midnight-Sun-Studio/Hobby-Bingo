@@ -38,6 +38,8 @@ To add it:
 3. Tap **Add to Home Screen**, then **Add**.
 4. From then on, open Hobby Bingo from its new icon on your Home Screen.
 
+To install Hobby Bingo on other devices, see [[Installing and Using Offline|Installing-and-Using-Offline]].
+
 The tip does not show when you open Hobby Bingo from the Home Screen. If you would rather not add it, tap **Hide this tip**. The tip stays hidden on this device, unless your browser blocks site data, when it shows again next time.
 
 Your card does not move to the Home Screen app by itself. If you made a card in Safari before adding Hobby Bingo to the Home Screen, export it in Safari, then open Hobby Bingo from the Home Screen and import it there.

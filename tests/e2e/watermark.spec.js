@@ -12,6 +12,7 @@ import { expect, test } from '@playwright/test';
 import { applyWatermark, confirmReplace } from './card-actions.js';
 import { cardSquares } from './card-squares.js';
 import { press } from './press.js';
+import { watchRequests } from './watch-requests.js';
 
 const DAMAGED_PNG = { buffer: Buffer.from('not really an image'), mimeType: 'image/png', name: 'damaged.png' };
 const NO_IMAGE_MESSAGE = 'Choose an image first.';
@@ -184,15 +185,13 @@ test.describe('watermark when making a card', () => {
 	});
 
 	test('adding a watermark sends nothing off the device', async ({ page }) => {
-		const requests = [];
-		page.on('request', (request) => requests.push(request.url()));
+		const requests = watchRequests(page);
 
 		await formImage(page).setInputFiles(await pngFile(page));
 		await makeCard(page);
 		await expect(watermark(page)).toBeVisible();
 
-		// The browser reads the image through blob: and data: addresses, which never leave the page.
-		expect(requests.filter((url) => !url.startsWith('blob:') && !url.startsWith('data:'))).toEqual([]);
+		expect(requests.map((request) => request.url())).toEqual([]);
 	});
 });
 

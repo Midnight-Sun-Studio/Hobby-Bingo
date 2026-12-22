@@ -1,10 +1,10 @@
-Hobby Bingo runs in your web browser, so there is nothing to download or install before you start. This page explains how to open it and what you need.
+Hobby Bingo runs in your web browser, so there is nothing to download or install before you start. You can install it like an app if you want to. This page explains how to open it and what you need.
 
 ## Open Hobby Bingo
 
 1. Open your web browser on your phone, tablet or computer.
 2. Go to **https://hobbybingo.midnightsunstudio.uk/**.
-3. The Hobby Bingo page opens. Bookmark it so you can find it again.
+3. The Hobby Bingo page opens. Bookmark it so you can find it again, or install it so it opens from its own icon. See [[Installing and Using Offline|Installing-and-Using-Offline]].
 
 To make your first card, see [[Making a Card|Making-a-Card]]. To record what you finish, see [[Marking Squares Complete|Marking-Squares-Complete]]. To choose how dates look and what happens when the year ends, see [[Settings|Settings]].
 
@@ -47,11 +47,11 @@ The bottom of the Hobby Bingo page shows the version you are using, for example 
 
 If you report a problem, include the version number. It tells Midnight Sun Studio exactly which version of the app you were using.
 
-If the version is older than you expect, reload the page to load the latest one.
+If the version is older than you expect, reload the page while you are online, wait a few seconds, then reload it again. The first reload fetches the latest version and the second one shows it.
 
 ## Find this guide from the app
 
-The bottom of the Hobby Bingo page has a link called **User guide on the GitHub wiki**. It opens this guide in a new tab, so your card stays open. You need to be online to read it.
+The bottom of the Hobby Bingo page has a link called **User guide on the GitHub wiki**. It opens this guide in a new tab, so your card stays open. You need to be online to read it. The rest of Hobby Bingo works offline once you have opened it.
 
 ## Your data stays on your device
 

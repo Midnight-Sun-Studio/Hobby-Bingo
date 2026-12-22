@@ -2,7 +2,7 @@
  * Copyright (c) 2026 Midnight Sun Studio
  *
  * File:        prepare-release.js
- * Description: Deploy step that stamps the app version into src/version.js and writes the release notes for a new version.
+ * Description: Deploy step that stamps the app version into src/version.js and src/service-worker.js, and writes the release notes for a new version.
  *
  * This file is part of Hobby Bingo.
  */
@@ -27,6 +27,7 @@ import {
 
 // Keeps each GraphQL request well inside GitHub's size limits, even for the first release, which covers all history.
 const COMMITS_PER_QUERY = 50;
+const SERVICE_WORKER_FILE = 'src/service-worker.js';
 const VERSION_FILE = 'src/version.js';
 
 if (isRunDirectly()) {
@@ -133,9 +134,9 @@ function parseRepository(value) {
 }
 
 /**
- * Stamps the version for the deployed commit into src/version.js and, when that version has no tag yet, writes its
- * release notes. The version comes from the last merge that changed src/, so a docs-only commit or a re-run gives the
- * same number as the deploy before it.
+ * Stamps the version for the deployed commit into src/version.js and src/service-worker.js and, when that version has no
+ * tag yet, writes its release notes. The version comes from the last merge that changed src/, so a docs-only commit or a
+ * re-run gives the same number as the deploy before it.
  * @param {object} options - What to work on and how to reach git, GitHub and the files.
  * @param {{GITHUB_REPOSITORY: string, GITHUB_SHA: string}} options.env - The repository as owner/name and the deployed commit.
  * @param {string} options.notesPath - Where to write the release notes.
@@ -165,6 +166,7 @@ export function prepareRelease({ env, notesPath, readText, run, writeText }) {
 	const version = formatVersion({ build, issue: chooseIssueNumber(pullRequest), major: readMajorVersion(source) });
 	const tag = `v${version}`;
 	writeText(VERSION_FILE, stampVersion(source, version));
+	writeText(SERVICE_WORKER_FILE, stampVersion(readText(SERVICE_WORKER_FILE), version));
 
 	const isNewRelease = run('git', ['tag', '--list', tag]).trim() === '';
 	if (isNewRelease) {

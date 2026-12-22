@@ -21,7 +21,7 @@ const LISTED_ISSUE_TYPES = ['Bug', 'Feature'];
 const MAX_CLOSING_ISSUES = 50;
 const MAX_PULL_REQUESTS_PER_COMMIT = 10;
 const NO_CHANGES_NOTE = 'No changes to list.\n';
-const VERSION_ASSIGNMENT = /(export const APP_VERSION = ')(\d+)\.(\d+)\.(\d+)(';)/;
+const VERSION_ASSIGNMENT = /(const APP_VERSION = ')(\d+)\.(\d+)\.(\d+)(';)/;
 const VERSION_PATTERN = /^\d+\.\d+\.\d+$/;
 
 /**
@@ -169,7 +169,7 @@ export function readMajorVersion(source) {
 	const match = VERSION_ASSIGNMENT.exec(source);
 
 	if (!match) {
-		throw new Error('src/version.js does not set APP_VERSION to a version such as \'1.0.0\'.');
+		throw new Error('The file does not set APP_VERSION to a version such as \'1.0.0\'.');
 	}
 
 	return Number(match[2]);
@@ -196,7 +196,7 @@ export function splitIntoBatches(items, size) {
 }
 
 /**
- * Replaces the version in the source of src/version.js.
+ * Replaces the version in the source of src/version.js or src/service-worker.js.
  * @param {string} source - The file's text.
  * @param {string} version - The new version, such as "1.4.83".
  * @returns {string} The file's text with the new version.

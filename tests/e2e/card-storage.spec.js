@@ -9,6 +9,8 @@
 
 import { expect, test } from '@playwright/test';
 
+import { watchRequests } from './watch-requests.js';
+
 const FIRST_SAVE = '2027-01-02T03:04:05.000Z';
 const SECOND_SAVE = '2027-02-03T04:05:06.000Z';
 
@@ -315,8 +317,7 @@ test.describe('card storage', () => {
 	});
 
 	test('saving and loading cards and photos sends nothing off the device', async ({ page }) => {
-		const requests = [];
-		page.on('request', (request) => requests.push(request.url()));
+		const requests = watchRequests(page);
 
 		await page.evaluate(async () => {
 			const { createCard } = await import(new URL('card/card-format.js', document.baseURI).href);
@@ -331,8 +332,8 @@ test.describe('card storage', () => {
 
 		const appOrigin = new URL(page.url()).origin;
 
-		expect(requests.filter((url) => new URL(url).origin !== appOrigin)).toEqual([]);
+		expect(requests.filter((request) => new URL(request.url()).origin !== appOrigin)).toEqual([]);
 		// Only the app's own script files are fetched, never a request carrying data.
-		expect(requests.every((url) => url.endsWith('.js'))).toBe(true);
+		expect(requests.every((request) => request.url().endsWith('.js'))).toBe(true);
 	});
 });

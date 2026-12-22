@@ -16,6 +16,7 @@ import { cardSquares } from './card-squares.js';
 import { downloadName } from './download-name.js';
 import { stripedImage } from './image-files.js';
 import { press } from './press.js';
+import { watchRequests } from './watch-requests.js';
 
 const BLANK_BUTTON = 'Download blank card';
 const CARD_BUTTON = 'Download card';
@@ -118,13 +119,12 @@ test.describe('the downloaded file', () => {
 	test('both images download with no connection, and send nothing off the device', async ({ context, page }) => {
 		await makeFirstCard(page);
 		await addStripedPhoto(page, 3);
-		const requests = [];
-		page.on('request', (request) => requests.push(request.url()));
+		const requests = watchRequests(page);
 		await context.setOffline(true);
 
 		expect((await download(page, BLANK_BUTTON)).width).toBe(2400);
 		expect((await download(page, CARD_BUTTON)).width).toBe(2400);
-		expect(requests.filter((url) => !url.startsWith('blob:') && !url.startsWith('data:'))).toEqual([]);
+		expect(requests.map((request) => request.url())).toEqual([]);
 	});
 });
 
