@@ -2,7 +2,7 @@ A Hobby Bingo card is a year of hobby goals laid out as a 5 by 5 bingo grid. Eac
 
 ## Make a card
 
-The **Make a card** form is on the Hobby Bingo page, under the introduction.
+The **Make a card** form is on the Hobby Bingo page, under the introduction. It is open when you have no card. Once you have one it folds away to leave room for your card, and you can tap the **Make a card** heading to open it again.
 
 ![The Make a card form, with boxes for the Title, Year, Name or nickname and Watermark image, and the Make card button.](images/make-a-card-form.png)
 
@@ -12,7 +12,7 @@ The **Make a card** form is on the Hobby Bingo page, under the introduction.
 4. In **Watermark image**, you can choose a picture to show faintly behind your goals. This is optional, and you can add one later instead. See [Add a watermark](#add-a-watermark).
 5. Tap or click **Make card**.
 
-Your new card appears below the form, and the page moves to it. It is saved on your device, so it is still there the next time you open Hobby Bingo.
+Your new card appears, the form folds away and the page moves to your card. It is saved on your device, so it is still there the next time you open Hobby Bingo.
 
 If the title is left empty, the card is not made. A message under **Title** says "Enter a title for your card." Type a title and tap **Make card** again.
 
@@ -57,7 +57,7 @@ A watermark is a picture of your own, such as your club's badge or a favourite g
 
 **While making a card:** choose a picture in **Watermark image** before you tap **Make card**. If you change your mind, tap **Clear image**.
 
-**On a card you have already made:** use the **Watermark image** box in the form above the card. Your goals stay the same.
+**On a card you have already made:** tap the **Make a card** heading above your card to open the form, and use its **Watermark image** box. Your goals stay the same.
 
 1. Choose a picture in **Watermark image**.
 2. Tap **Add watermark**, or **Change watermark** if the card already has one. The page moves to your card, with the picture behind the goals.
@@ -74,9 +74,9 @@ The picture can be a JPEG, PNG or WebP image. If you choose another kind of file
 
 ## Make a different card
 
-If only a few goals do not suit you, change those squares and keep the rest of your card. You can also change the title, year or name of a card you have already made. See [[Editing Your Card|Editing-Your-Card]].
+If only a few goals do not suit you, change those squares and keep the rest of your card. You can also change the title, year or name of a card you have already made. Turn on **Edit Mode** under your card to do either. See [[Editing Your Card|Editing-Your-Card]].
 
-To start again with a new set of goals, tap **Make card** again. Hobby Bingo keeps one card at a time, so it asks before replacing yours: tap **Replace card** to go ahead, or **Keep card** to leave it.
+To start again with a new set of goals, tap the **Make a card** heading to open the form, then tap **Make card**. Hobby Bingo keeps one card at a time, so it asks before replacing yours: tap **Replace card** to go ahead, or **Keep card** to leave it.
 
 Replacing a card deletes the old one, with its photos and every square you have completed, and this cannot be undone. Keeping several cards is planned for a later version.
 
@@ -88,4 +88,4 @@ Hobby Bingo then picks a new set of goals and shows the new card in place of the
 - A dark picture can be hard to see in the dark theme, and a pale one in the light theme.
 - Your card and its watermark are saved in this browser on this device only. Clearing your browser's data deletes them, so export your card now and then to keep a copy. See [[Backing Up and Sharing Your Card|Backing-Up-and-Sharing-Your-Card]].
 - You can save your card as a picture to share or print, blank or with your progress. See [[Downloading Your Card|Downloading-Your-Card]].
-- The list that new cards are drawn from cannot be changed yet. Your own goal lists are planned for a later version. You can still write your own goal in any square of a card you have made. See [[Editing Your Card|Editing-Your-Card]].
+- The list that new cards are drawn from cannot be changed yet. Your own goal lists are planned for a later version. You can still turn on **Edit Mode** and write your own goal in any square you have not completed yet. See [[Editing Your Card|Editing-Your-Card]].

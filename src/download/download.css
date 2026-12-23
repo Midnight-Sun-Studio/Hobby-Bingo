@@ -2,17 +2,6 @@
  * Hobby Bingo downloads: the buttons under the card that save it as an image.
  */
 
-.card-downloads {
-	display: flex;
-	flex-direction: column;
-	gap: 0.5rem;
-}
-
-/* display: flex above would otherwise beat the hidden attribute, showing the buttons before there is a card. */
-.card-downloads[hidden] {
-	display: none;
-}
-
 .download-buttons {
 	display: flex;
 	flex-wrap: wrap;

@@ -50,11 +50,7 @@ async function makeCard(details, watermark, cardPanel, replaceDialogEl) {
 		return errorCode;
 	}
 
-	const showing = cardPanel.show(card);
-
-	// The title is there at once, so focus does not wait for the watermark to load.
-	cardPanel.focusTitle();
-	await showing;
+	await cardPanel.showNew(card);
 
 	return null;
 }

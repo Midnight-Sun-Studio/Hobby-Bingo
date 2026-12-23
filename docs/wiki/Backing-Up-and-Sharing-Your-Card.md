@@ -8,7 +8,7 @@ Use a card file to:
 
 ## Export your card
 
-The **Back up or share your card** buttons are under your card. **Export card** shows once you have made one.
+The **Back up or share your card** buttons are under your card. **Export card** shows once you have made one. If you cannot see the buttons, tap the heading to open the section.
 
 ![The Back up or share your card section, with the Export card and Import card buttons and the message "Your card file is ready: My Models 2027.json".](images/backup-buttons.png)
 
@@ -24,7 +24,7 @@ Exporting changes nothing on your card. Export again whenever you have marked mo
 
 ## Import a card
 
-You can import a card whether or not you already have one. **Import card** is under the **Make a card** form until you make a card, then under your card.
+You can import a card whether or not you already have one. **Import card** is in the **Back up or share your card** section, which is under the **Make a card** form until you make a card, then under your card.
 
 1. Get the card file onto the device, for example from an email, a chat, a cloud drive or AirDrop.
 2. Open Hobby Bingo, then tap or click **Import card**.

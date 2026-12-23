@@ -26,8 +26,11 @@ export class CardPanel {
 	#card = null;
 	#cardEl;
 	#editEl;
+	#editModeEl;
 	#gridEl;
 	#hintEl;
+	#isEditMode = false;
+	#onNewCard;
 	#resetDownloads;
 	#resetExport;
 	#squareDialog;
@@ -42,16 +45,22 @@ export class CardPanel {
 	 * @param {HTMLDialogElement} elements.detailsDialogEl - The dialog that edits the card's title, year and name.
 	 * @param {HTMLElement} elements.downloadsEl - The section that holds the download buttons.
 	 * @param {HTMLElement} elements.editEl - The section that holds the button for editing the card's title, year and name.
+	 * @param {HTMLElement} elements.editModeEl - The part of the page that holds the Edit Mode toggle.
 	 * @param {HTMLDialogElement} elements.squareDialogEl - The dialog a square opens.
 	 * @param {HTMLTemplateElement} elements.squareTemplateEl - The template holding one empty square.
 	 * @param {HTMLDialogElement} elements.watermarkDialogEl - The dialog that asks before a watermark is removed.
 	 * @param {HTMLElement} elements.watermarkFieldEl - The form field that holds the watermark's box and buttons.
+	 * @param {function(): void} onNewCard - Called each time a card has been made or imported, as it is shown.
 	 */
-	constructor({ backupEl, cardEl, detailsDialogEl, downloadsEl, editEl, squareDialogEl, squareTemplateEl, watermarkDialogEl, watermarkFieldEl }) {
+	constructor({
+		backupEl, cardEl, detailsDialogEl, downloadsEl, editEl, editModeEl, squareDialogEl, squareTemplateEl, watermarkDialogEl, watermarkFieldEl,
+	}, onNewCard) {
 		this.#cardEl = cardEl;
 		this.#editEl = editEl;
+		this.#editModeEl = editModeEl;
 		this.#gridEl = cardEl.querySelector('.bingo-card-grid');
 		this.#hintEl = cardEl.querySelector('.bingo-card-hint');
+		this.#onNewCard = onNewCard;
 		this.#resetDownloads = startDownloadControls(downloadsEl, () => this.#card);
 		this.#resetExport = startCardExport(backupEl, () => this.#card);
 		this.#squareTemplateEl = squareTemplateEl;
@@ -82,13 +91,6 @@ export class CardPanel {
 	}
 
 	/**
-	 * Moves focus to the card's title, so keyboard and screen reader users start from the top of a card just shown.
-	 */
-	focusTitle() {
-		this.#cardEl.querySelector('.bingo-card-title').focus();
-	}
-
-	/**
 	 * Shows the card on show again after the settings have changed: its dates in the chosen format, and whether it is
 	 * locked. Nothing is loaded or saved.
 	 */
@@ -99,6 +101,18 @@ export class CardPanel {
 
 		showCardDates(this.#gridEl, this.#card.squares);
 		this.#showLock();
+	}
+
+	/**
+	 * Turns Edit Mode on or off (FR-54), which shows or hides the controls that edit the card and its squares.
+	 * @param {boolean} isEditMode - True to turn it on.
+	 */
+	setEditMode(isEditMode) {
+		this.#isEditMode = isEditMode;
+
+		if (this.#card) {
+			this.#showLock();
+		}
 	}
 
 	/**
@@ -115,6 +129,22 @@ export class CardPanel {
 		this.#resetExport();
 
 		await Promise.all([this.#showWatermark(card), ...card.squares.map((square, index) => (square.photoId ? this.#showSquare(square, index) : null))]);
+	}
+
+	/**
+	 * Shows a card that has just been made or imported, and moves focus to its title, so keyboard and screen reader users
+	 * start from the top of it.
+	 * @param {import('./card-format.js').Card} card - The card, as it is in storage.
+	 * @returns {Promise<void>} Settles once the photos are showing. It never rejects.
+	 */
+	async showNew(card) {
+		const showing = this.show(card);
+
+		// First, because it can fold away what is above the card, and focus scrolls to where the title is now.
+		this.#onNewCard();
+		// The title is there at once, so focus does not wait for the photos to load.
+		this.#cardEl.querySelector('.bingo-card-title').focus();
+		await showing;
 	}
 
 	/**
@@ -175,12 +205,13 @@ export class CardPanel {
 	#openSquare(index) {
 		const buttonEl = this.#gridEl.children[index].querySelector('.square-button');
 		const square = this.#card.squares[index];
-		const lockedText = this.#isLocked() ? CARD_TEXT.locked(this.#card.year) : null;
+		const isLocked = this.#isLocked();
 
 		// Safari does not focus a button when it is clicked, so the browser would not know where to return focus to.
 		buttonEl.focus();
 		this.#squareDialog.open(square, {
-			lockedText,
+			canEdit: this.#isEditMode && !isLocked,
+			lockedText: isLocked ? CARD_TEXT.locked(this.#card.year) : null,
 			photoLoad: openPhoto(square.photoId),
 			squares: this.#card.squares,
 			squareWidth: buttonEl.clientWidth,
@@ -188,14 +219,15 @@ export class CardPanel {
 	}
 
 	/**
-	 * Shows whether the card on show is locked: the line under its title, and the buttons that change its
-	 * details and watermark.
+	 * Shows whether the card on show is locked: the line under its title, the Edit Mode toggle, and the buttons that
+	 * change its details, which also need Edit Mode, and its watermark, which do not.
 	 */
 	#showLock() {
 		const isLocked = this.#isLocked();
 
 		this.#hintEl.textContent = isLocked ? CARD_TEXT.locked(this.#card.year) : CARD_TEXT.hint;
-		this.#editEl.hidden = isLocked;
+		this.#editModeEl.hidden = isLocked;
+		this.#editEl.hidden = isLocked || !this.#isEditMode;
 		this.#watermark.setLocked(isLocked);
 	}
 

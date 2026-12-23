@@ -10,7 +10,9 @@
 import { expect, test } from '@playwright/test';
 
 import { addExif, buildExif } from '../exif-photo.js';
-import { addPhoto, applyWatermark, choosePhoto, confirmReplace, crossOff, makeFirstCard, openSquare, pressOnSlider, squareDialog, usePhoto } from './card-actions.js';
+import {
+	addPhoto, applyWatermark, choosePhoto, confirmReplace, crossOff, makeFirstCard, openSquare, pressMakeCard, pressOnSlider, squareDialog, usePhoto,
+} from './card-actions.js';
 import { cardSquares, dateBanner, squareButton, squarePhoto } from './card-squares.js';
 import { datedPhoto, heicPhoto, middleColour, stripedImage } from './image-files.js';
 import { press } from './press.js';
@@ -117,7 +119,7 @@ test.describe('crossing off a square', () => {
 		const otherTab = await context.newPage();
 		await otherTab.goto('./');
 		await expect(cardSquares(otherTab)).toHaveCount(25);
-		await press(otherTab.getByRole('button', { name: 'Make card' }));
+		await pressMakeCard(otherTab);
 		await confirmReplace(otherTab);
 		await expect(otherTab.locator('.bingo-card-title')).toBeFocused();
 

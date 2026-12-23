@@ -20,7 +20,13 @@ import { startSquareEdits } from './square-edits.js';
 import { offeredEdits, openingStep } from './square-step.js';
 
 // The button for each edit that offeredEdits can list.
-const EDIT_BUTTONS = { date: '.square-edit-date', move: '.square-move-photo', photo: '.square-edit-photo', undo: '.square-undo' };
+const EDIT_BUTTONS = {
+	date: '.square-edit-date',
+	goal: '.square-edit-goal',
+	move: '.square-move-photo',
+	photo: '.square-edit-photo',
+	undo: '.square-undo',
+};
 
 /**
  * Saves a change to the card. It gives null once it is saved, or an error code from SQUARE_ERRORS.
@@ -95,6 +101,8 @@ export class SquareDialog {
 	 * Opens the dialog for a square.
 	 * @param {import('../card/card-format.js').Square} square - The square.
 	 * @param {object} context - What the dialog needs to know about the square's card.
+	 * @param {boolean} context.canEdit - True to offer the edits: Edit Mode is on (FR-54) and the card is not locked. A
+	 *     square still to do can be marked complete either way.
 	 * @param {string|null} context.lockedText - Why the card is locked, or null when it is not. A locked card's squares
 	 *     still to do show this in place of the ways to mark them.
 	 * @param {Promise<import('../photo/photo-format.js').Photo|null>} context.photoLoad - The square's photo, if it has one.
@@ -102,8 +110,8 @@ export class SquareDialog {
 	 * @param {import('../card/card-format.js').Square[]} context.squares - All the card's squares, in reading order.
 	 * @param {number} context.squareWidth - The square's width on the card, in CSS pixels.
 	 */
-	async open(square, { lockedText, photoLoad, squares, squareWidth }) {
-		const edits = offeredEdits(square, Boolean(lockedText));
+	async open(square, { canEdit, lockedText, photoLoad, squares, squareWidth }) {
+		const edits = offeredEdits(square, canEdit);
 
 		this.#turn += 1;
 		this.#square = square;

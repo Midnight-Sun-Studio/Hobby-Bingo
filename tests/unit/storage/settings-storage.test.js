@@ -11,6 +11,7 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
 import { loadSettings, saveSettings, SETTINGS_STORAGE_KEY } from '../../../src/storage/settings-storage.js';
+import { createBlockedStorage, createFakeStorage } from './fake-storage.js';
 
 const DEFAULTS = { dateFormat: 'locale', formatVersion: 2, theme: 'system', yearEnd: 'lock' };
 const DARK = { ...DEFAULTS, theme: 'dark' };
@@ -54,29 +55,3 @@ describe('settings storage key', () => {
 		assert.match(SETTINGS_STORAGE_KEY, /^hobby-bingo/);
 	});
 });
-
-/**
- * Builds a storage object whose every call throws, like localStorage when the browser blocks site data.
- * @returns {{getItem: Function, setItem: Function}} The blocked storage.
- */
-function createBlockedStorage() {
-	const block = () => {
-		throw new Error('SecurityError: storage is blocked');
-	};
-
-	return { getItem: block, setItem: block };
-}
-
-/**
- * Builds an in-memory stand-in for localStorage.
- * @param {Object<string, string>} [initial] - Items already stored.
- * @returns {{getItem: Function, setItem: Function}} The fake storage.
- */
-function createFakeStorage(initial = {}) {
-	const items = new Map(Object.entries(initial));
-
-	return {
-		getItem: (key) => (items.has(key) ? items.get(key) : null),
-		setItem: (key, value) => items.set(key, String(value)),
-	};
-}

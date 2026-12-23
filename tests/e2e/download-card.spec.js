@@ -11,7 +11,9 @@ import { readFile } from 'node:fs/promises';
 
 import { expect, test } from '@playwright/test';
 
-import { applyWatermark, choosePhoto, confirmReplace, crossOff, makeFirstCard, makerField, openSquare, pressOnSlider, usePhoto } from './card-actions.js';
+import {
+	applyWatermark, choosePhoto, confirmReplace, crossOff, makeFirstCard, makerField, openSquare, pressMakeCard, pressOnSlider, usePhoto,
+} from './card-actions.js';
 import { cardSquares } from './card-squares.js';
 import { downloadName } from './download-name.js';
 import { stripedImage } from './image-files.js';
@@ -155,7 +157,7 @@ test.describe('the messages', () => {
 		await download(page, CARD_BUTTON);
 		await expect(downloads(page).getByRole('status')).toContainText('ready');
 
-		await press(page.getByRole('button', { name: 'Make card' }));
+		await pressMakeCard(page);
 		await confirmReplace(page);
 
 		await expect(downloads(page).getByRole('status')).toBeEmpty();

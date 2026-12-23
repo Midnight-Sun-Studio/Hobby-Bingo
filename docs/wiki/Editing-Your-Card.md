@@ -1,10 +1,24 @@
 A card lasts a whole year, so you may want to change it along the way. You can swap a goal that does not suit you, correct a date, undo a square you marked by mistake, or put a photo on a better square. You do not need to make a new card, and the rest of your card stays as it is.
 
+## Turn on Edit Mode
+
+The buttons for changing your card are hidden until you ask for them, so you cannot change something by accident. Turn on Edit Mode before you follow any of the steps on this page.
+
+1. Under your card, tap or click **Edit Mode**. The switch fills with colour, and **Edit your card** appears under it.
+2. Make your changes.
+3. Tap **Edit Mode** again to hide the buttons when you are done. Your changes are kept.
+
+![The Edit Mode switch under a card, turned on, with the Edit your card section open below it.](images/edit-mode.png)
+
+Hobby Bingo remembers whether Edit Mode is on the next time you open it. You do not need it to mark a square complete, or to open a completed square and look at its photo and date.
+
+The switch shows only when there is a card you can edit, so it is hidden before you make a card and once a card is locked.
+
 ## Change a goal
 
 Use this when a square asks for something you will never build, or when you have a better idea.
 
-1. On your card, tap or click the square.
+1. With **Edit Mode** on, tap or click the square on your card.
 2. Tap **Change goal**.
 3. In **Goal**, choose another goal from the list. To use an idea of your own, choose **Write my own goal** and type it in **Your own goal**.
 4. Tap **Save goal**.
@@ -17,7 +31,7 @@ To change the goal of a completed square, undo the square first.
 
 ## Change the title, year or name
 
-1. Under your card, in **Edit your card**, tap **Edit title, year or name**.
+1. With **Edit Mode** on, find **Edit your card** under your card and tap **Edit title, year or name**. If you cannot see the button, tap the **Edit your card** heading to open the section.
 2. Change what you want to. You can choose this year, next year, or the year the card already has.
 3. Tap **Save changes**.
 
@@ -25,7 +39,7 @@ Your goals, completed squares and watermark stay as they are. To change the wate
 
 ## Change a completed square
 
-Tap a completed square to open it. The buttons under its date let you change it.
+With **Edit Mode** on, tap a completed square to open it. The buttons under its date let you change it.
 
 ![A completed square with its photo and date, and the Change date, Change photo, Move photo, Undo square and Close buttons.](images/edit-completed-square.png)
 
@@ -69,6 +83,7 @@ The square goes back to being unfinished and keeps its goal. If it had a photo, 
 ## Things to know
 
 - Replacing a photo or undoing a photo square deletes the photo from Hobby Bingo for good. If you might want it back, export your card first. See [[Backing Up and Sharing Your Card|Backing-Up-and-Sharing-Your-Card]].
+- **Cannot find a button?** Check that **Edit Mode** is on.
 - **A locked card cannot be edited.** A card locks when its year ends, unless you choose **Keep it editable** in [[Settings|Settings]].
 - If a message says the square has been changed in another tab or window, nothing was saved. Reload the page to see the latest version of your card, then try again.
 - Your changes are saved on this device only, like the rest of your card.

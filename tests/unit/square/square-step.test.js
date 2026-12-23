@@ -18,19 +18,19 @@ const TO_DO = { completedOn: null };
 
 describe('offeredEdits', () => {
 	test('offeredEdits offers every edit for a square with a photo', () => {
-		assert.deepEqual(offeredEdits(PHOTO, false), ['date', 'move', 'photo', 'undo']);
+		assert.deepEqual(offeredEdits(PHOTO, true), ['date', 'move', 'photo', 'undo']);
 	});
 
 	test('offeredEdits does not offer to move a photo that a crossed-off square does not have', () => {
-		assert.deepEqual(offeredEdits(COMPLETED, false), ['date', 'photo', 'undo']);
+		assert.deepEqual(offeredEdits(COMPLETED, true), ['date', 'photo', 'undo']);
 	});
 
-	test('offeredEdits offers nothing for a square still to do, which has nothing to correct', () => {
-		assert.deepEqual(offeredEdits(TO_DO, false), []);
+	test('offeredEdits only offers to change the goal of a square still to do', () => {
+		assert.deepEqual(offeredEdits(TO_DO, true), ['goal']);
 	});
 
-	test('offeredEdits offers nothing on a locked card', () => {
-		assert.deepEqual(offeredEdits(PHOTO, true), []);
+	test('offeredEdits offers nothing when the card cannot be edited, because it is locked or Edit Mode is off', () => {
+		assert.deepEqual([PHOTO, COMPLETED, TO_DO].map((square) => offeredEdits(square, false)), [[], [], []]);
 	});
 });
 

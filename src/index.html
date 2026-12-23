@@ -21,6 +21,7 @@
 	<link rel="stylesheet" href="shell/shell.css">
 	<link rel="stylesheet" href="settings/theme-picker.css">
 	<link rel="stylesheet" href="settings/settings.css">
+	<link rel="stylesheet" href="page-layout/page-layout.css">
 	<link rel="stylesheet" href="card/card.css">
 	<link rel="stylesheet" href="square/square.css">
 	<link rel="stylesheet" href="photo/photo-crop.css">
@@ -96,41 +97,43 @@
 			<p>Tap Share (in newer versions of Safari it is in the ··· menu), then Add to Home Screen. From then on, open Hobby Bingo from its new icon. A card you made here does not move across by itself, so export it first and import it there.</p>
 			<button class="button-secondary home-screen-tip-hide" type="button">Hide this tip</button>
 		</section>
-		<section class="card-maker" aria-labelledby="card-maker-heading">
+		<section class="card-maker collapsible-section" data-section="maker" aria-labelledby="card-maker-heading">
 			<p class="form-error card-open-error" role="alert" hidden>Your saved card could not be opened. Check that your browser allows this site to store data, then reload the page.</p>
-			<h2 class="section-heading" id="card-maker-heading">Make a card</h2>
-			<!-- novalidate swaps the browser's own error bubbles, which look different in every browser, for the app's messages. -->
-			<form class="card-form" novalidate>
-				<div class="form-field">
-					<label class="form-label" for="card-title">Title</label>
-					<input class="form-input" id="card-title" name="title" type="text" value="My Hobby Bingo" autocomplete="off" aria-describedby="card-title-error">
-					<p class="form-error" id="card-title-error" hidden></p>
-				</div>
-				<div class="form-field">
-					<label class="form-label" for="card-year">Year</label>
-					<select class="form-input" id="card-year" name="year" aria-describedby="card-year-error"></select>
-					<p class="form-error" id="card-year-error" hidden></p>
-				</div>
-				<div class="form-field">
-					<label class="form-label" for="card-name">Name or nickname <span class="form-optional">(optional)</span></label>
-					<input class="form-input" id="card-name" name="name" type="text" autocomplete="off" aria-describedby="card-name-error">
-					<p class="form-error" id="card-name-error" hidden></p>
-				</div>
-				<div class="form-field watermark-field">
-					<label class="form-label" for="card-watermark">Watermark image <span class="form-optional">(optional)</span></label>
-					<input class="form-input" id="card-watermark" name="watermark" type="file" aria-describedby="card-watermark-hint card-watermark-error">
-					<p class="form-hint" id="card-watermark-hint">A picture shown faintly behind your goals.</p>
-					<p class="form-error" id="card-watermark-error" hidden></p>
-					<div class="watermark-controls">
-						<button class="button-secondary watermark-clear" type="button" hidden>Clear image</button>
-						<!-- These two change the card on show, so they stay hidden until there is one. -->
-						<button class="button-secondary watermark-apply" type="button" hidden></button>
-						<button class="button-secondary watermark-remove" type="button" hidden>Remove watermark</button>
+			<h2 class="section-heading" id="card-maker-heading"><button class="section-toggle" type="button" aria-expanded="true" aria-controls="card-maker-content">Make a card</button></h2>
+			<div class="section-content" id="card-maker-content">
+				<!-- novalidate swaps the browser's own error bubbles, which look different in every browser, for the app's messages. -->
+				<form class="card-form" novalidate>
+					<div class="form-field">
+						<label class="form-label" for="card-title">Title</label>
+						<input class="form-input" id="card-title" name="title" type="text" value="My Hobby Bingo" autocomplete="off" aria-describedby="card-title-error">
+						<p class="form-error" id="card-title-error" hidden></p>
 					</div>
-				</div>
-				<button class="button-primary" type="submit">Make card</button>
-				<p class="form-error card-save-error" role="alert" hidden></p>
-			</form>
+					<div class="form-field">
+						<label class="form-label" for="card-year">Year</label>
+						<select class="form-input" id="card-year" name="year" aria-describedby="card-year-error"></select>
+						<p class="form-error" id="card-year-error" hidden></p>
+					</div>
+					<div class="form-field">
+						<label class="form-label" for="card-name">Name or nickname <span class="form-optional">(optional)</span></label>
+						<input class="form-input" id="card-name" name="name" type="text" autocomplete="off" aria-describedby="card-name-error">
+						<p class="form-error" id="card-name-error" hidden></p>
+					</div>
+					<div class="form-field watermark-field">
+						<label class="form-label" for="card-watermark">Watermark image <span class="form-optional">(optional)</span></label>
+						<input class="form-input" id="card-watermark" name="watermark" type="file" aria-describedby="card-watermark-hint card-watermark-error">
+						<p class="form-hint" id="card-watermark-hint">A picture shown faintly behind your goals.</p>
+						<p class="form-error" id="card-watermark-error" hidden></p>
+						<div class="watermark-controls">
+							<button class="button-secondary watermark-clear" type="button" hidden>Clear image</button>
+							<!-- These two change the card on show, so they stay hidden until there is one. -->
+							<button class="button-secondary watermark-apply" type="button" hidden></button>
+							<button class="button-secondary watermark-remove" type="button" hidden>Remove watermark</button>
+						</div>
+					</div>
+					<button class="button-primary" type="submit">Make card</button>
+					<p class="form-error card-save-error" role="alert" hidden></p>
+				</form>
+			</div>
 		</section>
 		<section class="bingo-card" aria-labelledby="bingo-card-title" hidden>
 			<!-- tabindex="-1" lets the script move focus here once a card is made, without adding a stop to the Tab order. -->
@@ -143,34 +146,49 @@
 			</div>
 		</section>
 		<!-- Hidden until there is a card, and once the card is locked (FR-46). -->
-		<section class="card-edit" aria-labelledby="card-edit-heading" hidden>
-			<h2 class="section-heading" id="card-edit-heading">Edit your card</h2>
-			<p class="form-hint">Change the title, year or name. To change a goal, or a square you have completed, choose the square on your card.</p>
-			<button class="button-secondary card-details-open" type="button">Edit title, year or name</button>
-		</section>
-		<section class="card-downloads" aria-labelledby="card-downloads-heading" hidden>
-			<h2 class="section-heading" id="card-downloads-heading">Download your card</h2>
-			<p class="form-hint">Save your card as a picture to share or print. The blank card shows your goals with nothing marked.</p>
-			<div class="download-buttons">
-				<button class="button-primary download-card" type="button">Download card</button>
-				<button class="button-secondary download-blank" type="button">Download blank card</button>
+		<div class="edit-mode" hidden>
+			<label class="edit-mode-toggle">
+				<!-- autocomplete="off" stops Firefox putting back the state it had before a reload, over the one the app remembers. -->
+				<input class="edit-mode-input" type="checkbox" role="switch" autocomplete="off" aria-describedby="edit-mode-hint">
+				Edit Mode
+			</label>
+			<p class="form-hint" id="edit-mode-hint">Turn this on to change your card's details, its goals or squares you have completed.</p>
+		</div>
+		<!-- Shown only in Edit Mode (FR-54). -->
+		<section class="card-edit collapsible-section" data-section="edit" aria-labelledby="card-edit-heading" hidden>
+			<h2 class="section-heading" id="card-edit-heading"><button class="section-toggle" type="button" aria-expanded="true" aria-controls="card-edit-content">Edit your card</button></h2>
+			<div class="section-content" id="card-edit-content">
+				<p class="form-hint">Change the title, year or name. To change a goal, or a square you have completed, choose the square on your card.</p>
+				<button class="button-secondary card-details-open" type="button">Edit title, year or name</button>
 			</div>
-			<p class="download-status" role="status"></p>
-			<p class="form-error download-error" role="alert" hidden></p>
 		</section>
-		<section class="card-backup" aria-labelledby="card-backup-heading">
-			<h2 class="section-heading" id="card-backup-heading">Back up or share your card</h2>
-			<p class="form-hint">Export your card and its photos to a card file, to keep a copy safe or send it to a friend. Import a card file to restore your card or open one someone shared with you.</p>
-			<p class="backup-warning">Your card is kept only in this browser, on this device. Clearing your browser's data for this site deletes your card and its photos, and so does closing a private window. Export your card now and then to keep a copy.</p>
-			<div class="backup-buttons">
-				<!-- Hidden until there is a card to export. -->
-				<button class="button-primary backup-export" type="button" hidden>Export card</button>
-				<button class="button-secondary backup-import" type="button">Import card</button>
+		<section class="card-downloads collapsible-section" data-section="downloads" aria-labelledby="card-downloads-heading" hidden>
+			<h2 class="section-heading" id="card-downloads-heading"><button class="section-toggle" type="button" aria-expanded="true" aria-controls="card-downloads-content">Download your card</button></h2>
+			<div class="section-content" id="card-downloads-content">
+				<p class="form-hint">Save your card as a picture to share or print. The blank card shows your goals with nothing marked.</p>
+				<div class="download-buttons">
+					<button class="button-primary download-card" type="button">Download card</button>
+					<button class="button-secondary download-blank" type="button">Download blank card</button>
+				</div>
+				<p class="download-status" role="status"></p>
+				<p class="form-error download-error" role="alert" hidden></p>
 			</div>
-			<!-- The Import card button opens this file box, which stays hidden because browsers each draw it differently. -->
-			<input class="backup-file-input" type="file" accept=".json,application/json" hidden>
-			<p class="backup-status" role="status"></p>
-			<p class="form-error backup-error" role="alert" hidden></p>
+		</section>
+		<section class="card-backup collapsible-section" data-section="backup" aria-labelledby="card-backup-heading">
+			<h2 class="section-heading" id="card-backup-heading"><button class="section-toggle" type="button" aria-expanded="true" aria-controls="card-backup-content">Back up or share your card</button></h2>
+			<div class="section-content" id="card-backup-content">
+				<p class="form-hint">Export your card and its photos to a card file, to keep a copy safe or send it to a friend. Import a card file to restore your card or open one someone shared with you.</p>
+				<p class="backup-warning">Your card is kept only in this browser, on this device. Clearing your browser's data for this site deletes your card and its photos, and so does closing a private window. Export your card now and then to keep a copy.</p>
+				<div class="backup-buttons">
+					<!-- Hidden until there is a card to export. -->
+					<button class="button-primary backup-export" type="button" hidden>Export card</button>
+					<button class="button-secondary backup-import" type="button">Import card</button>
+				</div>
+				<!-- The Import card button opens this file box, which stays hidden because browsers each draw it differently. -->
+				<input class="backup-file-input" type="file" accept=".json,application/json" hidden>
+				<p class="backup-status" role="status"></p>
+				<p class="form-error backup-error" role="alert" hidden></p>
+			</div>
 		</section>
 		<template class="card-square-template">
 			<li class="card-square">

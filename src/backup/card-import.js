@@ -58,10 +58,7 @@ async function importCardFile(file, { cardPanel, opening, replaceDialogEl }) {
 		return { errorCode, isImported: false };
 	}
 
-	const showing = cardPanel.show(card);
-
-	cardPanel.focusTitle();
-	await showing;
+	await cardPanel.showNew(card);
 
 	return { errorCode: null, isImported: true };
 }

@@ -10,7 +10,7 @@
 import { expect, test } from '@playwright/test';
 
 import { DEFAULT_GOALS } from '../../src/card/default-goals.js';
-import { addPhoto, crossOff, makeFirstCard, openSquare, squareDialog } from './card-actions.js';
+import { addPhoto, crossOff, makeFirstCard, openSquare, squareDialog, turnOnEditMode } from './card-actions.js';
 import { cardSquares, dateBanner, squareButton, squarePhoto } from './card-squares.js';
 import { datedPhoto, middleColour, stripedImage } from './image-files.js';
 import { press } from './press.js';
@@ -23,6 +23,7 @@ test.beforeEach(async ({ page }) => {
 	await page.clock.setFixedTime(NOW);
 	await page.goto('./');
 	await makeFirstCard(page);
+	await turnOnEditMode(page);
 });
 
 test.describe('changing a goal', () => {

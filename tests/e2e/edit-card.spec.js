@@ -9,7 +9,7 @@
 
 import { expect, test } from '@playwright/test';
 
-import { crossOff, makeFirstCard } from './card-actions.js';
+import { crossOff, makeFirstCard, turnOnEditMode } from './card-actions.js';
 import { cardSquares, squareButton } from './card-squares.js';
 import { press } from './press.js';
 
@@ -26,6 +26,7 @@ test('there is nothing to edit until a card is made', async ({ page }) => {
 
 test('the title, year and name can be changed, and stay changed after a reload', async ({ page }) => {
 	await makeFirstCard(page);
+	await turnOnEditMode(page);
 	await press(editButton(page));
 
 	await editDialog(page).getByLabel('Title').fill('Tanks');
@@ -43,6 +44,7 @@ test('the title, year and name can be changed, and stay changed after a reload',
 
 test('the dialog starts with the card\'s own details', async ({ page }) => {
 	await makeFirstCard(page);
+	await turnOnEditMode(page);
 
 	await press(editButton(page));
 
@@ -53,6 +55,7 @@ test('the dialog starts with the card\'s own details', async ({ page }) => {
 
 test('editing the details keeps the goals and completed squares', async ({ page }) => {
 	await makeFirstCard(page);
+	await turnOnEditMode(page);
 	await crossOff(page, 3);
 	const goals = await cardSquares(page).locator('.card-square-goal').allTextContents();
 	await press(editButton(page));
@@ -67,6 +70,7 @@ test('editing the details keeps the goals and completed squares', async ({ page 
 
 test('a change to the details records when it was made, and a change to a square does not', async ({ page }) => {
 	await makeFirstCard(page);
+	await turnOnEditMode(page);
 	await page.clock.setFixedTime(new Date('2027-04-01T12:00:00Z'));
 	await press(editButton(page));
 	await editDialog(page).getByLabel('Title').fill('Tanks');
@@ -87,6 +91,7 @@ test('a change to the details records when it was made, and a change to a square
 
 test('an empty title shows a message and changes nothing', async ({ page }) => {
 	await makeFirstCard(page);
+	await turnOnEditMode(page);
 	await press(editButton(page));
 
 	await editDialog(page).getByLabel('Title').fill('');
@@ -99,6 +104,7 @@ test('an empty title shows a message and changes nothing', async ({ page }) => {
 
 test('cancelling changes nothing and returns focus to the button', async ({ page }) => {
 	await makeFirstCard(page);
+	await turnOnEditMode(page);
 	await press(editButton(page));
 
 	await editDialog(page).getByLabel('Title').fill('Tanks');
@@ -110,6 +116,7 @@ test('cancelling changes nothing and returns focus to the button', async ({ page
 
 test('a change that cannot be saved shows a message and keeps the old title', async ({ page }) => {
 	await makeFirstCard(page);
+	await turnOnEditMode(page);
 	await page.evaluate(() => {
 		IDBObjectStore.prototype.put = () => {
 			throw new DOMException('No room', 'QuotaExceededError');

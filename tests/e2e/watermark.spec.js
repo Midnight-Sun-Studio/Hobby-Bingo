@@ -9,7 +9,7 @@
 
 import { expect, test } from '@playwright/test';
 
-import { applyWatermark, confirmReplace, makerField } from './card-actions.js';
+import { applyWatermark, confirmReplace, makerField, openSection, pressMakeCard } from './card-actions.js';
 import { cardSquares } from './card-squares.js';
 import { press } from './press.js';
 import { watchRequests } from './watch-requests.js';
@@ -26,21 +26,21 @@ test.describe('watermark when making a card', () => {
 	});
 
 	test('a card made without an image has no watermark', async ({ page }) => {
-		await makeCard(page);
+		await pressMakeCard(page);
 
 		await expect(watermark(page)).toBeHidden();
 	});
 
 	test('a card made with an image shows it as the watermark', async ({ page }) => {
 		await formImage(page).setInputFiles(await pngFile(page));
-		await makeCard(page);
+		await pressMakeCard(page);
 
 		await expectWatermarkWidth(page, 40);
 	});
 
 	test('the watermark is centred on the grid', async ({ page }) => {
 		await formImage(page).setInputFiles(await pngFile(page));
-		await makeCard(page);
+		await pressMakeCard(page);
 		await expect(watermark(page)).toBeVisible();
 
 		const grid = centreOf(await page.locator('.bingo-card-grid').boundingBox());
@@ -52,7 +52,7 @@ test.describe('watermark when making a card', () => {
 
 	test('the watermark takes up the same space whatever the size of the image', async ({ page }) => {
 		await formImage(page).setInputFiles(await pngFile(page, { height: 20, width: 20 }));
-		await makeCard(page);
+		await pressMakeCard(page);
 		await expectWatermarkWidth(page, 20);
 		const small = await watermark(page).boundingBox();
 
@@ -66,7 +66,7 @@ test.describe('watermark when making a card', () => {
 
 	test('the watermark is drawn over the square but behind its goal', async ({ page }) => {
 		await formImage(page).setInputFiles(await pngFile(page));
-		await makeCard(page);
+		await pressMakeCard(page);
 		await expect(watermark(page)).toBeVisible();
 
 		expect(await layersAtCentreSquare(page)).toEqual(['card-square-goal', 'card-watermark', 'card-square']);
@@ -74,7 +74,7 @@ test.describe('watermark when making a card', () => {
 
 	test('a file that is not an image is refused and no card is made', async ({ page }) => {
 		await formImage(page).setInputFiles(TEXT_FILE);
-		await makeCard(page);
+		await pressMakeCard(page);
 
 		await expect(formImage(page)).toHaveAccessibleDescription(new RegExp(WRONG_TYPE_MESSAGE));
 		await expect(formImage(page)).toBeFocused();
@@ -83,7 +83,7 @@ test.describe('watermark when making a card', () => {
 
 	test('an image that cannot be opened is refused and no card is made', async ({ page }) => {
 		await formImage(page).setInputFiles(DAMAGED_PNG);
-		await makeCard(page);
+		await pressMakeCard(page);
 
 		await expect(formImage(page)).toHaveAccessibleDescription(new RegExp(UNREADABLE_MESSAGE));
 		await expect(page.locator('.bingo-card')).toBeHidden();
@@ -92,7 +92,7 @@ test.describe('watermark when making a card', () => {
 	test('a blank title and a bad image are both reported at once', async ({ page }) => {
 		await makerField(page, 'Title').fill('');
 		await formImage(page).setInputFiles(TEXT_FILE);
-		await makeCard(page);
+		await pressMakeCard(page);
 
 		await expect(page.getByText('Enter a title for your card.')).toBeVisible();
 		await expect(page.getByText(WRONG_TYPE_MESSAGE)).toBeVisible();
@@ -102,7 +102,7 @@ test.describe('watermark when making a card', () => {
 	test('a chosen image can be cleared before the card is made', async ({ page }) => {
 		await formImage(page).setInputFiles(await pngFile(page));
 		await press(page.getByRole('button', { name: 'Clear image' }));
-		await makeCard(page);
+		await pressMakeCard(page);
 
 		await expect(cardSquares(page)).toHaveCount(25);
 		await expect(watermark(page)).toBeHidden();
@@ -110,7 +110,7 @@ test.describe('watermark when making a card', () => {
 
 	test('clearing the image also clears its error', async ({ page }) => {
 		await formImage(page).setInputFiles(TEXT_FILE);
-		await makeCard(page);
+		await pressMakeCard(page);
 		await expect(page.getByText(WRONG_TYPE_MESSAGE)).toBeVisible();
 
 		await press(page.getByRole('button', { name: 'Clear image' }));
@@ -121,7 +121,7 @@ test.describe('watermark when making a card', () => {
 	test('clearing the image leaves the other messages in place', async ({ page }) => {
 		await makerField(page, 'Title').fill('');
 		await formImage(page).setInputFiles(TEXT_FILE);
-		await makeCard(page);
+		await pressMakeCard(page);
 		await expect(page.getByText('Enter a title for your card.')).toBeVisible();
 
 		await press(page.getByRole('button', { name: 'Clear image' }));
@@ -140,15 +140,17 @@ test.describe('watermark when making a card', () => {
 	});
 
 	test('a new card without an image does not keep the last card\'s watermark', async ({ page }) => {
-		await makeCard(page);
+		await pressMakeCard(page);
+		await expect(cardSquares(page)).toHaveCount(25);
 		await applyWatermark(page, 'Add watermark', await pngFile(page));
 		await expect(watermark(page)).toBeVisible();
 
 		await press(watermarkButton(page, 'Clear image'));
-		await makeCard(page);
+		await pressMakeCard(page);
 		await confirmReplace(page);
 
 		await expect(watermark(page)).toBeHidden();
+		await openSection(page, 'Make a card');
 		await expect(watermarkButton(page, 'Add watermark')).toBeVisible();
 	});
 
@@ -156,11 +158,11 @@ test.describe('watermark when making a card', () => {
 		await holdFirstImage(page);
 		await makerField(page, 'Title').fill('First card');
 		await formImage(page).setInputFiles(await pngFile(page));
-		await makeCard(page);
+		await pressMakeCard(page);
 
 		await makerField(page, 'Title').fill('Second card');
 		await press(page.getByRole('button', { name: 'Clear image' }));
-		await makeCard(page);
+		await pressMakeCard(page);
 		await expect(cardTitle(page)).toContainText('Second card');
 		await releaseFirstImage(page);
 
@@ -177,8 +179,10 @@ test.describe('watermark when making a card', () => {
 
 	test('a card made with an image offers Change watermark and Remove watermark', async ({ page }) => {
 		await formImage(page).setInputFiles(await pngFile(page));
-		await makeCard(page);
+		await pressMakeCard(page);
 
+		await expect(cardSquares(page)).toHaveCount(25);
+		await openSection(page, 'Make a card');
 		await expect(watermarkButton(page, 'Change watermark')).toBeVisible();
 		await expect(watermarkButton(page, 'Remove watermark')).toBeVisible();
 		await expect(watermarkButton(page, 'Add watermark')).toBeHidden();
@@ -188,7 +192,7 @@ test.describe('watermark when making a card', () => {
 		const requests = watchRequests(page);
 
 		await formImage(page).setInputFiles(await pngFile(page));
-		await makeCard(page);
+		await pressMakeCard(page);
 		await expect(watermark(page)).toBeVisible();
 
 		expect(requests.map((request) => request.url())).toEqual([]);
@@ -198,8 +202,9 @@ test.describe('watermark when making a card', () => {
 test.describe('watermark on a card already made', () => {
 	test.beforeEach(async ({ page }) => {
 		await page.goto('./');
-		await makeCard(page);
+		await pressMakeCard(page);
 		await expect(cardSquares(page)).toHaveCount(25);
+		await openSection(page, 'Make a card');
 	});
 
 	test('a watermark can be added without changing the squares', async ({ page }) => {
@@ -375,7 +380,7 @@ test.describe('watermark on a card already made', () => {
 
 		await press(watermarkButton(page, 'Clear image'));
 		await makerField(page, 'Title').fill('Second card');
-		await makeCard(page);
+		await pressMakeCard(page);
 		await confirmReplace(page);
 		await expect(cardTitle(page)).toContainText('Second card');
 		await releaseFirstImage(page);
@@ -467,14 +472,6 @@ async function layersAtCentreSquare(page) {
 			.map((el) => el.className)
 			.filter((className) => className.startsWith('card-square') || className === 'card-watermark');
 	});
-}
-
-/**
- * Presses Make card, leaving the form's starting title and year as they are.
- * @param {import('@playwright/test').Page} page - The app page.
- */
-async function makeCard(page) {
-	await press(page.getByRole('button', { name: 'Make card' }));
 }
 
 /**

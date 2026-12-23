@@ -9,7 +9,7 @@
 
 import { expect, test } from '@playwright/test';
 
-import { applyWatermark, confirmReplace, crossOff, makeFirstCard, makerField } from './card-actions.js';
+import { applyWatermark, confirmReplace, crossOff, makeFirstCard, makerField, openSection, pressMakeCard } from './card-actions.js';
 import { cardSquares } from './card-squares.js';
 import { stripedImage } from './image-files.js';
 import { press } from './press.js';
@@ -80,7 +80,7 @@ test.describe('saved card', () => {
 	test('making another card asks before replacing the saved one', async ({ page }) => {
 		await makeFirstCard(page);
 
-		await press(page.getByRole('button', { name: 'Make card' }));
+		await pressMakeCard(page);
 
 		await expect(page.getByRole('dialog', { name: 'Replace your card?' })).toBeVisible();
 	});
@@ -90,8 +90,9 @@ test.describe('saved card', () => {
 		await crossOff(page, 0);
 		const squares = await cardSquares(page).allTextContents();
 
+		await openSection(page, 'Make a card');
 		await makerField(page, 'Title').fill('Another card');
-		await press(page.getByRole('button', { name: 'Make card' }));
+		await pressMakeCard(page);
 		await press(page.getByRole('dialog').getByRole('button', { name: 'Keep card' }));
 
 		await expect(cardSquares(page)).toHaveText(squares);
@@ -101,8 +102,9 @@ test.describe('saved card', () => {
 
 	test('the new card is the one that opens after a reload', async ({ page }) => {
 		await makeFirstCard(page);
+		await openSection(page, 'Make a card');
 		await makerField(page, 'Title').fill('Another card');
-		await press(page.getByRole('button', { name: 'Make card' }));
+		await pressMakeCard(page);
 		await confirmReplace(page);
 		await expect(page.locator('.bingo-card-title')).toContainText('Another card');
 
@@ -114,8 +116,9 @@ test.describe('saved card', () => {
 	test('a mistake in the form is shown before the question is asked', async ({ page }) => {
 		await makeFirstCard(page);
 
+		await openSection(page, 'Make a card');
 		await makerField(page, 'Title').fill('');
-		await press(page.getByRole('button', { name: 'Make card' }));
+		await pressMakeCard(page);
 
 		await expect(page.getByText('Enter a title for your card.')).toBeVisible();
 		await expect(page.getByRole('dialog')).toBeHidden();
@@ -124,7 +127,7 @@ test.describe('saved card', () => {
 	test('a full device shows a clear message and makes no card', async ({ page }) => {
 		await fillDevice(page);
 
-		await press(page.getByRole('button', { name: 'Make card' }));
+		await pressMakeCard(page);
 
 		await expect(page.getByRole('alert')).toContainText('no room left');
 		await expect(page.locator('.bingo-card')).toBeHidden();

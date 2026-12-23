@@ -11,7 +11,7 @@ import { readFile } from 'node:fs/promises';
 
 import { expect, test } from '@playwright/test';
 
-import { applyWatermark, crossOff, makeFirstCard, openSquare, squareDialog } from './card-actions.js';
+import { applyWatermark, crossOff, makeFirstCard, openSection, openSquare, pressMakeCard, squareDialog, turnOnEditMode } from './card-actions.js';
 import { cardSquares, dateBanner, squareButton } from './card-squares.js';
 import { stripedImage } from './image-files.js';
 import { press } from './press.js';
@@ -155,6 +155,9 @@ test.describe('locking a card when its year ends', () => {
 		await page.goto('./');
 		await makeFirstCard(page);
 		await crossOff(page, 3);
+		// Both are remembered, so once the year ends the only thing that can hide the card's controls is the lock.
+		await turnOnEditMode(page);
+		await openSection(page, 'Make a card');
 	});
 
 	test('cards lock when their year ends until another choice is made', async ({ page }) => {
@@ -228,7 +231,7 @@ test.describe('locking a card when its year ends', () => {
 	test('a new card can still be made in place of a locked one', async ({ page }) => {
 		await startNextYear(page);
 
-		await press(page.getByRole('button', { name: 'Make card' }));
+		await pressMakeCard(page);
 		await press(page.getByRole('dialog', { name: 'Replace your card?' }).getByRole('button', { name: 'Replace card' }));
 
 		await expect(page.locator('.bingo-card')).toContainText('Choose a square to mark it complete.');
