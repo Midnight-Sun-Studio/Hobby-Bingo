@@ -85,6 +85,10 @@ to `main`, so never edit the number by hand except as described here.
   Its notes list the Feature and Bug issues (or pull requests, as above)
   merged since the previous release, including docs-only merges. Do not
   create release tags or releases by hand.
+- The app's change log is a copy of the GitHub release notes, written by the
+  deploy into its own copy of `src/change-log/release-history.js`. Never put
+  real releases in that file by hand. An edit to a GitHub release reaches the
+  app with the next version.
 - Merge pull requests with a squash or a merge commit, never a rebase merge.
   A rebase merge adds one commit per change to `main`, which miscounts BUILD
   and stops the deploy from finding the pull request.

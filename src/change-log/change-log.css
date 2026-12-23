@@ -1,0 +1,53 @@
+/*
+ * Hobby Bingo change log: the list of releases in its dialog.
+ * Colours come from theme.css.
+ */
+
+/* The list scrolls by itself, so the heading and the Close button stay on the screen however long it gets. */
+.change-log-list {
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+	/* 12rem is the room the rest of the dialog needs, which matters on a phone held sideways. */
+	max-height: min(60vh, 100vh - 12rem);
+	max-height: min(60dvh, 100dvh - 12rem);
+	overflow-y: auto;
+	padding: 0.75rem;
+	border: 0.0625rem solid var(--colour-border);
+	border-radius: 0.5rem;
+}
+
+.change-log-release {
+	overflow-wrap: anywhere;
+}
+
+.change-log-release + .change-log-release {
+	padding-top: 1rem;
+	border-top: 0.0625rem solid var(--colour-border);
+}
+
+.change-log-version {
+	font-size: 1rem;
+}
+
+.change-log-date {
+	color: var(--colour-text-muted);
+	font-size: 0.875rem;
+}
+
+.change-log-current {
+	color: var(--colour-accent);
+	font-size: 0.875rem;
+	font-weight: 600;
+}
+
+.change-log-items {
+	margin: 0.25rem 0 0;
+	padding-left: 1.25rem;
+}
+
+/* Notes that are not a list keep their own line breaks. */
+.change-log-text {
+	margin-top: 0.25rem;
+	white-space: pre-line;
+}

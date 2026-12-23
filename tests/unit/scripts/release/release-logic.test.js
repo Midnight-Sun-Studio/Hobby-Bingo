@@ -12,15 +12,18 @@ import { describe, test } from 'node:test';
 
 import {
 	buildCommitQuery,
+	buildReleaseHistory,
 	buildReleaseNotes,
 	chooseIssueNumber,
 	findMergedPullRequest,
 	formatVersion,
 	readMajorVersion,
 	splitIntoBatches,
+	stampReleaseHistory,
 	stampVersion,
 } from '../../../../scripts/release/release-logic.js';
 
+const HISTORY_SOURCE = "// header\nexport const RELEASE_HISTORY = Object.freeze([\n\t{ version: '2.0.0' },\n]);\n";
 const OID_A = 'a'.repeat(40);
 const OID_B = 'b'.repeat(40);
 const VERSION_SOURCE = "export const APP_VERSION = '1.0.0';\n";
@@ -61,6 +64,54 @@ describe('buildCommitQuery', () => {
 
 	test('throws when there are no commits to ask about', () => {
 		assert.throws(() => buildCommitQuery([]), RangeError);
+	});
+});
+
+describe('buildReleaseHistory', () => {
+	test('gives each release its version, the day it was published and its notes', () => {
+		const history = buildReleaseHistory([release('v1.4.83', '2026-12-14T01:01:11Z', '- #83 Show the version\n')]);
+
+		assert.deepEqual(history, [{ date: '2026-12-14', notes: '- #83 Show the version\n', version: '1.4.83' }]);
+	});
+
+	test('lists the newest release first, whatever order GitHub gives them in', () => {
+		const history = buildReleaseHistory([
+			release('v1.9.32', '2026-12-17T07:40:17Z'),
+			release('v1.10.36', '2026-12-17T14:38:15Z'),
+			release('v1.4.83', '2026-12-14T01:01:11Z'),
+		]);
+
+		assert.deepEqual(history.map(({ version }) => version), ['1.10.36', '1.9.32', '1.4.83']);
+	});
+
+	test('adds the version being deployed, which has no GitHub release yet', () => {
+		const history = buildReleaseHistory(
+			[release('v1.4.83', '2026-12-14T01:01:11Z')],
+			release('v1.5.13', '2026-12-15T06:10:14.123Z'),
+		);
+
+		assert.deepEqual(history.map(({ version }) => version), ['1.5.13', '1.4.83']);
+	});
+
+	test('lists the version being deployed once when GitHub has a release for it already', () => {
+		const history = buildReleaseHistory(
+			[release('v1.5.13', '2026-12-15T06:10:14Z', 'old notes')],
+			release('v1.5.13', '2026-12-15T07:00:00.000Z', 'new notes'),
+		);
+
+		assert.deepEqual(history.map(({ notes }) => notes), ['new notes']);
+	});
+
+	test('leaves out draft releases, which are not published', () => {
+		const draft = { ...release('v1.5.13', null), isDraft: true };
+
+		assert.deepEqual(buildReleaseHistory([draft]), []);
+	});
+
+	test('gives a release that has no notes an empty text', () => {
+		const [entry] = buildReleaseHistory([release('v1.4.83', '2026-12-14T01:01:11Z', null)]);
+
+		assert.equal(entry.notes, '');
 	});
 });
 
@@ -230,6 +281,27 @@ describe('splitIntoBatches', () => {
 	});
 });
 
+describe('stampReleaseHistory', () => {
+	test('replaces the placeholder with the history and keeps the rest of the file', () => {
+		const stamped = stampReleaseHistory(HISTORY_SOURCE, [{ version: '1.4.83' }]);
+
+		assert.equal(stamped, '// header\nexport const RELEASE_HISTORY = Object.freeze([\n\t{\n\t\t"version": "1.4.83"\n\t}\n]);\n');
+	});
+
+	test('writes notes that hold quotes, line breaks and replacement patterns exactly as they are', async () => {
+		const notes = '- #1 Say "hi" and \'bye\' `${x}` \\ $1 $& $\'\r\n- #2 ]); */ </script>\u2028\n';
+
+		const stamped = stampReleaseHistory(HISTORY_SOURCE, [{ notes }]);
+		const { RELEASE_HISTORY } = await import(`data:text/javascript,${encodeURIComponent(stamped)}`);
+
+		assert.deepEqual(RELEASE_HISTORY, [{ notes }]);
+	});
+
+	test('throws when the file has no history to replace', () => {
+		assert.throws(() => stampReleaseHistory('export const HISTORY = [];', []), /RELEASE_HISTORY/);
+	});
+});
+
 describe('stampVersion', () => {
 	test('replaces the version in the version file and keeps the rest', () => {
 		const source = `// header\n${VERSION_SOURCE}// footer\n`;
@@ -267,4 +339,15 @@ function pullRequest(number, issues = []) {
 		number,
 		title: `Pull request ${number}`,
 	};
+}
+
+/**
+ * Builds a release in the shape the deploy reads from GitHub.
+ * @param {string} tag - The release's tag.
+ * @param {string|null} publishedAt - When it was published, or null for a draft.
+ * @param {string|null} [notes] - Its notes, or null when it has none.
+ * @returns {object} The release.
+ */
+function release(tag, publishedAt, notes = '- #1 A change\n') {
+	return { isDraft: false, notes, publishedAt, tag };
 }

@@ -1,29 +1,6 @@
 /*
- * Hobby Bingo privacy notice: the footer button that opens it and the dialog that holds it.
- * Colours come from theme.css.
+ * Hobby Bingo privacy notice: the dialog that holds it. The footer button that opens it is styled in shell.css.
  */
-
-/*
- * The footer button opens a dialog, so it is a button, but it sits among the footer's links and looks like one of them:
- * underlined, in the accent colour and as tall as a button, so it is easy to tap.
- */
-.app-footer-button {
-	vertical-align: top;
-	display: inline-flex;
-	align-items: center;
-	min-height: 2.75rem;
-	padding: 0;
-	border: 0;
-	background: none;
-	color: var(--colour-accent);
-	font: inherit;
-	text-decoration: underline;
-	cursor: pointer;
-}
-
-.app-footer-button:hover {
-	color: var(--colour-accent-hover);
-}
 
 .privacy-heading {
 	font-size: 1rem;

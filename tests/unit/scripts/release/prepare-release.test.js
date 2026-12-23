@@ -2,7 +2,7 @@
  * Copyright (c) 2026 Midnight Sun Studio
  *
  * File:        prepare-release.test.js
- * Description: Unit tests for the deploy step that stamps the version and writes the release notes, with git and GitHub faked.
+ * Description: Unit tests for the deploy step that stamps the version and writes the release notes and history, with git and GitHub faked.
  *
  * This file is part of Hobby Bingo.
  */
@@ -13,8 +13,13 @@ import { describe, test } from 'node:test';
 import { prepareRelease } from '../../../../scripts/release/prepare-release.js';
 
 const DEPLOYED_SHA = 'd'.repeat(40);
+const HISTORY_FILE = 'src/change-log/release-history.js';
+const HISTORY_SOURCE = 'export const RELEASE_HISTORY = Object.freeze([\n]);\n';
 const NOTES_PATH = 'notes.md';
+const NOW = new Date('2026-12-14T01:00:00Z');
 const OLDER_SHA = 'c'.repeat(40);
+const PREVIOUS_RELEASE = { isDraft: false, notes: '- #80 Use the custom domain\n', publishedAt: '2026-12-13T09:00:00Z', tag: 'v1.3.80' };
+const RELEASED = { isDraft: false, notes: '- #83 Edited on GitHub\n', publishedAt: '2026-12-14T01:01:11Z', tag: 'v1.4.83' };
 const REPOSITORY = 'Midnight-Sun-Studio/Hobby-Bingo';
 const SERVICE_WORKER_FILE = 'src/service-worker.js';
 const SERVICE_WORKER_SOURCE = "const APP_VERSION = '1.0.0';\n";
@@ -50,7 +55,7 @@ describe('prepareRelease', () => {
 
 	test('passes the repository owner and name to GitHub as variables', () => {
 		const { calls } = runPrepareRelease();
-		const graphQlCall = calls.find((call) => call[0] === 'gh');
+		const [graphQlCall] = graphQlCalls(calls);
 
 		assert.ok(graphQlCall.includes('owner=Midnight-Sun-Studio'));
 		assert.ok(graphQlCall.includes('name=Hobby-Bingo'));
@@ -92,28 +97,68 @@ describe('prepareRelease', () => {
 		const commits = Array.from({ length: 120 }, (_, index) => index.toString(16).padStart(40, '0'));
 
 		const { calls } = runPrepareRelease({ commitsSincePrevious: [...commits, DEPLOYED_SHA] });
-		const notesQueries = calls.filter((call) => call[0] === 'gh').slice(1);
+		const notesQueries = graphQlCalls(calls).slice(1);
 
 		assert.equal(notesQueries.length, 3);
 	});
 
 	test('makes no new release when the tag already exists, as on a re-run', () => {
-		const { files, result } = runPrepareRelease({ existingTags: ['v1.4.83'] });
+		const { files, result } = runPrepareRelease(alreadyReleased());
 
 		assert.equal(result.isNewRelease, false);
 		assert.equal(files.has(NOTES_PATH), false);
 	});
 
 	test('does not ask GitHub for release notes when the tag already exists', () => {
-		const { calls } = runPrepareRelease({ existingTags: ['v1.4.83'] });
+		const { calls } = runPrepareRelease(alreadyReleased());
 
-		assert.equal(calls.filter((call) => call[0] === 'gh').length, 1);
+		assert.equal(graphQlCalls(calls).length, 1);
 	});
 
 	test('still stamps the version when the tag already exists', () => {
-		const { files } = runPrepareRelease({ existingTags: ['v1.4.83'] });
+		const { files } = runPrepareRelease(alreadyReleased());
 
 		assert.equal(files.get(VERSION_FILE), "export const APP_VERSION = '1.4.83';\n");
+	});
+
+	test('writes the release history with the new version, its notes and today\'s date above the GitHub releases', () => {
+		const { files } = runPrepareRelease();
+
+		assert.deepEqual(writtenHistory(files), [
+			{ date: '2026-12-14', notes: '- #81 [Chore] Serve from the root\n- #83 Show the version\n', version: '1.4.83' },
+			{ date: '2026-12-13', notes: '- #80 Use the custom domain\n', version: '1.3.80' },
+		]);
+	});
+
+	test('reads every page of the repository\'s releases', () => {
+		const { calls } = runPrepareRelease();
+		const releasesCall = calls.find((call) => call.some((arg) => arg.includes('/releases')));
+
+		assert.ok(releasesCall.includes(`repos/${REPOSITORY}/releases?per_page=100`));
+		assert.ok(releasesCall.includes('--paginate'));
+	});
+
+	test('writes the release history from GitHub alone when the version is already released, as on a re-run', () => {
+		const { files } = runPrepareRelease(alreadyReleased());
+
+		assert.deepEqual(writtenHistory(files), [
+			{ date: '2026-12-14', notes: '- #83 Edited on GitHub\n', version: '1.4.83' },
+			{ date: '2026-12-13', notes: '- #80 Use the custom domain\n', version: '1.3.80' },
+		]);
+	});
+
+	test('writes the release history when there is no earlier release', () => {
+		const { files } = runPrepareRelease({ previousTag: null, releases: [] });
+
+		assert.deepEqual(writtenHistory(files).map(({ version }) => version), ['1.4.83']);
+	});
+
+	test('throws when the GitHub releases cannot be read, so an incomplete history is never published', () => {
+		assert.throws(() => runPrepareRelease({ releases: null }), /HTTP 502/);
+	});
+
+	test('throws when the version has a tag but no GitHub release, so the history never leaves it out', () => {
+		assert.throws(() => runPrepareRelease({ existingTags: ['v1.4.83'] }), /v1\.4\.83 has no published GitHub release/);
 	});
 
 	test('throws when the last merge that changed the app did not come from a pull request', () => {
@@ -136,6 +181,14 @@ describe('prepareRelease', () => {
 });
 
 /**
+ * Describes a repository whose deployed version has been released, as when a deploy is re-run.
+ * @returns {object} Options for fakeRepository.
+ */
+function alreadyReleased() {
+	return { existingTags: ['v1.4.83'], releases: [RELEASED, PREVIOUS_RELEASE] };
+}
+
+/**
  * Answers a batched commit query with the fake pull requests.
  * @param {string[]} args - The gh api graphql arguments.
  * @param {Object<string, object|null>} pullRequests - The merged pull request for each commit.
@@ -154,6 +207,20 @@ function answerGraphQl(args, pullRequests) {
 	}
 
 	return JSON.stringify({ data: { repository } });
+}
+
+/**
+ * Answers the request for the repository's releases, one JSON object per line as gh prints them.
+ * @param {object[]|null} releases - The releases, or null when GitHub cannot be reached.
+ * @returns {string} What gh prints.
+ * @throws {Error} If releases is null, as when gh fails.
+ */
+function answerReleases(releases) {
+	if (!releases) {
+		throw new Error('gh: HTTP 502');
+	}
+
+	return releases.map((release) => `${JSON.stringify(release)}\n`).join('');
 }
 
 /**
@@ -186,6 +253,7 @@ function defaultPullRequests() {
  * @param {string[]} [options.existingTags] - Tags that already exist.
  * @param {string|null} [options.previousTag] - The nearest earlier release tag, or null when there is none.
  * @param {Object<string, object|null>} [options.pullRequests] - The merged pull request for each commit.
+ * @param {object[]|null} [options.releases] - The GitHub releases, or null when they cannot be read.
  * @returns {{calls: string[][], run: function(string, string[]): string}} The calls made and the fake command runner.
  */
 function fakeRepository({
@@ -194,6 +262,7 @@ function fakeRepository({
 	existingTags = [],
 	previousTag = 'v1.3.80',
 	pullRequests = defaultPullRequests(),
+	releases = [PREVIOUS_RELEASE],
 } = {}) {
 	const calls = [];
 	const answers = {
@@ -213,7 +282,7 @@ function fakeRepository({
 			return `${commitsSincePrevious.join('\n')}\n`;
 		},
 		'git tag': (args) => (existingTags.includes(args.at(-1)) ? `${args.at(-1)}\n` : ''),
-		'gh api': (args) => answerGraphQl(args, pullRequests),
+		'gh api': (args) => (args[1] === 'graphql' ? answerGraphQl(args, pullRequests) : answerReleases(releases)),
 	};
 
 	return {
@@ -226,6 +295,15 @@ function fakeRepository({
 }
 
 /**
+ * Picks out the pull request questions among the commands that were run.
+ * @param {string[][]} calls - Every command, with its arguments.
+ * @returns {string[][]} The GraphQL requests to GitHub.
+ */
+function graphQlCalls(calls) {
+	return calls.filter(([command, , target]) => command === 'gh' && target === 'graphql');
+}
+
+/**
  * Runs prepareRelease against a fake repository and an in-memory file system.
  * @param {object} [repositoryOptions] - Options for fakeRepository.
  * @param {object} [env] - The environment to pass, when a test needs other values than the defaults.
@@ -233,14 +311,24 @@ function fakeRepository({
  */
 function runPrepareRelease(repositoryOptions, env = { GITHUB_REPOSITORY: REPOSITORY, GITHUB_SHA: DEPLOYED_SHA }) {
 	const { calls, run } = fakeRepository(repositoryOptions);
-	const files = new Map([[SERVICE_WORKER_FILE, SERVICE_WORKER_SOURCE], [VERSION_FILE, VERSION_SOURCE]]);
+	const files = new Map([[HISTORY_FILE, HISTORY_SOURCE], [SERVICE_WORKER_FILE, SERVICE_WORKER_SOURCE], [VERSION_FILE, VERSION_SOURCE]]);
 	const result = prepareRelease({
 		env,
 		notesPath: NOTES_PATH,
+		now: NOW,
 		readText: (path) => files.get(path),
 		run,
 		writeText: (path, text) => files.set(path, text),
 	});
 
 	return { calls, files, result };
+}
+
+/**
+ * Reads the release history that was written into its file.
+ * @param {Map<string, string>} files - The files after the run.
+ * @returns {object[]} The releases, in the order they were written.
+ */
+function writtenHistory(files) {
+	return JSON.parse(/Object\.freeze\((\[[\s\S]*\])\);/.exec(files.get(HISTORY_FILE))[1]);
 }

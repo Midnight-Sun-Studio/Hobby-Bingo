@@ -63,7 +63,7 @@ Everything works offline: making a card, crossing off squares, adding and croppi
 
 Hobby Bingo updates itself. When you open it online, it shows the version it already has and fetches any new one in the background. The new version shows the next time you open Hobby Bingo or reload the page.
 
-An update does not change or delete your cards, photos or settings.
+An update does not change or delete your cards, photos or settings. To see what is new, press **Change log** at the bottom of the page. See [[Getting Started|Getting-Started]].
 
 To check, look for the version number at the bottom of the page. If it is older than you expect, reload the page while you are online, wait a few seconds, then reload it again.
 

@@ -29,6 +29,7 @@
 	<link rel="stylesheet" href="backup/backup.css">
 	<link rel="stylesheet" href="install/home-screen.css">
 	<link rel="stylesheet" href="privacy/privacy.css">
+	<link rel="stylesheet" href="change-log/change-log.css">
 	<script type="module" src="app.js"></script>
 </head>
 <body>
@@ -395,6 +396,25 @@
 				</div>
 			</div>
 		</dialog>
+		<dialog class="app-dialog change-log-dialog" aria-labelledby="change-log-heading">
+			<div class="app-dialog-content">
+				<h2 class="section-heading" id="change-log-heading">Change log</h2>
+				<!-- tabindex="0" lets the keyboard scroll the list in Safari, which does not add scrolling areas to the Tab order itself. -->
+				<div class="change-log-list" role="region" aria-labelledby="change-log-heading" tabindex="0"></div>
+				<div class="app-dialog-buttons">
+					<button class="button-primary change-log-close" type="button">Close</button>
+				</div>
+			</div>
+		</dialog>
+		<template class="change-log-release-template">
+			<article class="change-log-release">
+				<h3 class="change-log-version">Version <span class="change-log-version-number"></span></h3>
+				<p class="change-log-current" hidden>The version you are using</p>
+				<p><time class="change-log-date"></time></p>
+				<ul class="change-log-items"></ul>
+				<p class="change-log-text"></p>
+			</article>
+		</template>
 	</main>
 	<footer class="app-footer">
 		<p>Your cards, photos and settings stay on this device.</p>
@@ -402,7 +422,10 @@
 		<p><button class="app-footer-button privacy-open" type="button">Privacy notice</button></p>
 		<p><a class="app-footer-link" href="https://github.com/Midnight-Sun-Studio/Hobby-Bingo/wiki" target="_blank" rel="noopener noreferrer">User guide on the GitHub wiki (opens in a new tab)</a></p>
 		<p><a class="app-footer-link" href="https://github.com/Midnight-Sun-Studio/Hobby-Bingo/issues/new?template=bug-report.yml" target="_blank" rel="noopener noreferrer">Report a problem on GitHub (opens in a new tab)</a></p>
-		<p class="app-version">Version <span class="app-version-number"></span></p>
+		<div class="app-footer-version">
+			<p class="app-version">Version <span class="app-version-number"></span></p>
+			<button class="app-footer-button change-log-open" type="button">Change log</button>
+		</div>
 	</footer>
 </body>
 </html>
