@@ -9,8 +9,21 @@
 
 import { expect } from '@playwright/test';
 
-import { cardSquares } from './card-squares.js';
+import { cardSquares, squarePhoto } from './card-squares.js';
 import { press } from './press.js';
+
+/**
+ * Adds a photo to a square without changing the crop, and waits for it to show.
+ * @param {import('@playwright/test').Page} page - The app page, showing a card.
+ * @param {number} index - The square's place, counting from 0 in reading order.
+ * @param {{buffer: Buffer, mimeType: string, name: string}} file - The photo.
+ */
+export async function addPhoto(page, index, file) {
+	await openSquare(page, index);
+	await choosePhoto(page, file);
+	await usePhoto(page);
+	await expect(squarePhoto(page, index)).toBeVisible();
+}
 
 /**
  * Chooses an image in the form's Watermark image box and puts it on the card on show.
@@ -52,6 +65,16 @@ export async function crossOff(page, index) {
 	await openSquare(page, index);
 	await press(squareDialog(page).getByRole('button', { name: 'Cross off' }));
 	await expect(squareDialog(page)).toBeHidden();
+}
+
+/**
+ * Finds a field of the Make a card form. The dialog that edits a card has fields with the same labels.
+ * @param {import('@playwright/test').Page} page - The app page.
+ * @param {string} label - The field's label.
+ * @returns {import('@playwright/test').Locator} The field.
+ */
+export function makerField(page, label) {
+	return page.locator('.card-form').getByLabel(label);
 }
 
 /**

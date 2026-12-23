@@ -10,7 +10,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { CARD_FORMAT_VERSION, createCard, isValidCard, latestCard, listPhotoIds, stampChangedSquares, withCompletedSquare, withoutMarks, withWatermark } from '../../../src/card/card-format.js';
+import { CARD_FORMAT_VERSION, createCard, isValidCard, latestCard, listPhotoIds, stampChangedDetails, stampChangedSquares, withCompletedSquare, withDetails, withoutMarks, withWatermark } from '../../../src/card/card-format.js';
 
 const EARLIER = '2027-01-02T10:00:00.000Z';
 const NOW = new Date('2027-03-04T05:06:07.000Z');
@@ -210,6 +210,47 @@ describe('listPhotoIds', () => {
 	});
 });
 
+describe('stampChangedDetails', () => {
+	const saved = validCard({ detailsUpdatedAt: EARLIER, name: 'Pile of shame', title: 'My Models', watermarkPhotoId: 'w1', year: 2027 });
+
+	test('stampChangedDetails stamps a card that has not been saved before', () => {
+		assert.equal(stampChangedDetails(validCard({ title: 'My Models' }), null, NOW).detailsUpdatedAt, NOW.toISOString());
+	});
+
+	for (const [field, value] of Object.entries({ name: 'Tanks', title: 'Tanks', watermarkPhotoId: 'w2', year: 2028 })) {
+		test(`stampChangedDetails stamps a card whose ${field} changed`, () => {
+			assert.equal(stampChangedDetails({ ...saved, [field]: value }, saved, NOW).detailsUpdatedAt, NOW.toISOString());
+		});
+	}
+
+	test('stampChangedDetails stamps a card whose name was taken off', () => {
+		const { name, ...unnamed } = saved;
+
+		assert.equal(name, 'Pile of shame');
+		assert.equal(stampChangedDetails(unnamed, saved, NOW).detailsUpdatedAt, NOW.toISOString());
+	});
+
+	test('stampChangedDetails keeps the time when only a square changed', () => {
+		const card = { ...saved, squares: [{ goal: 'Terrain Piece', id: 's1' }] };
+
+		assert.equal(stampChangedDetails(card, saved, NOW).detailsUpdatedAt, EARLIER);
+	});
+
+	test('stampChangedDetails gives no time to an older card whose details have not changed', () => {
+		const older = validCard({ title: 'My Models', year: 2027 });
+
+		assert.deepEqual(stampChangedDetails({ ...older, watermarkPhotoId: null }, older, NOW), { ...older, watermarkPhotoId: null });
+	});
+
+	test('stampChangedDetails leaves the card it was given unchanged', () => {
+		const card = { ...saved, title: 'Tanks' };
+
+		stampChangedDetails(card, saved, NOW);
+
+		assert.equal(card.detailsUpdatedAt, EARLIER);
+	});
+});
+
 describe('stampChangedSquares', () => {
 	test('stampChangedSquares stamps every square of a card that has not been saved before', () => {
 		const card = validCard({ squares: [{ id: 's1', updatedAt: null }, { id: 's2', updatedAt: null }] });
@@ -282,6 +323,26 @@ describe('withoutMarks', () => {
 		withoutMarks(card);
 
 		assert.equal(card.squares[0].completedOn, '2027-03-10');
+	});
+});
+
+describe('withDetails', () => {
+	test('withDetails changes the title, year and name, and leaves the rest of the card as it was', () => {
+		const card = validCard({ name: 'Old name', squares: [{ goal: 'Terrain Piece', id: 's1' }], title: 'Old title', watermarkPhotoId: 'w1', year: 2026 });
+
+		assert.deepEqual(withDetails(card, { name: 'New name', title: 'New title', year: 2027 }), { ...card, name: 'New name', title: 'New title', year: 2027 });
+	});
+
+	test('withDetails takes the name off a card when none is given', () => {
+		assert.equal('name' in withDetails(validCard({ name: 'Old name' }), { title: 'New title', year: 2027 }), false);
+	});
+
+	test('withDetails leaves the card it was given unchanged', () => {
+		const card = validCard({ title: 'Old title' });
+
+		withDetails(card, { title: 'New title', year: 2027 });
+
+		assert.equal(card.title, 'Old title');
 	});
 });
 

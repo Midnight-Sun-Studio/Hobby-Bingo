@@ -14,9 +14,10 @@ import { SquareDialog } from '../square/square-dialog.js';
 import { loadSettings } from '../storage/settings-storage.js';
 import { CARD_TEXT } from '../strings/en.js';
 import { startWatermarkControls } from '../watermark/watermark-controls.js';
-import { withCompletedSquare, withWatermark } from './card-format.js';
+import { startDetailsEditor } from './card-details-editor.js';
+import { withDetails, withWatermark } from './card-format.js';
 import { openPhoto, saveCardChange } from './card-saver.js';
-import { showCard, showCardDates, showSquare } from './card-view.js';
+import { showCard, showCardDates, showCardDetails, showSquare } from './card-view.js';
 
 /**
  * The card on show. Every change is saved before it is shown, so what is on screen is always what is stored.
@@ -24,6 +25,7 @@ import { showCard, showCardDates, showSquare } from './card-view.js';
 export class CardPanel {
 	#card = null;
 	#cardEl;
+	#editEl;
 	#gridEl;
 	#hintEl;
 	#resetDownloads;
@@ -37,21 +39,26 @@ export class CardPanel {
 	 * @param {object} elements - The page elements the card uses.
 	 * @param {HTMLElement} elements.backupEl - The section that holds the Export card button.
 	 * @param {HTMLElement} elements.cardEl - The section that shows the card.
+	 * @param {HTMLDialogElement} elements.detailsDialogEl - The dialog that edits the card's title, year and name.
 	 * @param {HTMLElement} elements.downloadsEl - The section that holds the download buttons.
+	 * @param {HTMLElement} elements.editEl - The section that holds the button for editing the card's title, year and name.
 	 * @param {HTMLDialogElement} elements.squareDialogEl - The dialog a square opens.
 	 * @param {HTMLTemplateElement} elements.squareTemplateEl - The template holding one empty square.
 	 * @param {HTMLDialogElement} elements.watermarkDialogEl - The dialog that asks before a watermark is removed.
 	 * @param {HTMLElement} elements.watermarkFieldEl - The form field that holds the watermark's box and buttons.
 	 */
-	constructor({ backupEl, cardEl, downloadsEl, squareDialogEl, squareTemplateEl, watermarkDialogEl, watermarkFieldEl }) {
+	constructor({ backupEl, cardEl, detailsDialogEl, downloadsEl, editEl, squareDialogEl, squareTemplateEl, watermarkDialogEl, watermarkFieldEl }) {
 		this.#cardEl = cardEl;
+		this.#editEl = editEl;
 		this.#gridEl = cardEl.querySelector('.bingo-card-grid');
 		this.#hintEl = cardEl.querySelector('.bingo-card-hint');
 		this.#resetDownloads = startDownloadControls(downloadsEl, () => this.#card);
 		this.#resetExport = startCardExport(backupEl, () => this.#card);
 		this.#squareTemplateEl = squareTemplateEl;
-		this.#squareDialog = new SquareDialog(squareDialogEl, (squareId, { completedOn, photo }) =>
-			this.#change((card) => withCompletedSquare(card, squareId, { completedOn, photoId: photo?.id }), photo));
+		this.#squareDialog = new SquareDialog(squareDialogEl, (changeCard, photo) => this.#change(changeCard, photo));
+		startDetailsEditor({ buttonEl: editEl.querySelector('.card-details-open'), dialogEl: detailsDialogEl }, () => this.#card, (details) =>
+			this.#change((card) => withDetails(card, details), null));
+
 		const watermarkEls = { dialogEl: watermarkDialogEl, fieldEl: watermarkFieldEl, imageEl: cardEl.querySelector('.card-watermark') };
 
 		this.#watermark = startWatermarkControls(watermarkEls, (photo) =>
@@ -107,12 +114,12 @@ export class CardPanel {
 		this.#resetDownloads();
 		this.#resetExport();
 
-		await Promise.all([this.#showWatermark(card), ...card.squares.map((square, index) => this.#showPhoto(square, index))]);
+		await Promise.all([this.#showWatermark(card), ...card.squares.map((square, index) => (square.photoId ? this.#showSquare(square, index) : null))]);
 	}
 
 	/**
-	 * Saves a change to the card on show, then shows every square that is different, including any that were marked in
-	 * another tab.
+	 * Saves a change to the card on show, then shows its title and name, and every square that is different, including
+	 * any that were changed in another tab.
 	 * @param {function(import('./card-format.js').Card): import('./card-format.js').Card} changeCard - Gives the changed card.
 	 * @param {import('../photo/photo-format.js').Photo|null} photo - A new photo the change uses, or null.
 	 * @returns {Promise<string|null>} An error code, or null once the change is saved and showing.
@@ -138,17 +145,16 @@ export class CardPanel {
 		const oldSquares = this.#card.squares;
 
 		this.#card = card;
+		showCardDetails(this.#cardEl, card);
+		// A different year can lock or unlock the card.
+		this.#showLock();
 		this.#resetDownloads();
 		this.#resetExport();
 		await Promise.all(card.squares.map((square, index) => {
-			const { completedOn, photoId } = oldSquares[index];
+			const { completedOn, goal, photoId } = oldSquares[index];
+			const isShown = square.completedOn === completedOn && square.goal === goal && square.photoId === photoId;
 
-			if (square.completedOn === completedOn && square.photoId === photoId) {
-				return null;
-			}
-
-			showSquare(this.#gridEl.children[index], square);
-			return this.#showPhoto(square, index);
+			return isShown ? null : this.#showSquare(square, index);
 		}));
 
 		return null;
@@ -173,32 +179,40 @@ export class CardPanel {
 
 		// Safari does not focus a button when it is clicked, so the browser would not know where to return focus to.
 		buttonEl.focus();
-		this.#squareDialog.open(square, openPhoto(square.photoId), buttonEl.clientWidth, lockedText);
+		this.#squareDialog.open(square, {
+			lockedText,
+			photoLoad: openPhoto(square.photoId),
+			squares: this.#card.squares,
+			squareWidth: buttonEl.clientWidth,
+		});
 	}
 
 	/**
-	 * Shows whether the card on show is locked: the line under its title, and the buttons that change its watermark.
+	 * Shows whether the card on show is locked: the line under its title, and the buttons that change its
+	 * details and watermark.
 	 */
 	#showLock() {
 		const isLocked = this.#isLocked();
 
 		this.#hintEl.textContent = isLocked ? CARD_TEXT.locked(this.#card.year) : CARD_TEXT.hint;
+		this.#editEl.hidden = isLocked;
 		this.#watermark.setLocked(isLocked);
 	}
 
 	/**
-	 * Shows a square's photo, if it has one, once it has loaded.
+	 * Shows a square as it is now, once its photo, if it has one, has loaded.
 	 * @param {import('./card-format.js').Square} square - The square.
 	 * @param {number} index - The square's place in reading order.
 	 */
-	async #showPhoto(square, index) {
-		if (!square.photoId) {
-			return;
-		}
-
+	async #showSquare(square, index) {
 		const squareEl = this.#gridEl.children[index];
+		const photo = await openPhoto(square.photoId);
+		const currentSquare = this.#card.squares[index];
 
-		showSquare(squareEl, square, await openPhoto(square.photoId));
+		// The card may have been replaced, or the photo changed, while this one loaded.
+		if (currentSquare?.id === square.id && currentSquare.photoId === square.photoId) {
+			showSquare(squareEl, currentSquare, photo);
+		}
 	}
 
 	/**

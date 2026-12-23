@@ -12,7 +12,7 @@ import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 
 import { applyWatermark, crossOff, makeFirstCard, openSquare, squareDialog } from './card-actions.js';
-import { cardSquares } from './card-squares.js';
+import { cardSquares, dateBanner, squareButton } from './card-squares.js';
 import { stripedImage } from './image-files.js';
 import { press } from './press.js';
 
@@ -69,25 +69,25 @@ test.describe('date format', () => {
 
 		await expect(dateFormatBox(page)).toHaveValue('locale');
 		// Playwright's browsers use US English unless told otherwise.
-		await expect(banner(page, 3)).toContainText('Jun 15, 2026');
+		await expect(dateBanner(page, 3)).toContainText('Jun 15, 2026');
 	});
 
 	test('choosing Day first shows completion dates day first', async ({ page }) => {
 		await chooseDateFormat(page, 'day-first');
 
-		await expect(banner(page, 3)).toContainText('15/06/2026');
+		await expect(dateBanner(page, 3)).toContainText('15/06/2026');
 	});
 
 	test('choosing Month first shows completion dates month first', async ({ page }) => {
 		await chooseDateFormat(page, 'month-first');
 
-		await expect(banner(page, 3)).toContainText('06/15/2026');
+		await expect(dateBanner(page, 3)).toContainText('06/15/2026');
 	});
 
 	test('choosing ISO shows completion dates as year, month and day', async ({ page }) => {
 		await chooseDateFormat(page, 'iso');
 
-		await expect(banner(page, 3)).toContainText('2026-06-15');
+		await expect(dateBanner(page, 3)).toContainText('2026-06-15');
 	});
 
 	test('the chosen date format is used when a completed square is opened', async ({ page }) => {
@@ -105,7 +105,7 @@ test.describe('date format', () => {
 
 		await crossOff(page, 4);
 
-		await expect(banner(page, 4)).toContainText('15/06/2026');
+		await expect(dateBanner(page, 4)).toContainText('15/06/2026');
 	});
 
 	for (const format of ['day-first', 'month-first', 'iso']) {
@@ -113,7 +113,7 @@ test.describe('date format', () => {
 			await chooseDateFormat(page, format);
 			await closeSettings(page);
 
-			const lineCounts = await banner(page, 3).locator('.square-date-part')
+			const lineCounts = await dateBanner(page, 3).locator('.square-date-part')
 				.evaluateAll((partEls) => partEls.map((partEl) => partEl.getClientRects().length));
 
 			expect(lineCounts).toEqual([1, 1]);
@@ -121,7 +121,7 @@ test.describe('date format', () => {
 	}
 
 	test('a date in the browser\'s own style can still wrap between its words, so it fits the square', async ({ page }) => {
-		const isOverflowing = await banner(page, 3).evaluate((bannerEl) => bannerEl.scrollWidth > bannerEl.clientWidth);
+		const isOverflowing = await dateBanner(page, 3).evaluate((bannerEl) => bannerEl.scrollWidth > bannerEl.clientWidth);
 
 		expect(isOverflowing).toBe(false);
 	});
@@ -143,7 +143,7 @@ test.describe('date format', () => {
 
 		await page.reload();
 
-		await expect(banner(page, 3)).toContainText('2026-06-15');
+		await expect(dateBanner(page, 3)).toContainText('2026-06-15');
 		await openSettings(page);
 		await expect(dateFormatBox(page)).toHaveValue('iso');
 	});
@@ -191,6 +191,22 @@ test.describe('locking a card when its year ends', () => {
 		await openSquare(page, 3);
 
 		await expect(squareDialog(page)).toContainText('Completed Jun 15, 2026');
+	});
+
+	test('after its year ends, a completed square cannot be changed', async ({ page }) => {
+		await startNextYear(page);
+
+		await openSquare(page, 3);
+
+		await expect(squareDialog(page).getByRole('button')).toHaveText(['Close']);
+	});
+
+	test('after its year ends, the card\'s title, year and name cannot be edited', async ({ page }) => {
+		await expect(page.getByRole('button', { name: 'Edit title, year or name' })).toBeVisible();
+
+		await startNextYear(page);
+
+		await expect(page.getByRole('button', { name: 'Edit title, year or name' })).toBeHidden();
 	});
 
 	test('after its year ends, the watermark cannot be added', async ({ page }) => {
@@ -256,7 +272,7 @@ test.describe('locking a card when its year ends', () => {
 		await press(squareDialog(page).getByRole('button', { name: 'Cross off' }));
 
 		await expect(squareDialog(page).getByRole('alert')).toContainText('the card\'s year has ended, so it is locked');
-		await expect(banner(page, 4)).toBeHidden();
+		await expect(dateBanner(page, 4)).toBeHidden();
 	});
 });
 
@@ -291,7 +307,7 @@ test.describe('copying settings to another device', () => {
 		await expect(settingsDialog(page).getByRole('status')).toContainText('Your settings have been imported.');
 		await expect(dateFormatBox(page)).toHaveValue('iso');
 		await expect(yearEndOption(page, 'Keep it editable')).toBeChecked();
-		await expect(banner(page, 3)).toContainText('2026-06-15');
+		await expect(dateBanner(page, 3)).toContainText('2026-06-15');
 		await expect(page.getByRole('group', { name: 'Theme' }).getByRole('radio', { name: 'Dark' })).toBeChecked();
 		await expect(page.locator('body')).toHaveCSS('background-color', DARK_BACKGROUND);
 	});
@@ -341,16 +357,6 @@ test.describe('copying settings to another device', () => {
 		await expect(settingsDialog(page).getByRole('alert')).toBeHidden();
 	});
 });
-
-/**
- * Finds a square's completion date banner.
- * @param {import('@playwright/test').Page} page - The app page, showing a card.
- * @param {number} index - The square's place, counting from 0 in reading order.
- * @returns {import('@playwright/test').Locator} The banner.
- */
-function banner(page, index) {
-	return cardSquares(page).nth(index).locator('.square-date-banner');
-}
 
 /**
  * Chooses a date format in the settings, opening them first.
@@ -465,16 +471,6 @@ async function recordDrawnText(page) {
 			};
 		});
 	});
-}
-
-/**
- * Finds a square's button.
- * @param {import('@playwright/test').Page} page - The app page, showing a card.
- * @param {number} index - The square's place, counting from 0 in reading order.
- * @returns {import('@playwright/test').Locator} The button.
- */
-function squareButton(page, index) {
-	return cardSquares(page).nth(index).getByRole('button');
 }
 
 /**

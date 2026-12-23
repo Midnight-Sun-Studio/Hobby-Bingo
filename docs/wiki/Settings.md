@@ -25,8 +25,8 @@ Hobby Bingo starts on **Your browser's setting**. When you pick another format, 
 
 Each card is for one calendar year. **When a card's year ends** chooses what happens to it on 1 January:
 
-- **Lock the card** keeps the card exactly as it was on 31 December. You can still look at it, and open a completed square to see its photo and date, but you cannot mark any more squares or add, change or remove its watermark. This is how Hobby Bingo starts.
-- **Keep it editable** lets you go on marking squares and changing the watermark after the year is over, for example to record a model you finished on New Year's Eve but did not get round to marking.
+- **Lock the card** keeps the card exactly as it was on 31 December. You can still look at it, and open a completed square to see its photo and date, but you cannot mark any more squares, edit the card or its completed squares, or add, change or remove its watermark. This is how Hobby Bingo starts.
+- **Keep it editable** lets you go on marking squares and editing the card after the year is over, for example to record a model you finished on New Year's Eve but did not get round to marking.
 
 A locked card says so under its title:
 

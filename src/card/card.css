@@ -46,6 +46,18 @@
 	overflow-wrap: anywhere;
 }
 
+/* The button that edits the card's title, year and name, under the card. */
+.card-edit {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+}
+
+/* display: flex above would otherwise beat the hidden attribute, showing the button before there is a card. */
+.card-edit[hidden] {
+	display: none;
+}
+
 /*
  * Holds the grid and the watermark over it.
  * On the narrowest phones (under 22.5rem, 360px) a square inside the page's padding is only about 48px wide, too

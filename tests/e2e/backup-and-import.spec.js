@@ -11,8 +11,8 @@ import { readFile } from 'node:fs/promises';
 
 import { expect, test } from '@playwright/test';
 
-import { applyWatermark, choosePhoto, confirmReplace, crossOff, makeFirstCard, openSquare, usePhoto } from './card-actions.js';
-import { cardSquares } from './card-squares.js';
+import { addPhoto, applyWatermark, confirmReplace, crossOff, makeFirstCard } from './card-actions.js';
+import { cardSquares, squareButton } from './card-squares.js';
 import { downloadName } from './download-name.js';
 import { middleColour, stripedImage } from './image-files.js';
 import { press } from './press.js';
@@ -242,19 +242,6 @@ test.describe('importing a card', () => {
 });
 
 /**
- * Marks a square complete with a photo.
- * @param {import('@playwright/test').Page} page - The app page, showing a card.
- * @param {number} index - The square's place, counting from 0 in reading order.
- * @param {{buffer: Buffer, mimeType: string, name: string}} file - The photo.
- */
-async function addPhoto(page, index, file) {
-	await openSquare(page, index);
-	await choosePhoto(page, file);
-	await usePhoto(page);
-	await expect(squareButton(page, index)).toHaveAttribute('data-mark', 'photo');
-}
-
-/**
  * Finds the section that backs up and imports cards.
  * @param {import('@playwright/test').Page} page - The app page.
  * @returns {import('@playwright/test').Locator} The section.
@@ -338,14 +325,4 @@ async function openOtherDevice(browser) {
 	await page.goto('./');
 
 	return page;
-}
-
-/**
- * Finds a square's button.
- * @param {import('@playwright/test').Page} page - The app page, showing a card.
- * @param {number} index - The square's place, counting from 0 in reading order.
- * @returns {import('@playwright/test').Locator} The button.
- */
-function squareButton(page, index) {
-	return cardSquares(page).nth(index).getByRole('button');
 }

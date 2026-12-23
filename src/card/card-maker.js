@@ -8,10 +8,10 @@
  */
 
 import { askDialog } from '../shared/ask-dialog.js';
-import { showFieldError } from '../shared/field-error.js';
-import { CARD_DETAIL_ERRORS, SAVE_ERRORS } from '../strings/en.js';
+import { SAVE_ERRORS } from '../strings/en.js';
 import { readWatermark } from '../watermark/watermark-reader.js';
-import { cardYearChoices, defaultCardYear, NAME_MAX_LENGTH, readCardDetails, TITLE_MAX_LENGTH } from './card-details.js';
+import { cardYearChoices, defaultCardYear } from './card-details.js';
+import { readDetailFields, showDetailErrors, startDetailFields } from './card-details-form.js';
 import { withWatermark } from './card-format.js';
 import { generateCard } from './card-generator.js';
 import { saveNewCard } from './card-saver.js';
@@ -60,25 +60,6 @@ async function makeCard(details, watermark, cardPanel, replaceDialogEl) {
 }
 
 /**
- * Fills the year list with the years a card can be for, and chooses one.
- * @param {HTMLSelectElement} yearEl - The year list.
- * @param {number[]} years - The years on offer.
- * @param {number} chosenYear - The year to choose, one of years.
- */
-function offerYears(yearEl, years, chosenYear) {
-	const optionEls = years.map((year) => {
-		const optionEl = document.createElement('option');
-
-		optionEl.value = String(year);
-		optionEl.textContent = String(year);
-		return optionEl;
-	});
-
-	yearEl.replaceChildren(...optionEls);
-	yearEl.value = String(chosenYear);
-}
-
-/**
  * Starts the Make a card form: offers this year and next, starting on next year in December, and on Make card
  * either shows what needs fixing or makes a new card and shows it in place of any card shown before.
  * @param {object} elements - The page elements the card maker uses.
@@ -97,10 +78,7 @@ export function startCardMaker({ formEl, replaceDialogEl }, cardPanel, opening, 
 	// Counts the presses of Make card, so only the latest makes a card if an image is slow to open.
 	let pressCount = 0;
 
-	offerYears(formEl.elements.year, years, defaultCardYear(now));
-	// The limits live in card-details.js, so the boxes stop at the same lengths the checks allow.
-	formEl.elements.title.maxLength = TITLE_MAX_LENGTH;
-	formEl.elements.name.maxLength = NAME_MAX_LENGTH;
+	startDetailFields(formEl, years, defaultCardYear(now));
 
 	formEl.addEventListener('submit', async (event) => {
 		event.preventDefault();
@@ -113,8 +91,7 @@ export function startCardMaker({ formEl, replaceDialogEl }, cardPanel, opening, 
 		saveErrorEl.hidden = true;
 
 		const thisPress = pressCount;
-		const entered = { name: formEl.elements.name.value, title: formEl.elements.title.value, year: formEl.elements.year.value };
-		const { details, errors: detailErrors } = readCardDetails(entered, years);
+		const { details, errors: detailErrors } = readDetailFields(formEl, years);
 		const [{ errorCode, photo }] = await Promise.all([readWatermark(formEl.elements.watermark.files[0]), opening]);
 
 		if (thisPress !== pressCount) {
@@ -122,16 +99,8 @@ export function startCardMaker({ formEl, replaceDialogEl }, cardPanel, opening, 
 		}
 
 		const errors = errorCode ? { ...detailErrors, watermark: errorCode } : detailErrors;
-		const firstProblem = FIELD_NAMES.find((fieldName) => errors[fieldName]);
 
-		FIELD_NAMES.forEach((fieldName) => {
-			const code = errors[fieldName];
-
-			showFieldError(formEl.elements[fieldName], code ? CARD_DETAIL_ERRORS[fieldName][code] : null);
-		});
-
-		if (firstProblem) {
-			formEl.elements[firstProblem].focus();
+		if (showDetailErrors(formEl, FIELD_NAMES, errors)) {
 			return;
 		}
 

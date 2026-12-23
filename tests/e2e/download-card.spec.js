@@ -11,7 +11,7 @@ import { readFile } from 'node:fs/promises';
 
 import { expect, test } from '@playwright/test';
 
-import { applyWatermark, choosePhoto, confirmReplace, crossOff, makeFirstCard, openSquare, pressOnSlider, usePhoto } from './card-actions.js';
+import { applyWatermark, choosePhoto, confirmReplace, crossOff, makeFirstCard, makerField, openSquare, pressOnSlider, usePhoto } from './card-actions.js';
 import { cardSquares } from './card-squares.js';
 import { downloadName } from './download-name.js';
 import { stripedImage } from './image-files.js';
@@ -91,7 +91,7 @@ test.describe('the downloaded file', () => {
 	});
 
 	test('characters a device may refuse are left out of the file name', async ({ page }) => {
-		await page.getByLabel('Title').fill('Tanks / Planes: "the pile"?');
+		await makerField(page, 'Title').fill('Tanks / Planes: "the pile"?');
 		await makeFirstCard(page);
 
 		expect((await download(page, CARD_BUTTON)).name).toBe('Tanks Planes the pile 2027.png');

@@ -158,6 +158,11 @@
 	display: none;
 }
 
+/* display: flex in forms.css would otherwise beat the hidden attribute. */
+.square-own-goal[hidden] {
+	display: none;
+}
+
 /* The height limit stops a tall photo from pushing the Close button off the screen. */
 .square-done-photo {
 	width: 100%;

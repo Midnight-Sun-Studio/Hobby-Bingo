@@ -6,7 +6,7 @@ You need a free GitHub account and an internet connection. If you are not signed
 
 ## Report a problem
 
-1. Note the version number at the bottom of the Hobby Bingo page, for example **Version 1.4.84**.
+1. Note the version number at the bottom of the Hobby Bingo page, for example **Version 2.4.84**.
 2. Press **Report a problem on GitHub** at the bottom of the page. The form opens in a new tab, so your card stays open.
 3. The title already starts with **[BUG]**. Leave that in place and add a few words after it that sum up the problem.
 4. Say what went wrong and what you expected to happen.

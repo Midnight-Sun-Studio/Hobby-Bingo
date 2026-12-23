@@ -21,12 +21,12 @@ const SERVICE_WORKER_PATH = join(SOURCE_DIR, 'service-worker.js');
 const VERSION_PATH = join(SOURCE_DIR, 'version.js');
 
 describe('app version', () => {
-	test('a local copy of the app reports version 1.0.0', () => {
-		assert.equal(APP_VERSION, '1.0.0');
+	test('a local copy of the app reports version 2.0.0', () => {
+		assert.equal(APP_VERSION, '2.0.0');
 	});
 
 	test('the deploy can read the requirements release from the version file', () => {
-		assert.equal(readMajorVersion(readFileSync(VERSION_PATH, 'utf8')), 1);
+		assert.equal(readMajorVersion(readFileSync(VERSION_PATH, 'utf8')), 2);
 	});
 
 	test('the deploy can stamp a new version into the version file', () => {

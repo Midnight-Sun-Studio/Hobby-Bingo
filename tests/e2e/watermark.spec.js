@@ -9,7 +9,7 @@
 
 import { expect, test } from '@playwright/test';
 
-import { applyWatermark, confirmReplace } from './card-actions.js';
+import { applyWatermark, confirmReplace, makerField } from './card-actions.js';
 import { cardSquares } from './card-squares.js';
 import { press } from './press.js';
 import { watchRequests } from './watch-requests.js';
@@ -90,13 +90,13 @@ test.describe('watermark when making a card', () => {
 	});
 
 	test('a blank title and a bad image are both reported at once', async ({ page }) => {
-		await page.getByLabel('Title').fill('');
+		await makerField(page, 'Title').fill('');
 		await formImage(page).setInputFiles(TEXT_FILE);
 		await makeCard(page);
 
 		await expect(page.getByText('Enter a title for your card.')).toBeVisible();
 		await expect(page.getByText(WRONG_TYPE_MESSAGE)).toBeVisible();
-		await expect(page.getByLabel('Title')).toBeFocused();
+		await expect(makerField(page, 'Title')).toBeFocused();
 	});
 
 	test('a chosen image can be cleared before the card is made', async ({ page }) => {
@@ -119,7 +119,7 @@ test.describe('watermark when making a card', () => {
 	});
 
 	test('clearing the image leaves the other messages in place', async ({ page }) => {
-		await page.getByLabel('Title').fill('');
+		await makerField(page, 'Title').fill('');
 		await formImage(page).setInputFiles(TEXT_FILE);
 		await makeCard(page);
 		await expect(page.getByText('Enter a title for your card.')).toBeVisible();
@@ -154,11 +154,11 @@ test.describe('watermark when making a card', () => {
 
 	test('pressing Make card again while an image is still opening makes only the newest card', async ({ page }) => {
 		await holdFirstImage(page);
-		await page.getByLabel('Title').fill('First card');
+		await makerField(page, 'Title').fill('First card');
 		await formImage(page).setInputFiles(await pngFile(page));
 		await makeCard(page);
 
-		await page.getByLabel('Title').fill('Second card');
+		await makerField(page, 'Title').fill('Second card');
 		await press(page.getByRole('button', { name: 'Clear image' }));
 		await makeCard(page);
 		await expect(cardTitle(page)).toContainText('Second card');
@@ -374,7 +374,7 @@ test.describe('watermark on a card already made', () => {
 		await applyWatermark(page, 'Add watermark', await pngFile(page));
 
 		await press(watermarkButton(page, 'Clear image'));
-		await page.getByLabel('Title').fill('Second card');
+		await makerField(page, 'Title').fill('Second card');
 		await makeCard(page);
 		await confirmReplace(page);
 		await expect(cardTitle(page)).toContainText('Second card');

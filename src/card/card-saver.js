@@ -58,8 +58,8 @@ export function saveCardChange(cardId, changeCard, photo) {
 }
 
 /**
- * Saves a card imported from a card file in place of the one on show, keeping the times its squares last changed, then
- * asks the browser to keep the app's data.
+ * Saves a card imported from a card file in place of the one on show, keeping its change times, then asks the browser to
+ * keep the app's data.
  * Ask the user to confirm first when there is a card on show.
  * @param {import('./card-format.js').Card} card - The imported card.
  * @param {import('../photo/photo-format.js').Photo[]} photos - The photos it uses.

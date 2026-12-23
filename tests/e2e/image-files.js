@@ -9,11 +9,22 @@
 
 import { readFileSync } from 'node:fs';
 
-import { buildExif } from '../exif-photo.js';
+import { addExif, buildExif } from '../exif-photo.js';
 
 // A 300 by 100 image of red, green and blue stripes, made with the HEIC encoder in Windows. It is marked to be turned a
 // quarter turn when it is shown, as iPhones mark upright photos, so it shows as 100 by 300 with red at the top.
 const HEIC_PHOTO = new URL('striped-on-its-side.heic', import.meta.url);
+
+/**
+ * Draws a photo that says it was taken on 31 January 2027.
+ * @param {import('@playwright/test').Page} page - Any page, whose canvas draws the photo.
+ * @returns {Promise<{buffer: Buffer, mimeType: string, name: string}>} The photo, ready to choose.
+ */
+export async function datedPhoto(page) {
+	const file = await stripedImage(page);
+
+	return { ...file, buffer: addExif(file.buffer, buildExif({ original: '2027:01:31 23:59:59' })) };
+}
 
 /**
  * Gives a HEIC photo like an iPhone's, which says it was taken on 31 January 2027.

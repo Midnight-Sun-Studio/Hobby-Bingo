@@ -2,11 +2,12 @@
  * Copyright (c) 2026 Midnight Sun Studio
  *
  * File:        square-dialog.js
- * Description: The dialog a square opens: crosses the square off, adds a photo to it, or shows how it was completed.
+ * Description: The dialog a square opens: crosses the square off, adds or changes its photo, or shows how it was completed and offers edits.
  *
  * This file is part of Hobby Bingo.
  */
 
+import { withCompletedSquare } from '../card/card-format.js';
 import { PhotoCropper } from '../photo/photo-cropper.js';
 import { completionDateOf, readPhotoDate } from '../photo/photo-date.js';
 import { createPhoto } from '../photo/photo-format.js';
@@ -14,50 +15,58 @@ import { openImage, setImagePhoto } from '../photo/photo-image.js';
 import { displayDate } from '../settings/date-display.js';
 import { calendarDateOf } from '../shared/calendar-date.js';
 import { SQUARE_ERRORS, SQUARE_TEXT } from '../strings/en.js';
-import { openingStep } from './square-step.js';
+import { withSquarePhoto } from './square-changes.js';
+import { startSquareEdits } from './square-edits.js';
+import { offeredEdits, openingStep } from './square-step.js';
+
+// The button for each edit that offeredEdits can list.
+const EDIT_BUTTONS = { date: '.square-edit-date', move: '.square-move-photo', photo: '.square-edit-photo', undo: '.square-undo' };
 
 /**
- * Saves a square as complete. It gives null once it is saved, or an error code from SQUARE_ERRORS.
- * @callback CompleteSquare
- * @param {string} squareId - The square's ID.
- * @param {object} completion - How it was completed.
- * @param {string} completion.completedOn - The completion date, as YYYY-MM-DD.
- * @param {import('../photo/photo-format.js').Photo|null} completion.photo - The photo, or null when it is crossed off.
+ * Saves a change to the card. It gives null once it is saved, or an error code from SQUARE_ERRORS.
+ * @callback SaveChange
+ * @param {function(import('../card/card-format.js').Card): import('../card/card-format.js').Card} changeCard - Gives the
+ *     changed card.
+ * @param {import('../photo/photo-format.js').Photo|null} photo - A new photo the change uses, or null.
  * @returns {Promise<string|null>} The error code, or null.
  */
 
 /**
- * The dialog that marks a square complete. It shows one step at a time: 'choose' for a square still to do, 'crop' once
- * a photo is picked, 'done' for a square that is already complete, and 'locked' for a square still to do on a card
- * that can no longer be changed.
+ * The dialog that marks a square complete or changes it. It opens on one of three steps: 'choose' for a square still to
+ * do, 'done' for a square that is already complete, and 'locked' for a square still to do on a card that can no longer
+ * be changed. Picking a photo leads to 'crop', and then 'replace' when the square already has one. square-edits.js runs
+ * the steps for the other changes.
  */
 export class SquareDialog {
 	#completedOn = null;
-	#completeSquare;
 	#cropper;
 	#dialogEl;
 	#image = null;
 	#isSaving = false;
+	#saveChange;
 	#square = null;
+	#squares = [];
 	#squareWidth = 0;
-	// Counts each opening, closing and photo choice, so a photo that was slow to open is dropped if it is no longer wanted.
+	// Counts each opening, closing, photo choice and edit step, so a photo that was slow to open is dropped if it is no
+	// longer wanted.
 	#turn = 0;
 
 	/**
 	 * Connects the dialog's controls.
 	 * @param {HTMLDialogElement} dialogEl - The dialog.
-	 * @param {CompleteSquare} completeSquare - Saves a square as complete.
+	 * @param {SaveChange} saveChange - Saves a change to the card.
 	 */
-	constructor(dialogEl, completeSquare) {
+	constructor(dialogEl, saveChange) {
 		const inputEl = dialogEl.querySelector('.square-photo-input');
 
 		this.#dialogEl = dialogEl;
-		this.#completeSquare = completeSquare;
 		this.#cropper = new PhotoCropper(dialogEl.querySelector('.photo-crop'));
+		this.#saveChange = saveChange;
 
-		dialogEl.querySelector('.square-add-photo').addEventListener('click', () => inputEl.click());
+		dialogEl.querySelectorAll('.square-add-photo, .square-edit-photo').forEach((buttonEl) => buttonEl.addEventListener('click', () => inputEl.click()));
 		dialogEl.querySelector('.square-cross-off').addEventListener('click', () => this.#crossOff());
 		dialogEl.querySelector('.square-use-photo').addEventListener('click', () => this.#usePhoto());
+		dialogEl.querySelector('.square-replace-photo').addEventListener('click', () => this.#savePhoto());
 		dialogEl.querySelectorAll('.square-dialog-close').forEach((closeEl) => closeEl.addEventListener('click', () => dialogEl.close()));
 		dialogEl.addEventListener('close', () => this.#reset());
 		inputEl.addEventListener('change', () => {
@@ -70,23 +79,42 @@ export class SquareDialog {
 				this.#choosePhoto(file);
 			}
 		});
+		startSquareEdits(dialogEl, {
+			getSquare: () => this.#square,
+			getSquares: () => this.#squares,
+			save: (changeCard) => this.#save(() => ({ changeCard, photo: null })),
+			showStep: (stepName) => {
+				// A new photo still opening is no longer wanted once another change is started.
+				this.#turn += 1;
+				this.#showStep(stepName);
+			},
+		});
 	}
 
 	/**
 	 * Opens the dialog for a square.
 	 * @param {import('../card/card-format.js').Square} square - The square.
-	 * @param {Promise<import('../photo/photo-format.js').Photo|null>} photoLoad - The square's photo, if it has one. The
-	 *     dialog opens at once and shows the photo when it has loaded. It must not reject.
-	 * @param {number} squareWidth - The square's width on the card, in CSS pixels.
-	 * @param {string|null} [lockedText] - Why the card is locked, or null when it is not. A locked card's squares still to
-	 *     do show this in place of the ways to mark them.
+	 * @param {object} context - What the dialog needs to know about the square's card.
+	 * @param {string|null} context.lockedText - Why the card is locked, or null when it is not. A locked card's squares
+	 *     still to do show this in place of the ways to mark them.
+	 * @param {Promise<import('../photo/photo-format.js').Photo|null>} context.photoLoad - The square's photo, if it has one.
+	 *     The dialog opens at once and shows the photo when it has loaded. It must not reject.
+	 * @param {import('../card/card-format.js').Square[]} context.squares - All the card's squares, in reading order.
+	 * @param {number} context.squareWidth - The square's width on the card, in CSS pixels.
 	 */
-	async open(square, photoLoad, squareWidth, lockedText = null) {
+	async open(square, { lockedText, photoLoad, squares, squareWidth }) {
+		const edits = offeredEdits(square, Boolean(lockedText));
+
 		this.#turn += 1;
 		this.#square = square;
+		this.#squares = squares;
 		this.#squareWidth = squareWidth;
 		this.#find('.square-dialog-goal').textContent = square.goal;
 		this.#find('.square-locked-text').textContent = lockedText ?? '';
+		this.#find('.square-edit-photo').textContent = square.photoId ? SQUARE_TEXT.changePhoto : SQUARE_TEXT.addPhoto;
+		Object.entries(EDIT_BUTTONS).forEach(([edit, selector]) => {
+			this.#find(selector).hidden = !edits.includes(edit);
+		});
 		this.#showStep(openingStep(square, Boolean(lockedText)));
 
 		if (square.completedOn) {
@@ -125,10 +153,9 @@ export class SquareDialog {
 			const today = calendarDateOf(new Date());
 
 			this.#image = image;
-			this.#completedOn = completionDateOf(photoDate, today);
-			this.#find('.square-crop-date').textContent = this.#completedOn === photoDate
-				? SQUARE_TEXT.datedByPhoto(displayDate(photoDate))
-				: SQUARE_TEXT.datedToday(displayDate(today));
+			// A completed square keeps its date, which the user may have corrected.
+			this.#completedOn = this.#square.completedOn ?? completionDateOf(photoDate, today);
+			this.#find('.square-crop-date').textContent = this.#cropDateText(photoDate);
 			this.#showStep('crop');
 			this.#cropper.start(image, { dateText: displayDate(this.#completedOn), width: this.#squareWidth });
 		}
@@ -140,10 +167,27 @@ export class SquareDialog {
 	}
 
 	/**
+	 * Says which date the square will have once the photo being cropped is on it.
+	 * @param {string|null} photoDate - The day the photo was taken, or null when it does not say.
+	 * @returns {string} The text to show.
+	 */
+	#cropDateText(photoDate) {
+		const date = displayDate(this.#completedOn);
+
+		if (this.#square.completedOn) {
+			return SQUARE_TEXT.keepsDate(date);
+		}
+
+		return this.#completedOn === photoDate ? SQUARE_TEXT.datedByPhoto(date) : SQUARE_TEXT.datedToday(date);
+	}
+
+	/**
 	 * Crosses the square off, dated today (FR-10, FR-32).
 	 */
 	#crossOff() {
-		return this.#save(() => ({ completedOn: calendarDateOf(new Date()), photo: null }));
+		const { id } = this.#square;
+
+		return this.#save(() => ({ changeCard: (card) => withCompletedSquare(card, id, { completedOn: calendarDateOf(new Date()) }), photo: null }));
 	}
 
 	/**
@@ -166,10 +210,11 @@ export class SquareDialog {
 	}
 
 	/**
-	 * Saves the square as complete and closes the dialog, or says why it could not be saved.
-	 * @param {function(): {completedOn: string, photo: object|null}} makeCompletion - Gives how the square was completed.
+	 * Saves a change to the card and closes the dialog, or says why it could not be saved.
+	 * @param {function(): {changeCard: function(object): object, photo: object|null}} makeChange - Gives the change and the
+	 *     new photo it uses, if any.
 	 */
-	async #save(makeCompletion) {
+	async #save(makeChange) {
 		// A second press while the first is still saving would save the photo twice.
 		if (this.#isSaving) {
 			return;
@@ -181,7 +226,9 @@ export class SquareDialog {
 		this.#isSaving = true;
 
 		try {
-			errorCode = await this.#completeSquare(this.#square.id, makeCompletion());
+			const { changeCard, photo } = makeChange();
+
+			errorCode = await this.#saveChange(changeCard, photo);
 		}
 		catch {
 			errorCode = 'unreadable';
@@ -203,6 +250,23 @@ export class SquareDialog {
 	}
 
 	/**
+	 * Saves the cropped photo on the square: marking it complete (FR-9), or in place of its old photo or cross (FR-34).
+	 */
+	#savePhoto() {
+		const completedOn = this.#completedOn;
+		const square = this.#square;
+
+		return this.#save(() => {
+			const photo = createPhoto(this.#cropper.cropPhoto());
+			const changeCard = square.completedOn
+				? (card) => withSquarePhoto(card, square, photo.id)
+				: (card) => withCompletedSquare(card, square.id, { completedOn, photoId: photo.id });
+
+			return { changeCard, photo };
+		});
+	}
+
+	/**
 	 * Shows what is happening or what went wrong, or clears both.
 	 * @param {object} [messages] - What to show. Anything left out is cleared.
 	 * @param {string|null} [messages.errorCode] - A code from SQUARE_ERRORS.
@@ -217,20 +281,27 @@ export class SquareDialog {
 	}
 
 	/**
-	 * Shows one step of the dialog and hides the others.
-	 * @param {'choose'|'crop'|'done'|'locked'} stepName - The step.
+	 * Shows one step of the dialog and hides the others, moving focus to its first control because the button that led
+	 * here is now hidden.
+	 * @param {string} stepName - The step, as named by a data-step attribute in the dialog.
 	 */
 	#showStep(stepName) {
 		this.#showMessages();
 		this.#dialogEl.querySelectorAll('[data-step]').forEach((stepEl) => {
 			stepEl.hidden = stepEl.dataset.step !== stepName;
 		});
+		this.#find(`[data-step='${stepName}']`).querySelector('button, input, select').focus();
 	}
 
 	/**
-	 * Puts the cropped photo on the square (FR-9).
+	 * Puts the cropped photo on the square, asking first when that deletes the photo already there.
 	 */
 	#usePhoto() {
-		return this.#save(() => ({ completedOn: this.#completedOn, photo: createPhoto(this.#cropper.cropPhoto()) }));
+		if (this.#square.photoId) {
+			this.#showStep('replace');
+			return;
+		}
+
+		this.#savePhoto();
 	}
 }
