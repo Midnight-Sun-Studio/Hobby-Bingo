@@ -2,7 +2,7 @@
  * Copyright (c) 2026 Midnight Sun Studio
  *
  * File:        release-logic.js
- * Description: Rules for the app version number (VERSION.BUILD.ISSUE) and the release notes, kept free of git and GitHub calls.
+ * Description: Rules for the app version number (VERSION.BUILD.ISSUE), the release notes and the release history, kept free of git and GitHub calls.
  *
  * This file is part of Hobby Bingo.
  */
@@ -15,6 +15,7 @@ export const COMMIT_HASH_PATTERN = /^[0-9a-f]{40}$/;
 
 // Asked for on each list, so an answer cut short by the page size is noticed instead of silently dropping entries.
 const HAS_MORE_FIELD = 'pageInfo { hasNextPage }';
+const HISTORY_ASSIGNMENT = /(const RELEASE_HISTORY = Object\.freeze\()\[[\s\S]*\](\);)/;
 // Only these issue types count towards the version's ISSUE number and the release notes. Task issues never do.
 const LISTED_ISSUE_TYPES = ['Bug', 'Feature'];
 // Enough for any one pull request: a commit has at most a handful of pull requests and a pull request a handful of issues.
@@ -40,6 +41,15 @@ const VERSION_PATTERN = /^\d+\.\d+\.\d+$/;
  * @property {{oid: string}|null} mergeCommit - The commit it was merged as, or null while it is open.
  * @property {number} number - The pull request number.
  * @property {string} title - The pull request title.
+ */
+
+/**
+ * A GitHub release, or the one a deploy is about to create.
+ * @typedef {object} GitHubRelease
+ * @property {boolean} isDraft - Whether it is still a draft, which only maintainers can see.
+ * @property {string|null} notes - Its notes in Markdown, or null when it has none.
+ * @property {string|null} publishedAt - When it was published, as an ISO 8601 time in UTC, or null for a draft.
+ * @property {string} tag - Its tag, such as "v1.4.83".
  */
 
 /**
@@ -69,6 +79,25 @@ export function buildCommitQuery(oids) {
 	});
 
 	return `query($owner: String!, $name: String!) { repository(owner: $owner, name: $name) { ${commits.join(' ')} } }`;
+}
+
+/**
+ * Builds the history the app's change log shows: every published release, and the one being deployed.
+ * @param {GitHubRelease[]} releases - The repository's releases, in any order.
+ * @param {GitHubRelease|null} [newRelease] - The release being deployed, when GitHub does not have it yet. It takes the
+ * place of any release with the same tag, so no version is listed twice.
+ * @returns {{date: string, notes: string, version: string}[]} The releases, newest first.
+ */
+export function buildReleaseHistory(releases, newRelease = null) {
+	const published = releases.filter(({ isDraft, tag }) => !isDraft && tag !== newRelease?.tag);
+
+	return [...(newRelease ? [newRelease] : []), ...published]
+		.sort((first, second) => second.publishedAt.localeCompare(first.publishedAt))
+		.map(({ notes, publishedAt, tag }) => ({
+			date: publishedAt.slice(0, 'YYYY-MM-DD'.length),
+			notes: notes ?? '',
+			version: tag.replace(/^v/, ''),
+		}));
 }
 
 /**
@@ -193,6 +222,24 @@ export function splitIntoBatches(items, size) {
 		batches.push(items.slice(start, start + size));
 	}
 	return batches;
+}
+
+/**
+ * Replaces the placeholder in the source of src/change-log/release-history.js with the real release history.
+ * @param {string} source - The file's text.
+ * @param {object[]} history - The releases, as buildReleaseHistory gives them.
+ * @returns {string} The file's text with the new history.
+ * @throws {Error} If the file does not set RELEASE_HISTORY in the expected form.
+ */
+export function stampReleaseHistory(source, history) {
+	if (!HISTORY_ASSIGNMENT.test(source)) {
+		throw new Error('The file does not set RELEASE_HISTORY to a frozen list.');
+	}
+
+	const list = JSON.stringify(history, null, '\t');
+
+	// A function, because notes such as "$1" would mean something in a replacement string.
+	return source.replace(HISTORY_ASSIGNMENT, (_, start, end) => `${start}${list}${end}`);
 }
 
 /**

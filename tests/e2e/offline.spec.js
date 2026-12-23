@@ -97,6 +97,16 @@ test.describe('using the app offline', () => {
 		await expect.poll(() => middleColour(cardSquares(page).nth(3).locator('.square-photo'))).toBe('green');
 	});
 
+	test('the change log opens without a connection', async ({ page, site }) => {
+		await openAndKeep(page);
+		site.isOffline = true;
+		await page.reload();
+
+		await press(page.getByRole('contentinfo').getByRole('button', { name: 'Change log' }));
+
+		await expect(page.getByRole('dialog', { name: 'Change log' }).getByRole('article')).toHaveCount(1);
+	});
+
 	for (const buttonName of ['Download card', 'Download blank card', 'Export card']) {
 		test(`${buttonName} works without a connection`, async ({ page, site }) => {
 			await openAndKeep(page);

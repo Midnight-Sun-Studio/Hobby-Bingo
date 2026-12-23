@@ -49,6 +49,20 @@ If you report a problem, include the version number. It tells Midnight Sun Studi
 
 If the version is older than you expect, reload the page while you are online, wait a few seconds, then reload it again. The first reload fetches the latest version and the second one shows it.
 
+## See what changed in each version
+
+The change log lists every version of Hobby Bingo with what was added or fixed in it, so you can see what is new after an update.
+
+1. Scroll to the bottom of the page and tap or click **Change log**, next to the version number.
+2. Scroll through the list. The newest version is at the top, and the one you have is marked **The version you are using**.
+3. Tap or click **Close** when you are done.
+
+![The Change log window on a phone. Each version shows its number, its date and a list of what changed, and the top one is marked The version you are using.](images/change-log.png)
+
+The dates follow the **Date format** you chose in [[Settings|Settings]]. The numbers that start with #, such as #57, are the ones Midnight Sun Studio uses to keep track of its work on GitHub.
+
+The change log works without a connection. It is part of the app on your device, so it only goes up to the version you are using. If there is a newer version, it shows once Hobby Bingo has updated.
+
 ## Find this guide from the app
 
 The bottom of the Hobby Bingo page has a link called **User guide on the GitHub wiki**. It opens this guide in a new tab, so your card stays open. You need to be online to read it. The rest of Hobby Bingo works offline once you have opened it.

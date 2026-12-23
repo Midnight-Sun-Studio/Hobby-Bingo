@@ -92,12 +92,42 @@ body {
 	font-size: 0.875rem;
 }
 
+/*
+ * A footer button opens a dialog, so it is a button, but it sits among the footer's links and looks like one of them:
+ * underlined, in the accent colour and as tall as a button, so it is easy to tap.
+ */
+.app-footer-button {
+	vertical-align: top;
+	display: inline-flex;
+	align-items: center;
+	min-height: 2.75rem;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--colour-accent);
+	font: inherit;
+	text-decoration: underline;
+	cursor: pointer;
+}
+
+.app-footer-button:hover {
+	color: var(--colour-accent-hover);
+}
+
 /* As tall as a button, so it is easy to tap. */
 .app-footer-link {
 	display: inline-flex;
 	align-items: center;
 	min-height: 2.75rem;
 	color: var(--colour-accent);
+}
+
+/* The version number with the change log button beside it. */
+.app-footer-version {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0 1rem;
 }
 
 /* The number is filled in by app.js, so the line stays hidden until then rather than showing "Version" on its own. */

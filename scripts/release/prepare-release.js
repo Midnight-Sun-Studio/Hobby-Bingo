@@ -2,7 +2,7 @@
  * Copyright (c) 2026 Midnight Sun Studio
  *
  * File:        prepare-release.js
- * Description: Deploy step that stamps the app version into src/version.js and src/service-worker.js, and writes the release notes for a new version.
+ * Description: Deploy step that stamps the app version into src/version.js and src/service-worker.js, and writes the release notes for a new version and the release history for the change log.
  *
  * This file is part of Hobby Bingo.
  */
@@ -15,6 +15,7 @@ import { pathToFileURL } from 'node:url';
 
 import {
 	buildCommitQuery,
+	buildReleaseHistory,
 	buildReleaseNotes,
 	chooseIssueNumber,
 	COMMIT_HASH_PATTERN,
@@ -22,11 +23,15 @@ import {
 	formatVersion,
 	readMajorVersion,
 	splitIntoBatches,
+	stampReleaseHistory,
 	stampVersion,
 } from './release-logic.js';
 
 // Keeps each GraphQL request well inside GitHub's size limits, even for the first release, which covers all history.
 const COMMITS_PER_QUERY = 50;
+const HISTORY_FILE = 'src/change-log/release-history.js';
+// Prints one release per line with only what the change log needs, named as GitHubRelease in release-logic.js.
+const RELEASE_FIELDS = '.[] | {isDraft: .draft, notes: .body, publishedAt: .published_at, tag: .tag_name}';
 const SERVICE_WORKER_FILE = 'src/service-worker.js';
 const VERSION_FILE = 'src/version.js';
 
@@ -53,6 +58,19 @@ function fetchMergedPullRequests(run, repository, commits) {
 
 		return batch.map((_, index) => findMergedPullRequest(answers[`c${index}`]));
 	});
+}
+
+/**
+ * Reads all of the repository's releases from GitHub.
+ * @param {function(string, string[]): string} run - Runs a command and returns what it prints.
+ * @param {{owner: string, name: string}} repository - The repository to ask about.
+ * @returns {import('./release-logic.js').GitHubRelease[]} The releases, drafts included.
+ * @throws {Error} If they cannot be read, which stops the deploy before an incomplete history is published.
+ */
+function fetchReleases(run, { name, owner }) {
+	const output = run('gh', ['api', `repos/${owner}/${name}/releases?per_page=100`, '--paginate', '--jq', RELEASE_FIELDS]);
+
+	return output.split('\n').filter(Boolean).map((line) => JSON.parse(line));
 }
 
 /**
@@ -100,6 +118,7 @@ function main() {
 	const result = prepareRelease({
 		env: process.env,
 		notesPath,
+		now: new Date(),
 		readText: (path) => readFileSync(path, 'utf8'),
 		run: (command, args) => execFileSync(command, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }),
 		writeText: (path, text) => writeFileSync(path, text, 'utf8'),
@@ -135,19 +154,21 @@ function parseRepository(value) {
 
 /**
  * Stamps the version for the deployed commit into src/version.js and src/service-worker.js and, when that version has no
- * tag yet, writes its release notes. The version comes from the last merge that changed src/, so a docs-only commit or a
- * re-run gives the same number as the deploy before it.
+ * tag yet, writes its release notes. It also writes the whole release history into the change log's file. The version
+ * comes from the last merge that changed src/, so a docs-only commit or a re-run gives the same number as the deploy
+ * before it.
  * @param {object} options - What to work on and how to reach git, GitHub and the files.
  * @param {{GITHUB_REPOSITORY: string, GITHUB_SHA: string}} options.env - The repository as owner/name and the deployed commit.
  * @param {string} options.notesPath - Where to write the release notes.
+ * @param {Date} options.now - The time of the deploy, which dates a new release in the history.
  * @param {function(string): string} options.readText - Reads a text file.
  * @param {function(string, string[]): string} options.run - Runs a command and returns what it prints.
  * @param {function(string, string): void} options.writeText - Writes a text file.
  * @returns {{isNewRelease: boolean, tag: string, version: string}} The version, its tag, and whether a release is needed.
  * @throws {Error} If the repository is not owner/name, the commit is not a full hash, or the last merge that changed
- * src/ has no merged pull request.
+ * src/ has no merged pull request, the GitHub releases cannot be read, or the version has a tag but no GitHub release.
  */
-export function prepareRelease({ env, notesPath, readText, run, writeText }) {
+export function prepareRelease({ env, notesPath, now, readText, run, writeText }) {
 	const repository = parseRepository(env.GITHUB_REPOSITORY);
 	const sha = env.GITHUB_SHA;
 
@@ -169,11 +190,20 @@ export function prepareRelease({ env, notesPath, readText, run, writeText }) {
 	writeText(SERVICE_WORKER_FILE, stampVersion(readText(SERVICE_WORKER_FILE), version));
 
 	const isNewRelease = run('git', ['tag', '--list', tag]).trim() === '';
+	let newRelease = null;
 	if (isNewRelease) {
 		const commits = listCommitsSincePreviousRelease(run, sha);
 		const pullRequests = fetchMergedPullRequests(run, repository, commits).filter(Boolean);
-		writeText(notesPath, buildReleaseNotes(pullRequests));
+		const notes = buildReleaseNotes(pullRequests);
+		writeText(notesPath, notes);
+		newRelease = { isDraft: false, notes, publishedAt: now.toISOString(), tag };
 	}
+
+	const history = buildReleaseHistory(fetchReleases(run, repository), newRelease);
+	if (!history.some((release) => release.version === version)) {
+		throw new Error(`${tag} has no published GitHub release, so the change log would leave it out. Create the release, or delete the tag, then run the deploy again.`);
+	}
+	writeText(HISTORY_FILE, stampReleaseHistory(readText(HISTORY_FILE), history));
 
 	return { isNewRelease, tag, version };
 }

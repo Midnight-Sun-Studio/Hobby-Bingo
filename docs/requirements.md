@@ -156,6 +156,12 @@ For the version 2 grids, doubling every range for 7×7 and tripling it for 9×9 
 | FR-41 | The app has a privacy notice, in the usual place for web apps or as its own main menu option. | v1 |
 | FR-50 | The app requests persistent storage, and prompts iPhone and iPad users to add it to the Home Screen, to reduce the risk of the browser deleting their cards. | v1 |
 
+### Change log
+
+| ID | Requirement | Version |
+| --- | --- | --- |
+| FR-51 | The app has a change log window that lists every release, newest first, with a copy of its GitHub release notes. The copy is saved with the app's files, so it works offline and nothing is fetched from GitHub. | v2 |
+
 ### Cloud sync
 
 | ID | Requirement | Version |

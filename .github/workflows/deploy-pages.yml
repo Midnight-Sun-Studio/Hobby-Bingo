@@ -4,6 +4,7 @@
 # Before uploading, it stamps the app version (VERSION.BUILD.ISSUE) into the runner's copy of src/version.js and
 # src/service-worker.js. Nothing is committed back to main. After a successful deploy of a new version, it tags the
 # commit and creates a GitHub release.
+# It also writes the notes of every release into the runner's copy of src/change-log/release-history.js.
 name: Deploy app to GitHub Pages
 
 on:
