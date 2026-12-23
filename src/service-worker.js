@@ -12,7 +12,7 @@ import { deleteOtherCaches, findFile, saveFiles } from './storage/file-cache.js'
 
 // Repeats version.js, and the deploy stamps both. Browsers look for an update by comparing this file and the ones it
 // imports, but Chrome can fail to update ("ServiceWorker cannot be started") when only an imported file has changed.
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '2.0.0';
 const CACHE_NAME = cacheNameFor(APP_VERSION);
 const { scope } = globalThis.registration;
 

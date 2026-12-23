@@ -9,7 +9,7 @@
 
 import { expect, test } from '@playwright/test';
 
-import { applyWatermark, confirmReplace, crossOff, makeFirstCard } from './card-actions.js';
+import { applyWatermark, confirmReplace, crossOff, makeFirstCard, makerField } from './card-actions.js';
 import { cardSquares } from './card-squares.js';
 import { stripedImage } from './image-files.js';
 import { press } from './press.js';
@@ -24,8 +24,8 @@ test.describe('saved card', () => {
 	});
 
 	test('the card is still there after a reload', async ({ page }) => {
-		await page.getByLabel('Title').fill('Kept card');
-		await page.getByLabel('Name or nickname').fill('Pile of shame');
+		await makerField(page, 'Title').fill('Kept card');
+		await makerField(page, 'Name or nickname').fill('Pile of shame');
 		await makeFirstCard(page);
 		const title = await page.locator('.bingo-card-title').textContent();
 		const goals = await cardSquares(page).allTextContents();
@@ -90,7 +90,7 @@ test.describe('saved card', () => {
 		await crossOff(page, 0);
 		const squares = await cardSquares(page).allTextContents();
 
-		await page.getByLabel('Title').fill('Another card');
+		await makerField(page, 'Title').fill('Another card');
 		await press(page.getByRole('button', { name: 'Make card' }));
 		await press(page.getByRole('dialog').getByRole('button', { name: 'Keep card' }));
 
@@ -101,7 +101,7 @@ test.describe('saved card', () => {
 
 	test('the new card is the one that opens after a reload', async ({ page }) => {
 		await makeFirstCard(page);
-		await page.getByLabel('Title').fill('Another card');
+		await makerField(page, 'Title').fill('Another card');
 		await press(page.getByRole('button', { name: 'Make card' }));
 		await confirmReplace(page);
 		await expect(page.locator('.bingo-card-title')).toContainText('Another card');
@@ -114,7 +114,7 @@ test.describe('saved card', () => {
 	test('a mistake in the form is shown before the question is asked', async ({ page }) => {
 		await makeFirstCard(page);
 
-		await page.getByLabel('Title').fill('');
+		await makerField(page, 'Title').fill('');
 		await press(page.getByRole('button', { name: 'Make card' }));
 
 		await expect(page.getByText('Enter a title for your card.')).toBeVisible();

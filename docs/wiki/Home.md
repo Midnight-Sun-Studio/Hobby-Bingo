@@ -8,6 +8,7 @@ How to use Hobby Bingo, one page per part of the app. Pages are added here as ea
 - [[Installing and Using Offline|Installing-and-Using-Offline]]: how to install Hobby Bingo like any other app, use it without a connection, and get updates
 - [[Making a Card|Making-a-Card]]: how to make a bingo card with your title, year and name, how to read it, how to put your own picture behind it, and how its goals are picked
 - [[Marking Squares Complete|Marking-Squares-Complete]]: how to cross off a square or add a photo of what you made, how to crop the photo, and which date is shown
+- [[Editing Your Card|Editing-Your-Card]]: how to change a goal, or the card's title, year or name, correct a date, undo a square, and replace or move a photo
 - [[Downloading Your Card|Downloading-Your-Card]]: how to save your card as a picture to share or print, blank or with your progress
 - [[Backing Up and Sharing Your Card|Backing-Up-and-Sharing-Your-Card]]: how to save your card and its photos to a file, restore it or move it to another device, and open a card someone shared with you
 - [[Keeping Your Cards Safe|Keeping-Your-Cards-Safe]]: how a card can be lost, how to stop your browser deleting it, adding Hobby Bingo to an iPhone or iPad Home Screen, and the privacy notice
@@ -17,4 +18,4 @@ How to use Hobby Bingo, one page per part of the app. Pages are added here as ea
 ## For contributors
 
 - [[Coding Standard|Coding-Standard]]: rules for code, tests, branches, commits and pull requests
-- [Requirements](https://github.com/Midnight-Sun-Studio/Hobby-Bingo/blob/main/docs/requirements.md): what version 1 must do
+- [Requirements](https://github.com/Midnight-Sun-Studio/Hobby-Bingo/blob/main/docs/requirements.md): what each version must do

@@ -7,7 +7,7 @@
  * This file is part of Hobby Bingo.
  */
 
-import { isValidCard, listPhotoIds, stampChangedSquares } from '../card/card-format.js';
+import { isValidCard, listPhotoIds, stampChangedDetails, stampChangedSquares } from '../card/card-format.js';
 import { isValidPhoto } from '../photo/photo-format.js';
 
 const CARD_STORE = 'cards';
@@ -147,19 +147,19 @@ async function removeCard(transaction, cardId) {
 }
 
 /**
- * Saves a whole card, replacing the saved copy, and stamps each new or changed square with the save time unless told
- * to keep the times the card already has.
+ * Saves a whole card, replacing the saved copy, and stamps whatever is new or changed with the save time unless told to
+ * keep the times the card already has.
  * Photos the saved copy used and the new card no longer does are deleted in the same transaction, after the new card
  * is written, so they are only removed if the card that replaces them is saved.
  * @param {import('../card/card-format.js').Card} card - The card to save.
  * @param {object} [options] - Save options.
- * @param {boolean} [options.keepsChangeTimes] - True to keep the change times the squares already have, rather than
- *     stamping changed squares, as for a card imported from a file whose times say when it changed on another device.
+ * @param {boolean} [options.keepsChangeTimes] - True to keep the change times the card already has, rather than
+ *     stamping what changed, as for a card imported from a file whose times say when it changed on another device.
  * @param {Date} [options.now] - The time of the save. Defaults to the current time.
  * @param {import('../photo/photo-format.js').Photo[]} [options.photos] - New photos the card uses, saved with it.
  * @param {string|null} [options.replacesCardId] - The ID of a card this one takes the place of. It is deleted, with
  *     its photos, once the new card is written. Ask the user to confirm first.
- * @returns {Promise<import('../card/card-format.js').Card>} The card as saved, with its squares' change times.
+ * @returns {Promise<import('../card/card-format.js').Card>} The card as saved, with its change times.
  * @throws {TypeError} If the card or a photo is not valid. Nothing is saved then.
  * @throws {DOMException} If the browser blocks storage or it is full. The saved copy is left as it was.
  */
@@ -172,7 +172,7 @@ export async function saveCard(card, { keepsChangeTimes = false, now = new Date(
 
 	return withTransaction('readwrite', async (transaction) => {
 		const savedCard = (await requestResult(transaction.objectStore(CARD_STORE).get(card.id))) ?? null;
-		const cardToWrite = keepsChangeTimes ? card : stampChangedSquares(card, savedCard, now);
+		const cardToWrite = keepsChangeTimes ? card : stampChanges(card, savedCard, now);
 		const writtenCard = writeCard(transaction, { card: cardToWrite, savedCard, storedPhotos });
 
 		if (replacesCardId !== null && replacesCardId !== card.id) {
@@ -181,6 +181,17 @@ export async function saveCard(card, { keepsChangeTimes = false, now = new Date(
 
 		return writtenCard;
 	});
+}
+
+/**
+ * Records the save time on a card's details, and on each of its squares, that are new or changed since the saved copy.
+ * @param {import('../card/card-format.js').Card} card - The card about to be saved.
+ * @param {import('../card/card-format.js').Card|null} savedCard - The copy already in storage, if there is one.
+ * @param {Date} now - The time of the save.
+ * @returns {import('../card/card-format.js').Card} The card to save. The card passed in is left unchanged.
+ */
+function stampChanges(card, savedCard, now) {
+	return stampChangedSquares(stampChangedDetails(card, savedCard, now), savedCard, now);
 }
 
 /**
@@ -244,7 +255,7 @@ export async function updateCard(cardId, changeCard, { now = new Date(), photos 
 			throw new DOMException('The card is no longer saved.', 'NotFoundError');
 		}
 
-		return writeCard(transaction, { card: stampChangedSquares(changeCard(savedCard), savedCard, now), savedCard, storedPhotos });
+		return writeCard(transaction, { card: stampChanges(changeCard(savedCard), savedCard, now), savedCard, storedPhotos });
 	});
 }
 

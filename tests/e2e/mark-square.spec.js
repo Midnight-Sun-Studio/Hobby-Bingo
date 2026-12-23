@@ -10,9 +10,9 @@
 import { expect, test } from '@playwright/test';
 
 import { addExif, buildExif } from '../exif-photo.js';
-import { applyWatermark, choosePhoto, confirmReplace, crossOff, makeFirstCard, openSquare, pressOnSlider, squareDialog, usePhoto } from './card-actions.js';
-import { cardSquares } from './card-squares.js';
-import { heicPhoto, middleColour, stripedImage } from './image-files.js';
+import { addPhoto, applyWatermark, choosePhoto, confirmReplace, crossOff, makeFirstCard, openSquare, pressOnSlider, squareDialog, usePhoto } from './card-actions.js';
+import { cardSquares, dateBanner, squareButton, squarePhoto } from './card-squares.js';
+import { datedPhoto, heicPhoto, middleColour, stripedImage } from './image-files.js';
 import { press } from './press.js';
 import { watchRequests } from './watch-requests.js';
 
@@ -32,8 +32,8 @@ test.describe('crossing off a square', () => {
 		await crossOff(page, 3);
 
 		await expect(squareButton(page, 3)).toHaveAttribute('data-mark', 'cross');
-		await expect(banner(page, 3)).toBeVisible();
-		await expect(banner(page, 3)).toContainText(TODAY_TEXT);
+		await expect(dateBanner(page, 3)).toBeVisible();
+		await expect(dateBanner(page, 3)).toContainText(TODAY_TEXT);
 	});
 
 	test('crossing a square leaves the others incomplete', async ({ page }) => {
@@ -63,7 +63,7 @@ test.describe('crossing off a square', () => {
 		await page.reload();
 
 		await expect(squareButton(page, 3)).toHaveAttribute('data-mark', 'cross');
-		await expect(banner(page, 3)).toContainText(TODAY_TEXT);
+		await expect(dateBanner(page, 3)).toContainText(TODAY_TEXT);
 	});
 
 	test('a square can be crossed off with the keyboard alone', async ({ page }) => {
@@ -81,7 +81,7 @@ test.describe('crossing off a square', () => {
 		await press(squareDialog(page).getByRole('button', { name: 'Cancel' }));
 
 		await expect(squareDialog(page)).toBeHidden();
-		await expect(banner(page, 3)).toBeHidden();
+		await expect(dateBanner(page, 3)).toBeHidden();
 	});
 
 	test('the dialog is titled with the square\'s goal', async ({ page }) => {
@@ -90,13 +90,13 @@ test.describe('crossing off a square', () => {
 		await expect(page.getByRole('dialog', { name: 'Any Model' })).toBeVisible();
 	});
 
-	test('a completed square opens to show its date and offers no way to mark it again', async ({ page }) => {
+	test('a completed square opens to show its date and offers no way to mark it complete again', async ({ page }) => {
 		await crossOff(page, 3);
 
 		await openSquare(page, 3);
 
 		await expect(squareDialog(page)).toContainText(`Completed ${TODAY_TEXT}`);
-		await expect(squareDialog(page).getByRole('button')).toHaveText(['Close']);
+		await expect(squareDialog(page).getByRole('button', { name: 'Cross off' })).toBeHidden();
 	});
 
 	test('a mark that cannot be saved shows a message and leaves the square incomplete', async ({ page }) => {
@@ -110,7 +110,7 @@ test.describe('crossing off a square', () => {
 		await press(squareDialog(page).getByRole('button', { name: 'Cross off' }));
 
 		await expect(squareDialog(page).getByRole('alert')).toContainText('no room left');
-		await expect(banner(page, 3)).toBeHidden();
+		await expect(dateBanner(page, 3)).toBeHidden();
 	});
 
 	test('marking a card that was replaced in another tab says so', async ({ context, page }) => {
@@ -154,8 +154,8 @@ test.describe('adding a photo to a square', () => {
 	test('adding a photo marks the square complete', async ({ page }) => {
 		await addPhoto(page, 3, await stripedImage(page));
 
-		await expect(photo(page, 3)).toBeVisible();
-		await expect(banner(page, 3)).toBeVisible();
+		await expect(squarePhoto(page, 3)).toBeVisible();
+		await expect(dateBanner(page, 3)).toBeVisible();
 	});
 
 	test('a photo is still on its square after a reload', async ({ page }) => {
@@ -163,20 +163,20 @@ test.describe('adding a photo to a square', () => {
 
 		await page.reload();
 
-		await expect(photo(page, 3)).toBeVisible();
-		await expect.poll(() => middleColour(photo(page, 3))).toBe('green');
+		await expect(squarePhoto(page, 3)).toBeVisible();
+		await expect.poll(() => middleColour(squarePhoto(page, 3))).toBe('green');
 	});
 
 	test('a photo with no date of its own is dated today', async ({ page }) => {
 		await addPhoto(page, 3, await stripedImage(page));
 
-		await expect(banner(page, 3)).toContainText(TODAY_TEXT);
+		await expect(dateBanner(page, 3)).toContainText(TODAY_TEXT);
 	});
 
 	test('a photo with its own date uses that date', async ({ page }) => {
 		await addPhoto(page, 3, await datedPhoto(page));
 
-		await expect(banner(page, 3)).toContainText('Jan 31, 2027');
+		await expect(dateBanner(page, 3)).toContainText('Jan 31, 2027');
 	});
 
 	test('the date is shown before the photo is saved', async ({ page }) => {
@@ -192,9 +192,9 @@ test.describe('adding a photo to a square', () => {
 		await applyWatermark(page, 'Add watermark', file);
 		await expect(page.locator('.card-watermark')).toBeVisible();
 		await addPhoto(page, 12, file);
-		await photo(page, 12).scrollIntoViewIfNeeded();
+		await squarePhoto(page, 12).scrollIntoViewIfNeeded();
 
-		const topLayer = await photo(page, 12).evaluate((imageEl) => {
+		const topLayer = await squarePhoto(page, 12).evaluate((imageEl) => {
 			const { height, left, top, width } = imageEl.getBoundingClientRect();
 
 			// The watermark ignores the pointer, so it must accept it for a moment to be found.
@@ -212,7 +212,7 @@ test.describe('adding a photo to a square', () => {
 
 		await expect(squareDialog(page).getByRole('alert')).toContainText('could not be opened');
 		await press(squareDialog(page).getByRole('button', { name: 'Cancel' }));
-		await expect(banner(page, 3)).toBeHidden();
+		await expect(dateBanner(page, 3)).toBeHidden();
 	});
 
 	test('cancelling while cropping saves nothing', async ({ page }) => {
@@ -221,10 +221,10 @@ test.describe('adding a photo to a square', () => {
 		await expect(preview(page)).toBeVisible();
 		await press(squareDialog(page).getByRole('button', { name: 'Cancel' }));
 
-		await expect(banner(page, 3)).toBeHidden();
+		await expect(dateBanner(page, 3)).toBeHidden();
 		await page.reload();
 		await expect(cardSquares(page)).toHaveCount(25);
-		await expect(banner(page, 3)).toBeHidden();
+		await expect(dateBanner(page, 3)).toBeHidden();
 	});
 
 	test('a completed photo square opens to show the photo larger', async ({ page }) => {
@@ -239,14 +239,14 @@ test.describe('adding a photo to a square', () => {
 	test('a large photo is shrunk to 1,000 pixels', async ({ page }) => {
 		await addPhoto(page, 3, await stripedImage(page, { height: 2400, width: 3000 }));
 
-		await expect(photo(page, 3)).toHaveJSProperty('naturalWidth', 1000);
-		await expect(photo(page, 3)).toHaveJSProperty('naturalHeight', 1000);
+		await expect(squarePhoto(page, 3)).toHaveJSProperty('naturalWidth', 1000);
+		await expect(squarePhoto(page, 3)).toHaveJSProperty('naturalHeight', 1000);
 	});
 
 	test('a small photo is not enlarged', async ({ page }) => {
 		await addPhoto(page, 3, await stripedImage(page));
 
-		await expect(photo(page, 3)).toHaveJSProperty('naturalWidth', 100);
+		await expect(squarePhoto(page, 3)).toHaveJSProperty('naturalWidth', 100);
 	});
 
 	test('the see-through parts of a picture are saved as white, not black', async ({ page }) => {
@@ -260,7 +260,7 @@ test.describe('adding a photo to a square', () => {
 		});
 		await addPhoto(page, 3, { buffer: Buffer.from(dataUrl.split(',')[1], 'base64'), mimeType: 'image/png', name: 'clear.png' });
 
-		const pixel = await photo(page, 3).evaluate(async (imageEl) => {
+		const pixel = await squarePhoto(page, 3).evaluate(async (imageEl) => {
 			const context = document.createElement('canvas').getContext('2d');
 
 			await imageEl.decode();
@@ -299,7 +299,7 @@ test.describe('adding an iPhone HEIC photo', () => {
 	test('a HEIC photo opens, and is saved as a JPEG every browser can show', async ({ page }) => {
 		await addPhoto(page, 3, heicPhoto());
 
-		await expect.poll(() => middleColour(photo(page, 3))).toBe('green');
+		await expect.poll(() => middleColour(squarePhoto(page, 3))).toBe('green');
 		expect(await savedPhotoType(page, 3)).toBe('image/jpeg');
 	});
 
@@ -310,13 +310,13 @@ test.describe('adding an iPhone HEIC photo', () => {
 		await pressOnSlider(page, 'Up and down', 'Home');
 		await usePhoto(page);
 
-		await expect.poll(() => middleColour(photo(page, 3))).toBe('red');
+		await expect.poll(() => middleColour(squarePhoto(page, 3))).toBe('red');
 	});
 
 	test('a HEIC photo with its own date uses that date', async ({ page }) => {
 		await addPhoto(page, 3, heicPhoto());
 
-		await expect(banner(page, 3)).toContainText('Jan 31, 2027');
+		await expect(dateBanner(page, 3)).toContainText('Jan 31, 2027');
 	});
 
 	test('a damaged HEIC photo shows a message and leaves the square incomplete', async ({ page }) => {
@@ -326,7 +326,7 @@ test.describe('adding an iPhone HEIC photo', () => {
 
 		await expect(squareDialog(page).getByRole('alert')).toContainText('could not be opened');
 		await press(squareDialog(page).getByRole('button', { name: 'Cancel' }));
-		await expect(banner(page, 3)).toBeHidden();
+		await expect(dateBanner(page, 3)).toBeHidden();
 	});
 
 	test('opening a HEIC photo sends nothing off the device', async ({ page }) => {
@@ -355,7 +355,7 @@ test.describe('cropping a photo', () => {
 		await pressOnSlider(page, 'Left and right', 'Home');
 		await usePhoto(page);
 
-		await expect.poll(() => middleColour(photo(page, 3))).toBe('red');
+		await expect.poll(() => middleColour(squarePhoto(page, 3))).toBe('red');
 	});
 
 	test('the crop can be moved by dragging the photo', async ({ page }) => {
@@ -368,7 +368,7 @@ test.describe('cropping a photo', () => {
 		await dragPreviewLeft(page);
 		await usePhoto(page);
 
-		await expect.poll(() => middleColour(photo(page, 3))).toBe('blue');
+		await expect.poll(() => middleColour(squarePhoto(page, 3))).toBe('blue');
 	});
 
 	test('zooming in keeps a smaller part of the photo', async ({ page }) => {
@@ -378,7 +378,7 @@ test.describe('cropping a photo', () => {
 		await pressOnSlider(page, 'Zoom', 'End');
 		await usePhoto(page);
 
-		await expect(photo(page, 3)).toHaveJSProperty('naturalWidth', 25);
+		await expect(squarePhoto(page, 3)).toHaveJSProperty('naturalWidth', 25);
 	});
 
 	test('a tall photo can be zoomed out until none of it is cut off', async ({ page }) => {
@@ -388,9 +388,9 @@ test.describe('cropping a photo', () => {
 		await pressOnSlider(page, 'Zoom', 'Home');
 		await usePhoto(page);
 
-		await expect(photo(page, 3)).toHaveJSProperty('naturalWidth', 100);
-		await expect(photo(page, 3)).toHaveJSProperty('naturalHeight', 300);
-		await expect(photo(page, 3)).toHaveCSS('object-fit', 'contain');
+		await expect(squarePhoto(page, 3)).toHaveJSProperty('naturalWidth', 100);
+		await expect(squarePhoto(page, 3)).toHaveJSProperty('naturalHeight', 300);
+		await expect(squarePhoto(page, 3)).toHaveCSS('object-fit', 'contain');
 	});
 
 	test('a wide photo can be zoomed out until none of it is cut off', async ({ page }) => {
@@ -400,8 +400,8 @@ test.describe('cropping a photo', () => {
 		await pressOnSlider(page, 'Zoom', 'Home');
 		await usePhoto(page);
 
-		await expect(photo(page, 3)).toHaveJSProperty('naturalWidth', 300);
-		await expect(photo(page, 3)).toHaveJSProperty('naturalHeight', 100);
+		await expect(squarePhoto(page, 3)).toHaveJSProperty('naturalWidth', 300);
+		await expect(squarePhoto(page, 3)).toHaveJSProperty('naturalHeight', 100);
 	});
 
 	test('the preview shows the whole photo, in its own shape, when zoomed out', async ({ page }) => {
@@ -433,7 +433,7 @@ test.describe('cropping a photo', () => {
 		await pressOnSlider(page, 'Zoom', 'Home');
 		await usePhoto(page);
 
-		await expect.poll(() => gapAboveBanner(photo(page, 3), banner(page, 3))).toBeCloseTo(0, 0);
+		await expect.poll(() => gapAboveBanner(squarePhoto(page, 3), dateBanner(page, 3))).toBeCloseTo(0, 0);
 	});
 
 	test('a photo kept whole still sits above the date banner after a reload', async ({ page }) => {
@@ -442,15 +442,15 @@ test.describe('cropping a photo', () => {
 		await pressOnSlider(page, 'Zoom', 'Home');
 		await usePhoto(page);
 		await page.reload();
-		await expect(photo(page, 3)).toBeVisible();
+		await expect(squarePhoto(page, 3)).toBeVisible();
 
-		await expect.poll(() => gapAboveBanner(photo(page, 3), banner(page, 3))).toBeCloseTo(0, 0);
+		await expect.poll(() => gapAboveBanner(squarePhoto(page, 3), dateBanner(page, 3))).toBeCloseTo(0, 0);
 	});
 
 	test('a photo that fills the square reaches down behind the date banner', async ({ page }) => {
 		await addPhoto(page, 3, await stripedImage(page));
 
-		const [photoBox, squareBox] = await Promise.all([photo(page, 3).boundingBox(), squareButton(page, 3).boundingBox()]);
+		const [photoBox, squareBox] = await Promise.all([squarePhoto(page, 3).boundingBox(), squareButton(page, 3).boundingBox()]);
 
 		expect(photoBox.height).toBeCloseTo(squareBox.height, 0);
 	});
@@ -458,7 +458,7 @@ test.describe('cropping a photo', () => {
 	test('a photo that fills the square leaves no gap when a long goal makes the square taller', async ({ page }) => {
 		await addPhoto(page, 3, await stripedImage(page));
 
-		await expect(photo(page, 3)).toHaveCSS('object-fit', 'cover');
+		await expect(squarePhoto(page, 3)).toHaveCSS('object-fit', 'cover');
 	});
 
 	test('the preview shows the date banner, covering as much of the photo as it will on the card', async ({ page }) => {
@@ -468,9 +468,9 @@ test.describe('cropping a photo', () => {
 		const previewShare = await bannerShare(previewBanner(page));
 
 		await usePhoto(page);
-		await expect(photo(page, 3)).toBeVisible();
+		await expect(squarePhoto(page, 3)).toBeVisible();
 
-		expect(Math.abs(previewShare - await bannerShare(banner(page, 3)))).toBeLessThan(0.03);
+		expect(Math.abs(previewShare - await bannerShare(dateBanner(page, 3)))).toBeLessThan(0.03);
 	});
 
 	test('the preview moves a photo above the date banner once it is zoomed out', async ({ page }) => {
@@ -490,7 +490,7 @@ test.describe('cropping a photo', () => {
 		await pressOnSlider(page, 'Zoom', 'Home');
 		await usePhoto(page);
 
-		const colours = await photo(page, 3).evaluate((imageEl) =>
+		const colours = await squarePhoto(page, 3).evaluate((imageEl) =>
 			[imageEl, imageEl.closest('.card-square')].map((el) => getComputedStyle(el).backgroundColor));
 
 		expect(colours[0]).toBe(colours[1]);
@@ -516,7 +516,7 @@ test.describe('cropping a photo', () => {
 		await pressOnSlider(page, 'Up and down', 'Home');
 		await usePhoto(page);
 
-		await expect.poll(() => middleColour(photo(page, 3))).toBe('red');
+		await expect.poll(() => middleColour(squarePhoto(page, 3))).toBe('red');
 	});
 
 	test('a second photo starts with a fresh crop', async ({ page }) => {
@@ -527,32 +527,9 @@ test.describe('cropping a photo', () => {
 
 		await addPhoto(page, 4, await stripedImage(page));
 
-		await expect.poll(() => middleColour(photo(page, 4))).toBe('green');
+		await expect.poll(() => middleColour(squarePhoto(page, 4))).toBe('green');
 	});
 });
-
-/**
- * Adds a photo to a square without changing the crop, and waits for it to show.
- * @param {import('@playwright/test').Page} page - The app page, showing a card.
- * @param {number} index - The square's place, counting from 0 in reading order.
- * @param {{buffer: Buffer, mimeType: string, name: string}} file - The photo.
- */
-async function addPhoto(page, index, file) {
-	await openSquare(page, index);
-	await choosePhoto(page, file);
-	await usePhoto(page);
-	await expect(photo(page, index)).toBeVisible();
-}
-
-/**
- * Finds a square's completion date banner.
- * @param {import('@playwright/test').Page} page - The app page.
- * @param {number} index - The square's place, counting from 0 in reading order.
- * @returns {import('@playwright/test').Locator} The banner.
- */
-function banner(page, index) {
-	return cardSquares(page).nth(index).locator('.square-date-banner');
-}
 
 /**
  * Measures how much of a square its date banner covers. It uses the square's width, because a long goal can make the
@@ -562,17 +539,6 @@ function banner(page, index) {
  */
 function bannerShare(bannerLocator) {
 	return bannerLocator.evaluate((bannerEl) => bannerEl.offsetHeight / bannerEl.parentElement.clientWidth);
-}
-
-/**
- * Draws a photo that says it was taken on 31 January 2027.
- * @param {import('@playwright/test').Page} page - Any page, whose canvas draws the photo.
- * @returns {Promise<{buffer: Buffer, mimeType: string, name: string}>} The photo, ready to choose.
- */
-async function datedPhoto(page) {
-	const file = await stripedImage(page);
-
-	return { ...file, buffer: addExif(file.buffer, buildExif({ original: '2027:01:31 23:59:59' })) };
 }
 
 /**
@@ -599,16 +565,6 @@ async function gapAboveBanner(photoLocator, bannerLocator) {
 	const [photoBox, bannerBox] = await Promise.all([photoLocator.boundingBox(), bannerLocator.boundingBox()]);
 
 	return bannerBox.y - (photoBox.y + photoBox.height);
-}
-
-/**
- * Finds a square's photo.
- * @param {import('@playwright/test').Page} page - The app page.
- * @param {number} index - The square's place, counting from 0 in reading order.
- * @returns {import('@playwright/test').Locator} The photo, which has no role because the square's button names it.
- */
-function photo(page, index) {
-	return cardSquares(page).nth(index).locator('.square-photo');
 }
 
 /**
@@ -642,14 +598,4 @@ function savedPhotoType(page, index) {
 
 		return (await loadPhoto(card.squares[squareIndex].photoId)).blob.type;
 	}, index);
-}
-
-/**
- * Finds the button that fills a square.
- * @param {import('@playwright/test').Page} page - The app page.
- * @param {number} index - The square's place, counting from 0 in reading order.
- * @returns {import('@playwright/test').Locator} The button.
- */
-function squareButton(page, index) {
-	return cardSquares(page).nth(index).getByRole('button');
 }

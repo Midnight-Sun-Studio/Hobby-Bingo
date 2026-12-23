@@ -16,6 +16,9 @@ import { hasId, isPlainObject, isReadableVersion } from '../shared/record-checks
  */
 export const CARD_FORMAT_VERSION = 1;
 
+// The fields that detailsUpdatedAt covers. Each square has a change time of its own.
+const DETAIL_FIELDS = ['name', 'title', 'watermarkPhotoId', 'year'];
+
 /**
  * One square of a card. Later features add their own fields; fields this version does not know are kept when the
  * card is saved again.
@@ -34,6 +37,9 @@ export const CARD_FORMAT_VERSION = 1;
  * @typedef {object} Card
  * @property {number} formatVersion - The CARD_FORMAT_VERSION the card was written with.
  * @property {string} id - The card's unique ID.
+ * @property {string} [detailsUpdatedAt] - When the card's title, year, name or watermark last changed, as an ISO 8601
+ *     time, set as the card is saved. A card made before this was recorded has none until one of them changes. Cloud
+ *     sync (v3) needs it as it needs each square's updatedAt.
  * @property {Square[]} squares - The squares, in reading order: left to right, then top to bottom.
  * @property {string} [name] - The card's name or nickname.
  * @property {string} [title] - The card's title.
@@ -139,6 +145,20 @@ function squareContentText(square) {
 }
 
 /**
+ * Gives a copy of a card that records the save time if its title, year, name or watermark is new or changed since the
+ * saved copy.
+ * @param {Card} card - The card about to be saved.
+ * @param {Card|null} savedCard - The copy already in storage, or null when the card has not been saved before.
+ * @param {Date} now - The time of the save.
+ * @returns {Card} The card to save. The card passed in is left unchanged.
+ */
+export function stampChangedDetails(card, savedCard, now) {
+	const isSame = savedCard && DETAIL_FIELDS.every((field) => (card[field] ?? null) === (savedCard[field] ?? null));
+
+	return isSame ? { ...card } : { ...card, detailsUpdatedAt: now.toISOString() };
+}
+
+/**
  * Gives a copy of a card in which every square that is new or changed since the saved copy records the save time.
  * @param {Card} card - The card about to be saved.
  * @param {Card|null} savedCard - The copy already in storage, or null when the card has not been saved before.
@@ -171,6 +191,16 @@ export function withCompletedSquare(card, squareId, { completedOn, photoId = nul
 	const squares = card.squares.map((square) => (square.id === squareId && !square.completedOn ? { ...square, completedOn, photoId } : square));
 
 	return { ...card, squares };
+}
+
+/**
+ * Gives a copy of a card with a different title, year and name (FR-20). Its squares and watermark stay as they are.
+ * @param {Card} card - The card.
+ * @param {import('./card-details.js').CardDetails} details - The new details. Without a name, the card has none.
+ * @returns {Card} The changed card. The card passed in is left unchanged.
+ */
+export function withDetails({ name, ...card }, details) {
+	return { ...card, ...details };
 }
 
 /**

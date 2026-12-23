@@ -1,6 +1,6 @@
 # Hobby Bingo requirements
 
-Midnight Sun Studio · Last updated 12 December 2026
+Midnight Sun Studio · Last updated 23 December 2026
 
 This file is the master copy of the requirements. Change it through pull requests.
 
@@ -25,9 +25,23 @@ Version 1, due January 2027, includes every requirement marked v1 in the tables 
 - Backing up, importing and sharing cards by file, persistent storage, a warning about clearing browser data, and a privacy notice
 - All non-functional requirements, including the PWA, phone and tablet layouts, the four browsers and test framework support
 
-**Version 2:** several cards at once, custom goal lists, larger grids, a challenging centre goal, editing a card after generation, editing completion dates, undoing or moving completed squares, bingo detection, extra category goal lists, and watermark size and transparency controls.
+## Version 2 scope
 
-**Version 3:** cloud sync (FR-13, FR-42 to FR-45, FR-48). Version 1 is designed to allow it (NFR-8).
+Version 2 follows version 1 and includes every requirement marked v2 in the tables below. In summary, version 2 covers:
+
+- Keeping several cards at once and switching between them
+- Choosing a larger 7×7 or 9×9 grid, with the goal ranges scaled to fit
+- Choosing a challenging goal for the centre square instead of the free one
+- Creating custom goal lists, mixing them with the default list, and extra default lists for specific categories
+- Editing a card after it is generated: its title, year, name and goals
+- Editing completion dates, undoing completed squares, and replacing or moving their photos
+- Detecting and celebrating a bingo, except for squares completed after the card's year has ended
+- Adjusting the watermark's size and transparency
+- A change log in the app that lists every release
+
+## Version 3 scope
+
+Version 3 covers cloud sync (FR-13, FR-42 to FR-45, FR-48). Version 1 is designed to allow it (NFR-8).
 
 ## Users and usage model
 

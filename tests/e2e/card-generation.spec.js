@@ -11,7 +11,7 @@ import { expect, test } from '@playwright/test';
 
 import { NAME_MAX_LENGTH, TITLE_MAX_LENGTH } from '../../src/card/card-details.js';
 import { DEFAULT_GOALS } from '../../src/card/default-goals.js';
-import { confirmReplace } from './card-actions.js';
+import { confirmReplace, makerField } from './card-actions.js';
 import { cardSquares } from './card-squares.js';
 import { press } from './press.js';
 
@@ -27,18 +27,18 @@ test.describe('card generation', () => {
 	});
 
 	test('the Make a card form offers this year and next year', async ({ page }) => {
-		await expect(page.getByLabel('Year').locator('option')).toHaveText(['2026', '2027']);
+		await expect(makerField(page, 'Year').locator('option')).toHaveText(['2026', '2027']);
 	});
 
 	test('in December the year starts on next year', async ({ page }) => {
-		await expect(page.getByLabel('Year')).toHaveValue('2027');
+		await expect(makerField(page, 'Year')).toHaveValue('2027');
 	});
 
 	test('outside December the year starts on this year', async ({ page }) => {
 		await page.clock.setFixedTime(new Date('2026-06-15T12:00:00'));
 		await page.reload();
 
-		await expect(page.getByLabel('Year')).toHaveValue('2026');
+		await expect(makerField(page, 'Year')).toHaveValue('2026');
 	});
 
 	test('making a card shows a grid of 25 squares', async ({ page }) => {
@@ -115,15 +115,15 @@ test.describe('card generation', () => {
 	test('a blank title shows an error and makes no card', async ({ page }) => {
 		await makeCard(page, { title: '   ' });
 
-		await expect(page.getByLabel('Title')).toHaveAccessibleDescription('Enter a title for your card.');
-		await expect(page.getByLabel('Title')).toHaveAttribute('aria-invalid', 'true');
+		await expect(makerField(page, 'Title')).toHaveAccessibleDescription('Enter a title for your card.');
+		await expect(makerField(page, 'Title')).toHaveAttribute('aria-invalid', 'true');
 		await expect(page.locator('.bingo-card')).toBeHidden();
 	});
 
 	test('a blank title moves focus to the title box', async ({ page }) => {
 		await makeCard(page, { title: '' });
 
-		await expect(page.getByLabel('Title')).toBeFocused();
+		await expect(makerField(page, 'Title')).toBeFocused();
 	});
 
 	test('fixing the title clears its error', async ({ page }) => {
@@ -131,13 +131,13 @@ test.describe('card generation', () => {
 
 		await makeCard(page, { title: 'My Models' });
 
-		await expect(page.getByLabel('Title')).not.toHaveAttribute('aria-invalid', 'true');
+		await expect(makerField(page, 'Title')).not.toHaveAttribute('aria-invalid', 'true');
 		await expect(page.getByText('Enter a title for your card.')).toBeHidden();
 	});
 
 	test('the title and name boxes stop at their longest allowed length', async ({ page }) => {
-		await expect(page.getByLabel('Title')).toHaveAttribute('maxlength', String(TITLE_MAX_LENGTH));
-		await expect(page.getByLabel('Name or nickname')).toHaveAttribute('maxlength', String(NAME_MAX_LENGTH));
+		await expect(makerField(page, 'Title')).toHaveAttribute('maxlength', String(TITLE_MAX_LENGTH));
+		await expect(makerField(page, 'Name or nickname')).toHaveAttribute('maxlength', String(NAME_MAX_LENGTH));
 	});
 
 	test('making a card moves focus to the card title', async ({ page }) => {
@@ -147,8 +147,8 @@ test.describe('card generation', () => {
 	});
 
 	test('a card can be made with the keyboard alone', async ({ page }) => {
-		await page.getByLabel('Title').fill('Keyboard card');
-		await page.getByLabel('Title').press('Enter');
+		await makerField(page, 'Title').fill('Keyboard card');
+		await makerField(page, 'Title').press('Enter');
 
 		await expect(cardTitle(page)).toHaveText('Keyboard card 2027');
 	});
@@ -166,7 +166,7 @@ test.describe('card generation', () => {
 	});
 
 	test('an invalid title box keeps the same border width and size, changing only its colour', async ({ page }) => {
-		const titleEl = page.getByLabel('Title');
+		const titleEl = makerField(page, 'Title');
 		const before = await borderOf(titleEl);
 
 		await makeCard(page, { title: '' });
@@ -278,14 +278,14 @@ async function expectLegibleSquares(page) {
  * @param {string} [details.year] - The year to choose. Left as it is when not given.
  */
 async function makeCard(page, { name, title, year }) {
-	await page.getByLabel('Title').fill(title);
+	await makerField(page, 'Title').fill(title);
 
 	if (name !== undefined) {
-		await page.getByLabel('Name or nickname').fill(name);
+		await makerField(page, 'Name or nickname').fill(name);
 	}
 
 	if (year !== undefined) {
-		await page.getByLabel('Year').selectOption(year);
+		await makerField(page, 'Year').selectOption(year);
 	}
 
 	await press(page.getByRole('button', { name: 'Make card' }));

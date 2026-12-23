@@ -8,6 +8,7 @@
  */
 
 import { NAME_MAX_LENGTH, TITLE_MAX_LENGTH } from '../card/card-details.js';
+import { GOAL_MAX_LENGTH } from '../square/square-fields.js';
 
 /**
  * The text of the form's button that puts the chosen image on the card, without and with a watermark there already.
@@ -25,6 +26,16 @@ export const WATERMARK_BUTTONS = Object.freeze({
 export const CARD_TEXT = Object.freeze({
 	hint: 'Choose a square to mark it complete.',
 	locked: (year) => `${year} has ended, so this card is locked. To change it, choose Keep it editable in Settings.`,
+});
+
+/**
+ * The messages shown when a completion date cannot be used, by the problem readCompletionDate gives.
+ * @type {Readonly<{future: string, missing: string, tooEarly: string}>}
+ */
+export const DATE_ERRORS = Object.freeze({
+	future: 'Choose today or an earlier date.',
+	missing: 'Enter a full date, with the day, month and year.',
+	tooEarly: 'Check the year. It must be 2000 or later.',
 });
 
 /**
@@ -47,11 +58,21 @@ export const DOWNLOAD_TEXT = Object.freeze({
 });
 
 /**
+ * The messages shown when a goal cannot be used, by the problem readGoal gives.
+ * @type {Readonly<{missing: string, tooLong: string}>}
+ */
+export const GOAL_ERRORS = Object.freeze({
+	missing: 'Enter a goal for this square.',
+	tooLong: `Keep the goal to ${GOAL_MAX_LENGTH} characters or fewer.`,
+});
+
+/**
  * The messages shown when a card or a change to it cannot be saved: by the code saveErrorCode gives, and one for a
  * card that locked because its year ended while it was open.
- * @type {Readonly<{failed: string, full: string, locked: string, missing: string}>}
+ * @type {Readonly<{changed: string, failed: string, full: string, locked: string, missing: string}>}
  */
 export const SAVE_ERRORS = Object.freeze({
+	changed: 'This could not be saved because the square has been changed in another tab or window. Reload the page to see it.',
 	failed: 'This could not be saved. Check that your browser allows this site to store data, then try again.',
 	full: 'This could not be saved because there is no room left on your device. Free up some space, then try again.',
 	locked: 'This could not be saved because the card\'s year has ended, so it is locked.',
@@ -117,17 +138,30 @@ export const SQUARE_ERRORS = Object.freeze({
 });
 
 /**
- * The text shown on and about a completed square. The dates are already written out for the user to read.
- * @type {Readonly<{completedLabel: string, completedOn: function(string): string, datedByPhoto: function(string): string,
- *     datedToday: function(string): string, openingPhoto: string}>}
+ * The text shown on and about a square, and in the steps that change it. The dates are already written out for the user
+ * to read. moveTarget names a square in the list a photo can move to, swap asks before a photo changes places with the
+ * photo or cross on another square, and undo asks before a square with a photo or a cross is made to do again.
+ * @type {Readonly<{addPhoto: string, changePhoto: string, completedLabel: string, completedOn: function(string): string,
+ *     datedByPhoto: function(string): string, datedToday: function(string): string, keepsDate: function(string): string,
+ *     moveTarget: function({column: number, goal: string, isComplete: boolean, row: number}): string, openingPhoto: string,
+ *     ownGoal: string, swap: function(string, boolean): string, undo: function(boolean): string}>}
  */
 export const SQUARE_TEXT = Object.freeze({
+	addPhoto: 'Add a photo',
+	changePhoto: 'Change photo',
 	// Screen readers read this between the square's goal and its date.
 	completedLabel: 'Completed ',
 	completedOn: (date) => `Completed ${date}`,
 	datedByPhoto: (date) => `This square will be dated ${date}, the day the photo was taken.`,
 	datedToday: (date) => `This square will be dated today, ${date}.`,
+	keepsDate: (date) => `This square keeps its date, ${date}.`,
+	moveTarget: ({ column, goal, isComplete, row }) => `${goal} (row ${row}, column ${column}${isComplete ? ', complete' : ''})`,
 	openingPhoto: 'Opening your photo…',
+	ownGoal: 'Write my own goal',
+	swap: (goal, hasPhoto) => `“${goal}” is already complete. Swap the two squares? Its ${hasPhoto ? 'photo' : 'cross'} and date will move to this square.`,
+	undo: (hasPhoto) => (hasPhoto
+		? 'Undo this square? It will be unfinished again, and its photo and date will be deleted from your card. This cannot be undone.'
+		: 'Undo this square? It will be unfinished again, and its cross and date will be removed.'),
 });
 
 /**

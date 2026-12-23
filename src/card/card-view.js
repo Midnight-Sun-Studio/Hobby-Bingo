@@ -27,7 +27,6 @@ function buildSquare(squareTemplateEl, square) {
 	// A photo's size is only known once it has loaded.
 	photoEl.addEventListener('load', () => placePhoto(photoEl, { height: photoEl.naturalHeight, width: photoEl.naturalWidth }));
 
-	squareEl.querySelector('.card-square-goal').textContent = square.goal;
 	showSquare(squareEl, square);
 
 	return squareEl;
@@ -71,12 +70,9 @@ function showBannerDate(bannerEl, completedOn) {
  * @param {HTMLTemplateElement} squareTemplateEl - The template holding one empty square.
  */
 export function showCard(cardEl, card, squareTemplateEl) {
-	const nameEl = cardEl.querySelector('.bingo-card-name');
 	const gridEl = cardEl.querySelector('.bingo-card-grid');
 
-	cardEl.querySelector('.bingo-card-title').textContent = formatCardTitle(card);
-	nameEl.textContent = card.name ?? '';
-	nameEl.hidden = !card.name;
+	showCardDetails(cardEl, card);
 	gridEl.querySelectorAll('.square-photo').forEach((imageEl) => setImagePhoto(imageEl, null));
 	gridEl.replaceChildren(...card.squares.map((square) => buildSquare(squareTemplateEl, square)));
 	cardEl.hidden = false;
@@ -96,7 +92,20 @@ export function showCardDates(gridEl, squares) {
 }
 
 /**
- * Shows whether a square is complete: its cross or photo, and the banner with its completion date (FR-14).
+ * Shows a card's title, with its year, and its name if it has one.
+ * @param {HTMLElement} cardEl - The card section, holding the title and name line.
+ * @param {import('./card-format.js').Card} card - The card.
+ */
+export function showCardDetails(cardEl, card) {
+	const nameEl = cardEl.querySelector('.bingo-card-name');
+
+	cardEl.querySelector('.bingo-card-title').textContent = formatCardTitle(card);
+	nameEl.textContent = card.name ?? '';
+	nameEl.hidden = !card.name;
+}
+
+/**
+ * Shows a square's goal and whether it is complete: its cross or photo, and the banner with its completion date (FR-14).
  * @param {HTMLElement} squareEl - The square's list item.
  * @param {import('./card-format.js').Square} square - The square.
  * @param {import('../photo/photo-format.js').Photo|null} [photo] - The square's photo, once it has loaded.
@@ -105,10 +114,12 @@ export function showSquare(squareEl, square, photo = null) {
 	const bannerEl = squareEl.querySelector('.square-date-banner');
 	const buttonEl = squareEl.querySelector('.square-button');
 
+	squareEl.querySelector('.card-square-goal').textContent = square.goal;
 	setImagePhoto(squareEl.querySelector('.square-photo'), photo);
 	bannerEl.hidden = !square.completedOn;
 
 	if (!square.completedOn) {
+		delete buttonEl.dataset.mark;
 		return;
 	}
 

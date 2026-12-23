@@ -64,6 +64,19 @@ export function defaultCardYear(now) {
 }
 
 /**
+ * Lists the years a card that is already made can be changed to: the years a new card can have, and the card's own
+ * year, which may have ended.
+ * @param {number|undefined} cardYear - The card's year.
+ * @param {Date} now - The current time. The year is read in the device's own time zone.
+ * @returns {number[]} The years, earliest first.
+ */
+export function editYearChoices(cardYear, now) {
+	const years = cardYearChoices(now);
+
+	return Number.isInteger(cardYear) && !years.includes(cardYear) ? [cardYear, ...years].sort((first, second) => first - second) : years;
+}
+
+/**
  * Gives the title shown on a card, which always includes the card's year (FR-2). The year is added after the title,
  * unless the title already holds it as a word of its own.
  * @param {object} card - The card, or its details.

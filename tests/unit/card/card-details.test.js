@@ -13,6 +13,7 @@ import { describe, test } from 'node:test';
 import {
 	cardYearChoices,
 	defaultCardYear,
+	editYearChoices,
 	formatCardTitle,
 	NAME_MAX_LENGTH,
 	readCardDetails,
@@ -50,6 +51,20 @@ describe('defaultCardYear', () => {
 
 			assert.ok(cardYearChoices(now).includes(defaultCardYear(now)), `month ${month + 1}`);
 		}
+	});
+});
+
+describe('editYearChoices', () => {
+	test('editYearChoices offers this year and next year', () => {
+		assert.deepEqual(editYearChoices(2026, new Date(2026, 5, 15)), [2026, 2027]);
+	});
+
+	test('editYearChoices also offers the card\'s own year once it has ended, so the card can keep it', () => {
+		assert.deepEqual(editYearChoices(2025, new Date(2027, 0, 1)), [2025, 2027, 2028]);
+	});
+
+	test('editYearChoices offers the usual years for a card that has none', () => {
+		assert.deepEqual(editYearChoices(undefined, new Date(2026, 5, 15)), [2026, 2027]);
 	});
 });
 

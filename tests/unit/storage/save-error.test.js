@@ -21,6 +21,10 @@ describe('saveErrorCode', () => {
 		assert.equal(saveErrorCode(new DOMException('Gone', 'NotFoundError')), 'missing');
 	});
 
+	test('saveErrorCode tells when the square was changed in another tab', () => {
+		assert.equal(saveErrorCode(new DOMException('Changed', 'SquareChangedError')), 'changed');
+	});
+
 	test('saveErrorCode gives a general code for anything else', () => {
 		assert.equal(saveErrorCode(new DOMException('Blocked', 'SecurityError')), 'failed');
 		assert.equal(saveErrorCode(undefined), 'failed');

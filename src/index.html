@@ -135,11 +135,17 @@
 			<!-- tabindex="-1" lets the script move focus here once a card is made, without adding a stop to the Tab order. -->
 			<h2 class="bingo-card-title" id="bingo-card-title" tabindex="-1"></h2>
 			<p class="bingo-card-name" hidden></p>
-			<p class="form-hint bingo-card-hint">Choose a square to mark it complete.</p>
+			<p class="form-hint bingo-card-hint"></p>
 			<div class="bingo-card-board">
 				<ol class="bingo-card-grid" aria-label="Card squares"></ol>
 				<img class="card-watermark" alt="" hidden>
 			</div>
+		</section>
+		<!-- Hidden until there is a card, and once the card is locked (FR-46). -->
+		<section class="card-edit" aria-labelledby="card-edit-heading" hidden>
+			<h2 class="section-heading" id="card-edit-heading">Edit your card</h2>
+			<p class="form-hint">Change the title, year or name. To change a goal, or a square you have completed, choose the square on your card.</p>
+			<button class="button-secondary card-details-open" type="button">Edit title, year or name</button>
 		</section>
 		<section class="card-downloads" aria-labelledby="card-downloads-heading" hidden>
 			<h2 class="section-heading" id="card-downloads-heading">Download your card</h2>
@@ -190,16 +196,17 @@
 				<h2 class="section-heading square-dialog-goal" id="square-dialog-goal"></h2>
 				<p class="form-error square-error" role="alert" hidden></p>
 				<p class="square-status" role="status"></p>
+				<!-- The photo buttons open this file box, which stays hidden because browsers each draw it differently.
+				     HEIC is named because Windows does not count it as an image. -->
+				<input class="square-photo-input" type="file" accept="image/*,.heic,.heif" hidden>
 				<div class="app-dialog-content" data-step="choose">
-					<p>Finished it? Add a photo of your model, or just cross the square off. This cannot be undone yet.</p>
+					<p>Finished it? Add a photo of your model, or just cross the square off.</p>
 					<div class="app-dialog-buttons">
 						<button class="button-primary square-add-photo" type="button">Add a photo</button>
 						<button class="button-secondary square-cross-off" type="button">Cross off</button>
+						<button class="button-secondary square-edit-goal" type="button">Change goal</button>
 						<button class="button-secondary square-dialog-close" type="button">Cancel</button>
 					</div>
-					<!-- The button above opens this file box, which stays hidden because browsers each draw it differently.
-					     HEIC is named because Windows does not count it as an image. -->
-					<input class="square-photo-input" type="file" accept="image/*,.heic,.heif" hidden>
 				</div>
 				<div class="app-dialog-content photo-crop" data-step="crop" hidden>
 					<p>Drag the photo, or use the sliders, to choose what shows in the square. Zoom out to fit all of it in.</p>
@@ -229,10 +236,99 @@
 					<img class="square-done-photo" alt="Your photo for this square" hidden>
 					<p class="square-done-date"></p>
 					<div class="app-dialog-buttons">
-						<button class="button-secondary square-dialog-close" type="button">Close</button>
+						<button class="button-secondary square-edit-date" type="button">Change date</button>
+						<button class="button-secondary square-edit-photo" type="button"></button>
+						<button class="button-secondary square-move-photo" type="button">Move photo</button>
+						<button class="button-secondary square-undo" type="button">Undo square</button>
+						<button class="button-primary square-dialog-close" type="button">Close</button>
+					</div>
+				</div>
+				<!-- novalidate swaps the browser's own error bubbles, which look different in every browser, for the app's messages. -->
+				<form class="app-dialog-content square-goal-form" data-step="goal" novalidate hidden>
+					<div class="form-field">
+						<label class="form-label" for="square-goal-choice">Goal</label>
+						<select class="form-input" id="square-goal-choice" name="choice"></select>
+					</div>
+					<div class="form-field square-own-goal">
+						<label class="form-label" for="square-goal-text">Your own goal</label>
+						<input class="form-input" id="square-goal-text" name="goal" type="text" autocomplete="off" aria-describedby="square-goal-text-error">
+						<p class="form-error" id="square-goal-text-error" hidden></p>
+					</div>
+					<div class="app-dialog-buttons">
+						<button class="button-primary" type="submit">Save goal</button>
+						<button class="button-secondary square-dialog-close" type="button">Cancel</button>
+					</div>
+				</form>
+				<form class="app-dialog-content square-date-form" data-step="date" novalidate hidden>
+					<div class="form-field">
+						<label class="form-label" for="square-date-input">Completion date</label>
+						<input class="form-input" id="square-date-input" name="date" type="date" aria-describedby="square-date-input-error">
+						<p class="form-error" id="square-date-input-error" hidden></p>
+					</div>
+					<div class="app-dialog-buttons">
+						<button class="button-primary" type="submit">Save date</button>
+						<button class="button-secondary square-dialog-close" type="button">Cancel</button>
+					</div>
+				</form>
+				<form class="app-dialog-content square-move-form" data-step="move" novalidate hidden>
+					<p>The photo and its date move to the square you choose.</p>
+					<div class="form-field">
+						<label class="form-label" for="square-move-target">Move to</label>
+						<select class="form-input" id="square-move-target" name="target"></select>
+					</div>
+					<div class="app-dialog-buttons">
+						<button class="button-primary" type="submit">Move photo</button>
+						<button class="button-secondary square-dialog-close" type="button">Cancel</button>
+					</div>
+				</form>
+				<div class="app-dialog-content" data-step="swap" hidden>
+					<p class="square-swap-text"></p>
+					<div class="app-dialog-buttons">
+						<button class="button-secondary square-dialog-close" type="button">Keep as they are</button>
+						<button class="button-primary square-swap" type="button">Swap squares</button>
+					</div>
+				</div>
+				<div class="app-dialog-content" data-step="replace" hidden>
+					<p>Replace this square's photo? The old photo will be deleted from your card. This cannot be undone.</p>
+					<div class="app-dialog-buttons">
+						<button class="button-secondary square-dialog-close" type="button">Keep old photo</button>
+						<button class="button-primary square-replace-photo" type="button">Replace photo</button>
+					</div>
+				</div>
+				<div class="app-dialog-content" data-step="undo" hidden>
+					<p class="square-undo-text"></p>
+					<div class="app-dialog-buttons">
+						<button class="button-secondary square-dialog-close" type="button">Keep square</button>
+						<button class="button-primary square-undo-confirm" type="button">Undo square</button>
 					</div>
 				</div>
 			</div>
+		</dialog>
+		<dialog class="app-dialog card-details-dialog" aria-labelledby="card-details-heading">
+			<form class="app-dialog-content card-details-form" novalidate>
+				<h2 class="section-heading" id="card-details-heading">Edit title, year or name</h2>
+				<p>Your squares and watermark stay as they are.</p>
+				<div class="form-field">
+					<label class="form-label" for="edit-card-title">Title</label>
+					<input class="form-input" id="edit-card-title" name="title" type="text" autocomplete="off" aria-describedby="edit-card-title-error">
+					<p class="form-error" id="edit-card-title-error" hidden></p>
+				</div>
+				<div class="form-field">
+					<label class="form-label" for="edit-card-year">Year</label>
+					<select class="form-input" id="edit-card-year" name="year" aria-describedby="edit-card-year-error"></select>
+					<p class="form-error" id="edit-card-year-error" hidden></p>
+				</div>
+				<div class="form-field">
+					<label class="form-label" for="edit-card-name">Name or nickname <span class="form-optional">(optional)</span></label>
+					<input class="form-input" id="edit-card-name" name="name" type="text" autocomplete="off" aria-describedby="edit-card-name-error">
+					<p class="form-error" id="edit-card-name-error" hidden></p>
+				</div>
+				<p class="form-error card-details-save-error" role="alert" hidden></p>
+				<div class="app-dialog-buttons">
+					<button class="button-primary" type="submit">Save changes</button>
+					<button class="button-secondary card-details-cancel" type="button">Cancel</button>
+				</div>
+			</form>
 		</dialog>
 		<dialog class="app-dialog watermark-dialog" aria-labelledby="watermark-dialog-heading">
 			<form class="app-dialog-content" method="dialog">

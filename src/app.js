@@ -45,7 +45,9 @@ function startApp() {
 	const cardPanel = new CardPanel({
 		backupEl,
 		cardEl: document.querySelector('.bingo-card'),
+		detailsDialogEl: document.querySelector('.card-details-dialog'),
 		downloadsEl: document.querySelector('.card-downloads'),
+		editEl: document.querySelector('.card-edit'),
 		squareDialogEl: document.querySelector('.square-dialog'),
 		squareTemplateEl: document.querySelector('.card-square-template'),
 		watermarkDialogEl: document.querySelector('.watermark-dialog'),
