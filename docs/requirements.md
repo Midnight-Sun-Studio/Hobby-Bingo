@@ -38,6 +38,7 @@ Version 2 follows version 1 and includes every requirement marked v2 in the tabl
 - Detecting and celebrating a bingo, except for squares completed after the card's year has ended
 - Adjusting the watermark's size and transparency
 - A change log in the app that lists every release
+- Collapsible sections, and an Edit Mode that hides the editing controls until they are needed
 
 ## Version 3 scope
 
@@ -155,6 +156,14 @@ For the version 2 grids, doubling every range for 7×7 and tripling it for 9×9 
 | FR-40 | The app warns users that clearing browser data deletes their cards. | v1 |
 | FR-41 | The app has a privacy notice, in the usual place for web apps or as its own main menu option. | v1 |
 | FR-50 | The app requests persistent storage, and prompts iPhone and iPad users to add it to the Home Screen, to reduce the risk of the browser deleting their cards. | v1 |
+
+### Page sections and Edit Mode
+
+| ID | Requirement | Version |
+| --- | --- | --- |
+| FR-52 | The "Make a card", "Edit your card", "Download your card" and "Back up or share your card" sections can be collapsed, and the app remembers whether each was open or collapsed. | v2 |
+| FR-53 | With no active card, the "Make a card" section is open. It collapses once a card is made or imported. | v2 |
+| FR-54 | An Edit Mode toggle shows or hides the controls for editing a card and its completed squares. It is off by default, and the app remembers it. | v2 |
 
 ### Change log
 

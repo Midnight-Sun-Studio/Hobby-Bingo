@@ -11,7 +11,7 @@ import { expect, test } from '@playwright/test';
 
 import { NAME_MAX_LENGTH, TITLE_MAX_LENGTH } from '../../src/card/card-details.js';
 import { DEFAULT_GOALS } from '../../src/card/default-goals.js';
-import { confirmReplace, makerField } from './card-actions.js';
+import { confirmReplace, makerField, openSection } from './card-actions.js';
 import { cardSquares } from './card-squares.js';
 import { press } from './press.js';
 
@@ -278,6 +278,7 @@ async function expectLegibleSquares(page) {
  * @param {string} [details.year] - The year to choose. Left as it is when not given.
  */
 async function makeCard(page, { name, title, year }) {
+	await openSection(page, 'Make a card');
 	await makerField(page, 'Title').fill(title);
 
 	if (name !== undefined) {

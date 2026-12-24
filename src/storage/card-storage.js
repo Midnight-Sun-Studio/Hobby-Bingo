@@ -101,6 +101,18 @@ function openDatabase() {
 }
 
 /**
+ * Deletes a card and its photos within a transaction.
+ * @param {IDBTransaction} transaction - A readwrite transaction over both stores.
+ * @param {string} cardId - The card's ID. Nothing happens if there is no such card.
+ */
+async function removeCard(transaction, cardId) {
+	const card = await requestResult(transaction.objectStore(CARD_STORE).get(cardId));
+
+	transaction.objectStore(CARD_STORE).delete(cardId);
+	listPhotoIds(card ?? null).forEach((photoId) => transaction.objectStore(PHOTO_STORE).delete(photoId));
+}
+
+/**
  * Waits for an IndexedDB request to finish.
  * @param {IDBRequest} request - The request.
  * @returns {Promise<*>} The request's result.
@@ -132,18 +144,6 @@ async function runWork(transaction, work) {
 
 		throw error;
 	}
-}
-
-/**
- * Deletes a card and its photos within a transaction.
- * @param {IDBTransaction} transaction - A readwrite transaction over both stores.
- * @param {string} cardId - The card's ID. Nothing happens if there is no such card.
- */
-async function removeCard(transaction, cardId) {
-	const card = await requestResult(transaction.objectStore(CARD_STORE).get(cardId));
-
-	transaction.objectStore(CARD_STORE).delete(cardId);
-	listPhotoIds(card ?? null).forEach((photoId) => transaction.objectStore(PHOTO_STORE).delete(photoId));
 }
 
 /**

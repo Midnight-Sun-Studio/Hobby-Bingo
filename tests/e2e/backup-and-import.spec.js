@@ -11,7 +11,7 @@ import { readFile } from 'node:fs/promises';
 
 import { expect, test } from '@playwright/test';
 
-import { addPhoto, applyWatermark, confirmReplace, crossOff, makeFirstCard } from './card-actions.js';
+import { addPhoto, applyWatermark, confirmReplace, crossOff, makeFirstCard, openSection, pressMakeCard, sectionToggle } from './card-actions.js';
 import { cardSquares, squareButton } from './card-squares.js';
 import { downloadName } from './download-name.js';
 import { middleColour, stripedImage } from './image-files.js';
@@ -134,6 +134,7 @@ test.describe('importing a card', () => {
 	test('an imported card shows its watermark', async ({ browser, page }) => {
 		await makeFirstCard(page);
 		await applyWatermark(page, 'Add watermark', await stripedImage(page));
+		await expect(page.locator('.card-watermark')).toBeVisible();
 		const { file } = await exportCard(page);
 		const otherDevice = await openOtherDevice(browser);
 
@@ -182,7 +183,7 @@ test.describe('importing a card', () => {
 		await makeFirstCard(page);
 		await crossOff(page, 2);
 		const { contents, file } = await exportCard(page);
-		await press(page.getByRole('button', { name: 'Make card' }));
+		await pressMakeCard(page);
 		await confirmReplace(page);
 		await expect(squareButton(page, 2)).not.toHaveAttribute('data-mark', 'cross');
 
@@ -191,6 +192,18 @@ test.describe('importing a card', () => {
 
 		await expect(squareButton(page, 2)).toHaveAttribute('data-mark', 'cross');
 		await expect(cardSquares(page).nth(0)).toContainText(contents.cards[0].squares[0].goal);
+	});
+
+	test('importing a card collapses Make a card, and moves to the imported card', async ({ page }) => {
+		await makeFirstCard(page);
+		const { file } = await exportCard(page);
+		await openSection(page, 'Make a card');
+
+		await importCard(page, file);
+		await confirmReplace(page);
+
+		await expect(sectionToggle(page, 'Make a card')).toHaveAttribute('aria-expanded', 'false');
+		await expect(page.locator('.bingo-card-title')).toBeFocused();
 	});
 
 	test('a file that is not a card file is refused and changes nothing', async ({ page }) => {

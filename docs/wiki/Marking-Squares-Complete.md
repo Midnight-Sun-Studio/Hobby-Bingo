@@ -49,12 +49,12 @@ To change how dates are written, such as day first or month first, see [[Setting
 
 Tap a completed square to see its goal, its date and a larger view of its photo. Tap **Close** to go back to your card.
 
-The buttons there also let you change the date, add, change or move the photo, or undo the square. See [[Editing Your Card|Editing-Your-Card]].
+To change the date, add, change or move the photo, or undo the square, turn on **Edit Mode** under your card first. See [[Editing Your Card|Editing-Your-Card]].
 
 ## Things to know
 
 - **When the year is over, the card locks.** From 1 January you cannot mark or change squares on last year's card, unless you choose **Keep it editable** in [[Settings|Settings]].
-- **Marked the wrong square?** You can undo it, or move its photo to the right one. See [[Editing Your Card|Editing-Your-Card]].
+- **Marked the wrong square?** Turn on **Edit Mode** under your card, then undo the square or move its photo to the right one. See [[Editing Your Card|Editing-Your-Card]].
 - You can use the usual kinds of photo, such as JPEG, PNG and WebP, and HEIC photos from an iPhone. A HEIC photo can take a few seconds to open, especially the first time.
 - Photos are saved at up to 1,000 pixels wide, which keeps them sharp on your card without filling up your device. Your original photo is not changed, so keep it if you want the full-size version.
 - Extra details your camera stores in a photo, such as where it was taken, are not kept on your card.

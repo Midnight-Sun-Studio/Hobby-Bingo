@@ -15,19 +15,6 @@ import { fillsSquare } from '../photo/crop.js';
 // shared image is often seen on a phone.
 const BANNER_HEIGHT = 64;
 const BORDER_WIDTH = 4;
-const DATE_FONT = { maxFontSize: 44, minFontSize: 24 };
-const GAP = 20;
-const GOAL_FONT = { maxFontSize: 68, minFontSize: 24 };
-const GOAL_PADDING = 24;
-const HEADER_GAP = 40;
-const LINE_HEIGHT = 1.2;
-const MARGIN = 60;
-const NAME_FONT = { maxFontSize: 64, minFontSize: 48 };
-const TITLE_FONT = { maxFontSize: 120, minFontSize: 72 };
-// A long title shrinks rather than taking more height than two lines at the largest size.
-const TITLE_MAX_HEIGHT = 2 * TITLE_FONT.maxFontSize * LINE_HEIGHT;
-// The space between the watermark and the grid's edges, as a share of the grid, which must match watermark.css.
-const WATERMARK_INSET = 0.1;
 
 /**
  * The radius of a square's corners, in pixels. It must match card.css, which a unit test checks.
@@ -47,6 +34,12 @@ export const CROSS_OPACITY = 0.35;
  */
 export const CROSS_WIDTH = 14;
 
+const DATE_FONT = { maxFontSize: 44, minFontSize: 24 };
+const GAP = 20;
+const GOAL_FONT = { maxFontSize: 68, minFontSize: 24 };
+const GOAL_PADDING = 24;
+const HEADER_GAP = 40;
+
 /**
  * The width of a downloaded card image, in pixels: 8 inches at 300 dots per inch, so it prints sharply (NFR-4).
  * @type {number}
@@ -58,6 +51,11 @@ export const IMAGE_WIDTH_PX = 2400;
  * @type {number}
  */
 export const INNER_CORNER_RADIUS = 18;
+
+const LINE_HEIGHT = 1.2;
+const MARGIN = 60;
+const BOARD_WIDTH = IMAGE_WIDTH_PX - (2 * MARGIN);
+const NAME_FONT = { maxFontSize: 64, minFontSize: 48 };
 
 /**
  * The directions, as [x, y], of the eight shadows that outline the goal on a crossed-off square. They must match
@@ -72,14 +70,18 @@ export const OUTLINE_DIRECTIONS = Object.freeze([[-1, -1], [0, -1], [1, -1], [1,
  */
 export const OUTLINE_WIDTH = 4;
 
+const SQUARE_WIDTH = (BOARD_WIDTH - ((CARD_SIZE - 1) * GAP)) / CARD_SIZE;
+const TITLE_FONT = { maxFontSize: 120, minFontSize: 72 };
+// A long title shrinks rather than taking more height than two lines at the largest size.
+const TITLE_MAX_HEIGHT = 2 * TITLE_FONT.maxFontSize * LINE_HEIGHT;
+// The space between the watermark and the grid's edges, as a share of the grid, which must match watermark.css.
+const WATERMARK_INSET = 0.1;
+
 /**
  * How solid the watermark is, from 0 to 1. It must match watermark.css, which a unit test checks.
  * @type {number}
  */
 export const WATERMARK_OPACITY = 0.25;
-
-const BOARD_WIDTH = IMAGE_WIDTH_PX - (2 * MARGIN);
-const SQUARE_WIDTH = (BOARD_WIDTH - ((CARD_SIZE - 1) * GAP)) / CARD_SIZE;
 
 /**
  * A space in the image, in pixels from its top left corner.

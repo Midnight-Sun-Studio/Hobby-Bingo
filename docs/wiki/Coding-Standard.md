@@ -49,7 +49,7 @@ These are the coding standards for Hobby Bingo, a browser-only Progressive Web A
 
 Plain modern JavaScript, with no framework and no jQuery. These rules apply to every `.js` file except third-party libraries.
 
-ESLint checks the rules a tool can judge, using `eslint.config.js`. Run it with `npm run lint`. Code must pass with no errors before it is committed. To break a rule on purpose, use `// eslint-disable-next-line rule-name -- reason` with a genuine reason.
+ESLint checks the rules a tool can judge, including formatting, file headers, JSDoc and file order, using `eslint.config.js`. Run it with `npm run lint`. Code must pass with no errors before it is committed. To break a rule on purpose, use `// eslint-disable-next-line rule-name -- reason` with a genuine reason.
 
 ### File header
 
@@ -84,7 +84,7 @@ Every file starts with this header. Author and dates are left out because git re
 
 ### File order
 
-Order each module as follows, alphabetically within each section. Put a new function in its alphabetical place, not at the end.
+Order each module as follows, alphabetically within each section. Put a new function in its alphabetical place, not at the end. A constant that uses another constant can come later, after the one it uses.
 
 1. Imports
 2. Constants

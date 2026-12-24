@@ -4,7 +4,7 @@ You can save your card as a picture, to post in your club's chat, share on socia
 
 ## Download your card
 
-The **Download your card** buttons are under your card. They show once you have made one.
+The **Download your card** buttons are under your card. They show once you have made one. If you cannot see the buttons, tap the heading to open the section.
 
 ![The Download your card section, with the Download card and Download blank card buttons.](images/download-buttons.png)
 

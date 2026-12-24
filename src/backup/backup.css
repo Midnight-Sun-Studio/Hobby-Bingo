@@ -2,12 +2,6 @@
  * Hobby Bingo backups: the buttons under the card that export it to a card file and import one.
  */
 
-.card-backup {
-	display: flex;
-	flex-direction: column;
-	gap: 0.5rem;
-}
-
 .backup-buttons {
 	display: flex;
 	flex-wrap: wrap;

@@ -11,22 +11,24 @@ import { readFile } from 'node:fs/promises';
 
 import { expect, test } from '@playwright/test';
 
-import { applyWatermark, choosePhoto, confirmReplace, crossOff, makeFirstCard, makerField, openSquare, pressOnSlider, usePhoto } from './card-actions.js';
+import {
+	applyWatermark, choosePhoto, confirmReplace, crossOff, makeFirstCard, makerField, openSquare, pressMakeCard, pressOnSlider, usePhoto,
+} from './card-actions.js';
 import { cardSquares } from './card-squares.js';
 import { downloadName } from './download-name.js';
 import { stripedImage } from './image-files.js';
 import { press } from './press.js';
 import { watchRequests } from './watch-requests.js';
 
+// BANNER_EDGE, MIDDLE, ON_CROSS and TOP_EDGE are places in a square, as shares of its width and height.
+const BANNER_EDGE = { x: 0.03, y: 0.95 };
 const BLANK_BUTTON = 'Download blank card';
 const CARD_BUTTON = 'Download card';
 // Where the grid is in the image, in pixels: the space round it, a square's width, and the distance between two squares.
 const GRID = { margin: 60, square: 440, step: 460, width: 2280 };
+const MIDDLE = { x: 0.5, y: 0.5 };
 const MISSING_MESSAGE = 'At least one of your photos, or your watermark, could not be opened';
 const NOW = new Date('2027-03-10T12:00:00');
-// Places in a square, as shares of its width and height.
-const BANNER_EDGE = { x: 0.03, y: 0.95 };
-const MIDDLE = { x: 0.5, y: 0.5 };
 const ON_CROSS = { x: 0.1, y: 0.1 };
 const TOP_EDGE = { x: 0.5, y: 0.03 };
 
@@ -155,7 +157,7 @@ test.describe('the messages', () => {
 		await download(page, CARD_BUTTON);
 		await expect(downloads(page).getByRole('status')).toContainText('ready');
 
-		await press(page.getByRole('button', { name: 'Make card' }));
+		await pressMakeCard(page);
 		await confirmReplace(page);
 
 		await expect(downloads(page).getByRole('status')).toBeEmpty();

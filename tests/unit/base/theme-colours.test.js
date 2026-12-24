@@ -13,15 +13,22 @@ import { dirname, join, relative } from 'node:path';
 import { describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-const SOURCE_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'src');
-const THEME_PATH = join(SOURCE_DIR, 'base', 'theme.css');
-const SQUARE_PATH = join(SOURCE_DIR, 'square', 'square.css');
-const WATERMARK_PATH = join(SOURCE_DIR, 'watermark', 'watermark.css');
-// WCAG 2.2 AA: 4.5:1 for normal text (1.4.3) and 3:1 for focus outlines and control borders (1.4.11).
-const NON_TEXT_CONTRAST = 3;
 // WCAG sets no ratio for a hover change. 1.5:1 between a button's normal and hover colour is this project's own bar
 // for a change that is plain to see at a glance, rather than a faint tint.
 const HOVER_CONTRAST = 1.5;
+// NON_TEXT_CONTRAST and TEXT_CONTRAST are from WCAG 2.2 AA: 4.5:1 for normal text (1.4.3) and 3:1 for focus outlines and
+// control borders (1.4.11).
+const NON_TEXT_CONTRAST = 3;
+const NON_TEXT_PAIRS = [
+	['--colour-focus', '--colour-background'],
+	['--colour-focus', '--colour-surface'],
+	['--colour-control-border', '--colour-surface'],
+];
+const RAW_COLOUR_KEYWORD_PATTERN = /:\s*(?:black|white|red|green|blue|gray|grey|yellow|orange|purple)\s*[;!]/i;
+// A hex colour, or a colour function such as rgb() or hsl(). Named colours are caught by the separate keyword check.
+const RAW_COLOUR_PATTERN = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(/i;
+const SOURCE_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'src');
+const SQUARE_PATH = join(SOURCE_DIR, 'square', 'square.css');
 const TEXT_CONTRAST = 4.5;
 // Each text colour and the backgrounds it is drawn on.
 const TEXT_PAIRS = [
@@ -37,14 +44,8 @@ const TEXT_PAIRS = [
 	['--colour-error', '--colour-background'],
 	['--colour-error', '--colour-surface'],
 ];
-const NON_TEXT_PAIRS = [
-	['--colour-focus', '--colour-background'],
-	['--colour-focus', '--colour-surface'],
-	['--colour-control-border', '--colour-surface'],
-];
-// A hex colour, or a colour function such as rgb() or hsl(). Named colours are caught by the separate keyword check.
-const RAW_COLOUR_PATTERN = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(/i;
-const RAW_COLOUR_KEYWORD_PATTERN = /:\s*(?:black|white|red|green|blue|gray|grey|yellow|orange|purple)\s*[;!]/i;
+const THEME_PATH = join(SOURCE_DIR, 'base', 'theme.css');
+const WATERMARK_PATH = join(SOURCE_DIR, 'watermark', 'watermark.css');
 
 describe('theme colours', () => {
 	const palettes = readPalettes();

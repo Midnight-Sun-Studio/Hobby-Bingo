@@ -11,15 +11,15 @@ import { expect, test } from '@playwright/test';
 
 import { press } from './press.js';
 
-// The page background in each theme, as the browser reports it. These match --colour-background in theme.css.
+// DARK_BACKGROUND and LIGHT_BACKGROUND are the page background in each theme, as the browser reports it. These match --colour-background in theme.css.
 const DARK_BACKGROUND = 'rgb(21, 23, 28)';
-const LIGHT_BACKGROUND = 'rgb(250, 250, 247)';
-// The background of the app icon in each theme.
-const DARK_ICON = 'rgb(31, 34, 42)';
-const LIGHT_ICON = 'rgb(138, 59, 18)';
-// The header's background in each theme, --colour-surface in theme.css, which the browser's own bars match.
+// DARK_HEADER and LIGHT_HEADER are the header's background in each theme, --colour-surface in theme.css, which the browser's own bars match.
 const DARK_HEADER = '#1f222a';
+// DARK_ICON and LIGHT_ICON are the background of the app icon in each theme.
+const DARK_ICON = 'rgb(31, 34, 42)';
+const LIGHT_BACKGROUND = 'rgb(250, 250, 247)';
 const LIGHT_HEADER = '#ffffff';
+const LIGHT_ICON = 'rgb(138, 59, 18)';
 
 test.describe('theme', () => {
 	test('the theme picker starts on Auto, following the device', async ({ page }) => {

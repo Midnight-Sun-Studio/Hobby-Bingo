@@ -22,21 +22,21 @@ const PREVIOUS_RELEASE = { isDraft: false, notes: '- #80 Use the custom domain\n
 const RELEASED = { isDraft: false, notes: '- #83 Edited on GitHub\n', publishedAt: '2026-12-14T01:01:11Z', tag: 'v1.4.83' };
 const REPOSITORY = 'Midnight-Sun-Studio/Hobby-Bingo';
 const SERVICE_WORKER_FILE = 'src/service-worker.js';
-const SERVICE_WORKER_SOURCE = "const APP_VERSION = '1.0.0';\n";
+const SERVICE_WORKER_SOURCE = 'const APP_VERSION = \'1.0.0\';\n';
 const VERSION_FILE = 'src/version.js';
-const VERSION_SOURCE = "export const APP_VERSION = '1.0.0';\n";
+const VERSION_SOURCE = 'export const APP_VERSION = \'1.0.0\';\n';
 
 describe('prepareRelease', () => {
 	test('stamps VERSION.BUILD.ISSUE into the version file', () => {
 		const { files } = runPrepareRelease();
 
-		assert.equal(files.get(VERSION_FILE), "export const APP_VERSION = '1.4.83';\n");
+		assert.equal(files.get(VERSION_FILE), 'export const APP_VERSION = \'1.4.83\';\n');
 	});
 
 	test('stamps the same version into the service worker, so browsers notice the update', () => {
 		const { files } = runPrepareRelease();
 
-		assert.equal(files.get(SERVICE_WORKER_FILE), "const APP_VERSION = '1.4.83';\n");
+		assert.equal(files.get(SERVICE_WORKER_FILE), 'const APP_VERSION = \'1.4.83\';\n');
 	});
 
 	test('returns the version and its tag', () => {
@@ -118,7 +118,7 @@ describe('prepareRelease', () => {
 	test('still stamps the version when the tag already exists', () => {
 		const { files } = runPrepareRelease(alreadyReleased());
 
-		assert.equal(files.get(VERSION_FILE), "export const APP_VERSION = '1.4.83';\n");
+		assert.equal(files.get(VERSION_FILE), 'export const APP_VERSION = \'1.4.83\';\n');
 	});
 
 	test('writes the release history with the new version, its notes and today\'s date above the GitHub releases', () => {

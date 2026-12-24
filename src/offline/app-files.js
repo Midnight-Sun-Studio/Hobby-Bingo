@@ -7,8 +7,6 @@
  * This file is part of Hobby Bingo.
  */
 
-const PAGE = './';
-
 /**
  * Every file the app needs, by its path from the app's folder, with './' for the page itself. Add each new file here:
  * tests/unit/offline/app-files.test.js fails while this list and src/ differ.
@@ -58,6 +56,10 @@ export const APP_FILES = Object.freeze([
 	'offline/app-files.js',
 	'offline/offline-rules.js',
 	'offline/offline-support.js',
+	'page-layout/collapsible-sections.js',
+	'page-layout/edit-mode.js',
+	'page-layout/page-layout-format.js',
+	'page-layout/page-layout.css',
 	'photo/crop.js',
 	'photo/heic-file.js',
 	'photo/heic-reader.js',
@@ -98,6 +100,7 @@ export const APP_FILES = Object.freeze([
 	'square/square.css',
 	'storage/card-storage.js',
 	'storage/file-cache.js',
+	'storage/page-layout-storage.js',
 	'storage/persistent-storage.js',
 	'storage/prompt-storage.js',
 	'storage/save-error.js',
@@ -115,6 +118,8 @@ export const APP_FILES = Object.freeze([
  * @type {string}
  */
 export const CACHE_PREFIX = 'hobby-bingo-files-';
+
+const PAGE = './';
 
 /**
  * Finds which of the app's files an address is for.

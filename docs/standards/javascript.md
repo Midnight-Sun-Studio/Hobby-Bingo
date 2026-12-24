@@ -17,8 +17,13 @@ are in `eslint.config.js`, so change them there when this standard changes.
 - A name that ESLint reports as undefined may be a browser feature the app has
   not used before. Check it against the supported browsers, then add it to the
   list in `eslint.config.js`.
-- Formatting, file order, file headers and JSDoc are not checked, so review
-  those by eye.
+- Formatting, file headers, JSDoc and file order are checked too. The formatting
+  and JSDoc rules come from two ESLint plugins. The file header and file order
+  rules are the project's own, in `scripts/eslint-rules/`.
+- `npx eslint . --fix` corrects most formatting. The other problems have to be
+  fixed by hand.
+- A tool cannot tell whether a description or a name is a good one, so review
+  those yourself.
 
 ## File Header (Required)
 
@@ -67,13 +72,18 @@ The author and the dates are left out because git records them.
 
 ## File Structure
 
-Order each module as follows, alphabetically within each section:
+Order each module as follows, with the names in each section in alphabetical
+order, ignoring capitals:
 
 1. Imports
 2. Constants
 3. Module-level state, kept to a minimum
 4. Classes
 5. Functions (exported and private)
+
+Code that uses something which has to be defined first, such as a constant
+worked out from another constant, may come later than its alphabetical place.
+ESLint does not check the order within the imports or the module-level state.
 
 ## Naming
 

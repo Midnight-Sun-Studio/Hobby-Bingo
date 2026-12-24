@@ -13,6 +13,15 @@ import { shouldOfferHomeScreen } from './home-screen.js';
 const PROMPT_NAME = 'home-screen';
 
 /**
+ * Tells whether the app was opened from the Home Screen rather than in the browser.
+ * @returns {boolean} True when it runs on its own, without the browser's address bar.
+ */
+function isOpenFromHomeScreen() {
+	// Safari on iPhone and iPad reports this with navigator.standalone. Other browsers use the display-mode media query.
+	return globalThis.navigator.standalone === true || globalThis.matchMedia('(display-mode: standalone)').matches;
+}
+
+/**
  * Shows the Home Screen tip when it suits this device, and hides it for good when the user asks.
  * @param {HTMLElement} tipEl - The tip's section, hidden to begin with. It holds a button that hides it.
  */
@@ -29,13 +38,4 @@ export function startHomeScreenTip(tipEl) {
 		hidePrompt(PROMPT_NAME);
 		tipEl.hidden = true;
 	});
-}
-
-/**
- * Tells whether the app was opened from the Home Screen rather than in the browser.
- * @returns {boolean} True when it runs on its own, without the browser's address bar.
- */
-function isOpenFromHomeScreen() {
-	// Safari on iPhone and iPad reports this with navigator.standalone. Other browsers use the display-mode media query.
-	return globalThis.navigator.standalone === true || globalThis.matchMedia('(display-mode: standalone)').matches;
 }

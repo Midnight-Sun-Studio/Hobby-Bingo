@@ -23,10 +23,10 @@ import {
 	stampVersion,
 } from '../../../../scripts/release/release-logic.js';
 
-const HISTORY_SOURCE = "// header\nexport const RELEASE_HISTORY = Object.freeze([\n\t{ version: '2.0.0' },\n]);\n";
+const HISTORY_SOURCE = '// header\nexport const RELEASE_HISTORY = Object.freeze([\n\t{ version: \'2.0.0\' },\n]);\n';
 const OID_A = 'a'.repeat(40);
 const OID_B = 'b'.repeat(40);
-const VERSION_SOURCE = "export const APP_VERSION = '1.0.0';\n";
+const VERSION_SOURCE = 'export const APP_VERSION = \'1.0.0\';\n';
 
 describe('buildCommitQuery', () => {
 	test('asks for each commit under its own alias, in order', () => {
@@ -259,7 +259,7 @@ describe('formatVersion', () => {
 
 describe('readMajorVersion', () => {
 	test('reads the first number of the version in the version file', () => {
-		assert.equal(readMajorVersion("export const APP_VERSION = '2.0.0';\n"), 2);
+		assert.equal(readMajorVersion('export const APP_VERSION = \'2.0.0\';\n'), 2);
 	});
 
 	test('throws when the file has no version in the expected form', () => {
@@ -306,12 +306,12 @@ describe('stampVersion', () => {
 	test('replaces the version in the version file and keeps the rest', () => {
 		const source = `// header\n${VERSION_SOURCE}// footer\n`;
 
-		assert.equal(stampVersion(source, '1.4.83'), "// header\nexport const APP_VERSION = '1.4.83';\n// footer\n");
+		assert.equal(stampVersion(source, '1.4.83'), '// header\nexport const APP_VERSION = \'1.4.83\';\n// footer\n');
 	});
 
 	test('throws when the new version is not three dot-separated numbers', () => {
 		assert.throws(() => stampVersion(VERSION_SOURCE, '1.4'), RangeError);
-		assert.throws(() => stampVersion(VERSION_SOURCE, "1.4.83'; alert(1); '"), RangeError);
+		assert.throws(() => stampVersion(VERSION_SOURCE, '1.4.83\'; alert(1); \''), RangeError);
 	});
 
 	test('throws when the file has no version to replace', () => {

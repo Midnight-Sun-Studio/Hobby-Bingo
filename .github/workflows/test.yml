@@ -39,7 +39,10 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v7
 
-      # Node.js comes with the runner, and the unit tests need no packages.
+      # The tests of the ESLint rules run ESLint itself.
+      - name: Install npm packages
+        run: npm ci
+
       - name: Run the unit tests
         run: npm run test:unit
 

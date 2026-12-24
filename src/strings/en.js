@@ -11,12 +11,12 @@ import { NAME_MAX_LENGTH, TITLE_MAX_LENGTH } from '../card/card-details.js';
 import { GOAL_MAX_LENGTH } from '../square/square-fields.js';
 
 /**
- * The text of the form's button that puts the chosen image on the card, without and with a watermark there already.
- * @type {Readonly<{add: string, change: string}>}
+ * The messages shown once a card file has been exported or imported.
+ * @type {Readonly<{exported: function(string): string, imported: string}>}
  */
-export const WATERMARK_BUTTONS = Object.freeze({
-	add: 'Add watermark',
-	change: 'Change watermark',
+export const CARD_FILE_TEXT = Object.freeze({
+	exported: (fileName) => `Your card file is ready: ${fileName}`,
+	imported: 'Your card has been imported.',
 });
 
 /**
@@ -97,15 +97,6 @@ export const CARD_FILE_ERRORS = Object.freeze({
 });
 
 /**
- * The messages shown once a card file has been exported or imported.
- * @type {Readonly<{exported: function(string): string, imported: string}>}
- */
-export const CARD_FILE_TEXT = Object.freeze({
-	exported: (fileName) => `Your card file is ready: ${fileName}`,
-	imported: 'Your card has been imported.',
-});
-
-/**
  * The messages shown when a settings file cannot be imported: by the reason readSettingsFile gives, and for a file
  * that will not open or settings that cannot be saved.
  * @type {Readonly<Object<string, string>>}
@@ -162,6 +153,15 @@ export const SQUARE_TEXT = Object.freeze({
 	undo: (hasPhoto) => (hasPhoto
 		? 'Undo this square? It will be unfinished again, and its photo and date will be deleted from your card. This cannot be undone.'
 		: 'Undo this square? It will be unfinished again, and its cross and date will be removed.'),
+});
+
+/**
+ * The text of the form's button that puts the chosen image on the card, without and with a watermark there already.
+ * @type {Readonly<{add: string, change: string}>}
+ */
+export const WATERMARK_BUTTONS = Object.freeze({
+	add: 'Add watermark',
+	change: 'Change watermark',
 });
 
 /**

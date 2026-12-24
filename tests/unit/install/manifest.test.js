@@ -13,11 +13,11 @@ import { dirname, join } from 'node:path';
 import { describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+// The first 8 bytes of every PNG file. Its width and height follow at bytes 16 and 20.
+const PNG_SIGNATURE = '89504e470d0a1a0a';
 const SOURCE_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'src');
 const HTML = readText('index.html');
 const MANIFEST = JSON.parse(readText('manifest.webmanifest'));
-// The first 8 bytes of every PNG file. Its width and height follow at bytes 16 and 20.
-const PNG_SIGNATURE = '89504e470d0a1a0a';
 
 describe('web app manifest', () => {
 	test('the page links to the manifest', () => {

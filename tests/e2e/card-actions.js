@@ -32,6 +32,7 @@ export async function addPhoto(page, index, file) {
  * @param {{buffer: Buffer, mimeType: string, name: string}} file - The image's file.
  */
 export async function applyWatermark(page, buttonName, file) {
+	await openSection(page, 'Make a card');
 	await page.getByLabel('Watermark image').setInputFiles(file);
 	await press(page.locator('.card-form').getByRole('button', { name: buttonName }));
 }
@@ -68,13 +69,12 @@ export async function crossOff(page, index) {
 }
 
 /**
- * Finds a field of the Make a card form. The dialog that edits a card has fields with the same labels.
+ * Finds the Edit Mode toggle under the card.
  * @param {import('@playwright/test').Page} page - The app page.
- * @param {string} label - The field's label.
- * @returns {import('@playwright/test').Locator} The field.
+ * @returns {import('@playwright/test').Locator} The toggle.
  */
-export function makerField(page, label) {
-	return page.locator('.card-form').getByLabel(label);
+export function editModeSwitch(page) {
+	return page.getByRole('switch', { name: 'Edit Mode' });
 }
 
 /**
@@ -87,6 +87,31 @@ export async function makeFirstCard(page) {
 }
 
 /**
+ * Finds a field of the Make a card form. The dialog that edits a card has fields with the same labels.
+ * @param {import('@playwright/test').Page} page - The app page.
+ * @param {string} label - The field's label.
+ * @returns {import('@playwright/test').Locator} The field.
+ */
+export function makerField(page, label) {
+	return page.locator('.card-form').getByLabel(label);
+}
+
+/**
+ * Opens one of the page's sections, unless it is open already. Make a card collapses each time a card is made.
+ * @param {import('@playwright/test').Page} page - The app page.
+ * @param {string} name - The section's heading, such as 'Make a card'.
+ */
+export async function openSection(page, name) {
+	const toggle = sectionToggle(page, name);
+
+	if (await toggle.getAttribute('aria-expanded') === 'false') {
+		await press(toggle);
+	}
+
+	await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+}
+
+/**
  * Opens a square's dialog.
  * @param {import('@playwright/test').Page} page - The app page, showing a card.
  * @param {number} index - The square's place, counting from 0 in reading order.
@@ -94,6 +119,15 @@ export async function makeFirstCard(page) {
 export async function openSquare(page, index) {
 	await press(cardSquares(page).nth(index).getByRole('button'));
 	await expect(squareDialog(page)).toBeVisible();
+}
+
+/**
+ * Opens the Make a card section, which is collapsed while there is a card, and presses Make card.
+ * @param {import('@playwright/test').Page} page - The app page.
+ */
+export async function pressMakeCard(page) {
+	await openSection(page, 'Make a card');
+	await press(page.getByRole('button', { name: 'Make card' }));
 }
 
 /**
@@ -112,12 +146,31 @@ export async function pressOnSlider(page, name, key) {
 }
 
 /**
+ * Finds the button in a section's heading, which opens and collapses the section.
+ * @param {import('@playwright/test').Page} page - The app page.
+ * @param {string} name - The section's heading, such as 'Make a card'.
+ * @returns {import('@playwright/test').Locator} The button.
+ */
+export function sectionToggle(page, name) {
+	return page.getByRole('heading', { name }).getByRole('button', { exact: true, name });
+}
+
+/**
  * Finds the dialog that marks a square complete.
  * @param {import('@playwright/test').Page} page - The app page.
  * @returns {import('@playwright/test').Locator} The dialog.
  */
 export function squareDialog(page) {
 	return page.locator('.square-dialog');
+}
+
+/**
+ * Turns on Edit Mode, which shows the controls that edit the card and its squares.
+ * @param {import('@playwright/test').Page} page - The app page, showing a card with Edit Mode off.
+ */
+export async function turnOnEditMode(page) {
+	await press(editModeSwitch(page));
+	await expect(editModeSwitch(page)).toBeChecked();
 }
 
 /**

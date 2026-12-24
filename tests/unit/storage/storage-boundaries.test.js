@@ -18,11 +18,11 @@ import { fileURLToPath } from 'node:url';
 const HEIC_LIBRARY = join('photo', 'libheif', 'libheif.js');
 // Browser features that send data to a server or another site.
 const NETWORK_APIS = /\b(?:fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource|RTCPeerConnection)\b/;
-const SOURCE_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'src');
 // The service worker downloads the app's own files, so it is the one script that may use the network. These are the only
 // two ways it may name fetch: to hear about a download the page asked for, and to pass that same request on unchanged.
 const SERVICE_WORKER = 'service-worker.js';
 const SERVICE_WORKER_FETCHES = /addEventListener\('fetch'|\bfetch\(event\.request\)/g;
+const SOURCE_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'src');
 // Browser storage features, including the storage manager that asks to keep data. The storage/ modules are the only place allowed to use them.
 const STORAGE_APIS = /\b(?:indexedDB|localStorage|sessionStorage|caches|IDBKeyRange|document\.cookie|navigator\??\.storage)\b/;
 const STORAGE_DIR = `storage${sep}`;

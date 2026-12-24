@@ -15,10 +15,10 @@ import { fileURLToPath } from 'node:url';
 
 import { APP_FILES, appFileFor, cacheNameFor } from '../../../src/offline/app-files.js';
 
-const SCOPE = 'https://example.org/bingo/';
-const SOURCE_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'src');
 // Files in src/ that the app never loads. The browser keeps the service worker itself, outside the app's cache.
 const NOT_KEPT = ['photo/libheif/LICENSE', 'photo/libheif/README.md', 'service-worker.js'];
+const SCOPE = 'https://example.org/bingo/';
+const SOURCE_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'src');
 
 describe('APP_FILES', () => {
 	test('every file the app needs is kept for offline use, and no file that does not exist', () => {
