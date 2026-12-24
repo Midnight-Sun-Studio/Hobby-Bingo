@@ -134,6 +134,7 @@ test.describe('importing a card', () => {
 	test('an imported card shows its watermark', async ({ browser, page }) => {
 		await makeFirstCard(page);
 		await applyWatermark(page, 'Add watermark', await stripedImage(page));
+		await expect(page.locator('.card-watermark')).toBeVisible();
 		const { file } = await exportCard(page);
 		const otherDevice = await openOtherDevice(browser);
 

@@ -7,17 +7,45 @@
  * This file is part of Hobby Bingo.
  */
 
+import stylistic from '@stylistic/eslint-plugin';
 import { defineConfig, globalIgnores } from 'eslint/config';
+import jsdoc from 'eslint-plugin-jsdoc';
 
-// The built-in names each kind of code uses. ESLint reports any other name as undefined, which catches typos. Add a name here
-// when the code first needs it, once it is checked against the supported browsers.
+import { fileHeaderRule } from './scripts/eslint-rules/file-header.js';
+import { fileOrderRule } from './scripts/eslint-rules/file-order.js';
+
+// BROWSER_NAMES, NODE_NAMES and PAGE_TEST_NAMES are the built-in names each kind of code uses. ESLint reports any other name as undefined, which catches typos.
+// Add a name when the code first needs it, once it is checked against the supported browsers.
 const BROWSER_NAMES = ['atob', 'Blob', 'btoa', 'crypto', 'document', 'DOMException', 'getComputedStyle', 'Image', 'Request', 'setTimeout', 'URL'];
-const NODE_NAMES = ['Blob', 'Buffer', 'console', 'DOMException', 'process', 'setTimeout', 'structuredClone', 'URL'];
-// Playwright tests hold functions that run in the page, so they use both kinds of name.
-const PAGE_TEST_NAMES = [
-	...BROWSER_NAMES, ...NODE_NAMES, 'caches', 'Event', 'HTMLCanvasElement', 'IDBFactory', 'IDBObjectStore', 'indexedDB',
-	'localStorage', 'matchMedia', 'Navigator', 'navigator', 'sessionStorage', 'StorageManager', 'TextDecoder', 'window',
-];
+
+// The "Formatting" section of docs/standards/javascript.md.
+const FORMATTING_RULES = {
+	'@stylistic/brace-style': ['error', 'stroustrup'],
+	'@stylistic/indent': ['error', 'tab', { SwitchCase: 1 }],
+	'@stylistic/quotes': ['error', 'single'],
+	'@stylistic/semi': 'error',
+};
+
+// The "Comments" section of docs/standards/javascript.md. Only exported code must have JSDoc, but any JSDoc must be complete.
+const JSDOC_RULES = {
+	'jsdoc/check-param-names': 'error',
+	'jsdoc/require-description': ['error', { contexts: ['any'] }],
+	'jsdoc/require-jsdoc': ['error', {
+		contexts: ['FunctionDeclaration', 'ClassDeclaration', 'VariableDeclaration'].map((type) => `ExportNamedDeclaration > ${type}`),
+		require: { FunctionDeclaration: false },
+	}],
+	'jsdoc/require-param': ['error', { checkConstructors: true }],
+	'jsdoc/require-param-description': 'error',
+	'jsdoc/require-returns': 'error',
+	'jsdoc/require-returns-description': 'error',
+	'jsdoc/require-throws': 'error',
+};
+
+// The "File Header" and "File Structure" sections of docs/standards/javascript.md, checked by the project's own rules.
+const LAYOUT_RULES = {
+	'hobby-bingo/file-header': 'error',
+	'hobby-bingo/file-order': 'error',
+};
 
 // Code that is almost certainly a mistake. ESLint publishes this as a ready-made list, but in a separate package.
 const MISTAKE_RULES = [
@@ -33,6 +61,13 @@ const MISTAKE_RULES = [
 	'no-unsafe-optional-chaining', 'no-unused-labels', 'no-unused-private-class-members', 'no-unused-vars', 'no-useless-assignment',
 	'no-useless-backreference', 'no-useless-catch', 'no-useless-escape', 'no-with', 'preserve-caught-error', 'require-yield',
 	'use-isnan', 'valid-typeof',
+];
+
+const NODE_NAMES = ['Blob', 'Buffer', 'console', 'DOMException', 'process', 'setTimeout', 'structuredClone', 'URL'];
+// Playwright tests hold functions that run in the page, so they use both kinds of name.
+const PAGE_TEST_NAMES = [
+	...BROWSER_NAMES, ...NODE_NAMES, 'caches', 'Event', 'HTMLCanvasElement', 'IDBFactory', 'IDBObjectStore', 'indexedDB',
+	'localStorage', 'matchMedia', 'Navigator', 'navigator', 'sessionStorage', 'StorageManager', 'TextDecoder', 'window',
 ];
 
 // Rules from docs/standards/javascript.md, web.md and general.md. Everything not listed here still needs a reviewer.
@@ -71,7 +106,17 @@ export default defineConfig([
 		linterOptions: { reportUnusedDisableDirectives: 'error' },
 		// ES2022 because the classes use private #fields, which every supported browser has.
 		languageOptions: { ecmaVersion: 2022, sourceType: 'module' },
+		plugins: {
+			'@stylistic': stylistic,
+			'hobby-bingo': { rules: { 'file-header': fileHeaderRule, 'file-order': fileOrderRule } },
+			jsdoc,
+		},
+		// The JSDoc uses import('./file.js') to name a type from another file, which is TypeScript's way of writing one.
+		settings: { jsdoc: { mode: 'typescript' } },
 		rules: {
+			...FORMATTING_RULES,
+			...JSDOC_RULES,
+			...LAYOUT_RULES,
 			...Object.fromEntries(MISTAKE_RULES.map((rule) => [rule, 'error'])),
 			...STANDARD_RULES,
 			// Destructuring is how the code copies an object without one of its fields.

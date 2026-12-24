@@ -9,9 +9,6 @@
 
 import { formatCalendarDate } from '../shared/calendar-date.js';
 
-// A date written only in numbers, with its four-digit year first or last, such as 2027-03-04 or 04/03/2027.
-const NUMERIC_DATE_PATTERN = /^(?:(\d{4}[-/.])(\d.*\d)|(\d.*[-/.])(\d{4}))$/;
-
 /**
  * The date formats the user can choose (FR-36), in the order the settings show them: the browser's own style, day
  * first, month first and ISO.
@@ -24,6 +21,9 @@ export const DATE_FORMAT_CHOICES = Object.freeze(['locale', 'day-first', 'month-
  * @type {string}
  */
 export const DEFAULT_DATE_FORMAT = 'locale';
+
+// A date written only in numbers, with its four-digit year first or last, such as 2027-03-04 or 04/03/2027.
+const NUMERIC_DATE_PATTERN = /^(?:(\d{4}[-/.])(\d.*\d)|(\d.*[-/.])(\d{4}))$/;
 
 /**
  * Writes a calendar date for people to read, in one of DATE_FORMAT_CHOICES.

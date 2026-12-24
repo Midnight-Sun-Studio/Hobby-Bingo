@@ -14,21 +14,6 @@ import { showBackupMessages } from './backup-messages.js';
 import { cardToImport, DataFileError, readDataFile } from './data-file.js';
 
 /**
- * Reads the card to import from a file, checking all of it before anything is saved.
- * @param {File} file - The file the user picked.
- * @returns {Promise<{errorCode: string|null, imported: ReturnType<typeof cardToImport>|null}>} The card and its
- *     photos, or a code from CARD_FILE_ERRORS when the file cannot be used.
- */
-async function readCardFile(file) {
-	try {
-		return { errorCode: null, imported: cardToImport(readDataFile(await file.text())) };
-	}
-	catch (error) {
-		return { errorCode: error instanceof DataFileError ? error.reason : 'unreadable', imported: null };
-	}
-}
-
-/**
  * Imports a card file: checks it, asks before the card on show is replaced, then saves the card and shows it.
  * @param {File} file - The file the user picked.
  * @param {object} importer - What the import uses.
@@ -61,6 +46,21 @@ async function importCardFile(file, { cardPanel, opening, replaceDialogEl }) {
 	await cardPanel.showNew(card);
 
 	return { errorCode: null, isImported: true };
+}
+
+/**
+ * Reads the card to import from a file, checking all of it before anything is saved.
+ * @param {File} file - The file the user picked.
+ * @returns {Promise<{errorCode: string|null, imported: ReturnType<typeof cardToImport>|null}>} The card and its
+ *     photos, or a code from CARD_FILE_ERRORS when the file cannot be used.
+ */
+async function readCardFile(file) {
+	try {
+		return { errorCode: null, imported: cardToImport(readDataFile(await file.text())) };
+	}
+	catch (error) {
+		return { errorCode: error instanceof DataFileError ? error.reason : 'unreadable', imported: null };
+	}
 }
 
 /**

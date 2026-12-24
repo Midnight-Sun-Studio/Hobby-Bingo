@@ -191,6 +191,7 @@ export class SquareDialog {
 
 	/**
 	 * Crosses the square off, dated today (FR-10, FR-32).
+	 * @returns {Promise<void>} Settles once the change is saved, or the dialog says why it was not.
 	 */
 	#crossOff() {
 		const { id } = this.#square;
@@ -259,6 +260,7 @@ export class SquareDialog {
 
 	/**
 	 * Saves the cropped photo on the square: marking it complete (FR-9), or in place of its old photo or cross (FR-34).
+	 * @returns {Promise<void>} Settles once the change is saved, or the dialog says why it was not.
 	 */
 	#savePhoto() {
 		const completedOn = this.#completedOn;

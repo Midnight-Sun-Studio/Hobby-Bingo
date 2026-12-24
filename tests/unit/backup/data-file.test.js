@@ -258,6 +258,15 @@ function assertRejected(text, reason) {
 }
 
 /**
+ * Writes a valid data file as text, with any fields replaced.
+ * @param {object} fields - Fields to set on the file.
+ * @returns {string} The file's JSON text.
+ */
+function fileText(fields) {
+	return JSON.stringify({ ...createDataFile({ cards: [CARD], exportedAt: EXPORTED_AT, photos: [PHOTO] }), ...fields });
+}
+
+/**
  * Makes a valid 5 by 5 card whose first square has a photo.
  * @param {object} details - The card's details.
  * @param {string} details.id - The card's ID.
@@ -284,13 +293,4 @@ function makeCard({ id, photoId = null, updatedAt }) {
  */
 function withSquare(fields) {
 	return { ...CARD, squares: CARD.squares.map((square, index) => (index === 0 ? { ...square, ...fields } : square)) };
-}
-
-/**
- * Writes a valid data file as text, with any fields replaced.
- * @param {object} fields - Fields to set on the file.
- * @returns {string} The file's JSON text.
- */
-function fileText(fields) {
-	return JSON.stringify({ ...createDataFile({ cards: [CARD], exportedAt: EXPORTED_AT, photos: [PHOTO] }), ...fields });
 }

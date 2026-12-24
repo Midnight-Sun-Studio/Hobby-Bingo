@@ -136,6 +136,16 @@ async function openInBrowser(blob) {
 }
 
 /**
+ * Places a photo in a square. square.css shows a photo that fills the square behind the date banner, and any other
+ * whole, above the banner.
+ * @param {HTMLElement} photoEl - The element showing the photo, with the square-photo class.
+ * @param {import('./crop.js').Size} size - The cropped photo's size.
+ */
+export function placePhoto(photoEl, size) {
+	photoEl.dataset.fit = fillsSquare(size) ? 'fill' : 'whole';
+}
+
+/**
  * Turns the text a canvas gives for its image into an image file.
  * @param {string} dataUrl - The text, from toDataURL.
  * @returns {Blob} The image file.
@@ -150,16 +160,6 @@ function readDataUrl(dataUrl) {
 	}
 
 	return new Blob([Uint8Array.from(atob(base64), (character) => character.charCodeAt(0))], { type });
-}
-
-/**
- * Places a photo in a square. square.css shows a photo that fills the square behind the date banner, and any other
- * whole, above the banner.
- * @param {HTMLElement} photoEl - The element showing the photo, with the square-photo class.
- * @param {import('./crop.js').Size} size - The cropped photo's size.
- */
-export function placePhoto(photoEl, size) {
-	photoEl.dataset.fit = fillsSquare(size) ? 'fill' : 'whole';
 }
 
 /**

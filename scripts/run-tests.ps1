@@ -97,7 +97,7 @@ function Start-Site {
 Set-Location $RepoRoot
 
 if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
-	throw 'Node.js was not found. Install Node.js 22.13 or later from https://nodejs.org and run this script again.'
+	throw 'Node.js was not found. Install Node.js 22.22.2 or later (24.15 or later for Node.js 24) from https://nodejs.org and run this script again.'
 }
 
 # npm writes node_modules\.package-lock.json on every install, so a newer package-lock.json means the packages changed since.

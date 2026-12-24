@@ -78,6 +78,15 @@ export function editModeSwitch(page) {
 }
 
 /**
+ * Presses Make card, leaving the form as it is, and waits for the card.
+ * @param {import('@playwright/test').Page} page - The app page, with no card yet.
+ */
+export async function makeFirstCard(page) {
+	await press(page.getByRole('button', { name: 'Make card' }));
+	await expect(cardSquares(page)).toHaveCount(25);
+}
+
+/**
  * Finds a field of the Make a card form. The dialog that edits a card has fields with the same labels.
  * @param {import('@playwright/test').Page} page - The app page.
  * @param {string} label - The field's label.
@@ -85,15 +94,6 @@ export function editModeSwitch(page) {
  */
 export function makerField(page, label) {
 	return page.locator('.card-form').getByLabel(label);
-}
-
-/**
- * Presses Make card, leaving the form as it is, and waits for the card.
- * @param {import('@playwright/test').Page} page - The app page, with no card yet.
- */
-export async function makeFirstCard(page) {
-	await press(page.getByRole('button', { name: 'Make card' }));
-	await expect(cardSquares(page)).toHaveCount(25);
 }
 
 /**

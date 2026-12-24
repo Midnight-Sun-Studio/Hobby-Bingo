@@ -13,17 +13,6 @@ import { dirname, join, relative } from 'node:path';
 import { describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-const REPO_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
-const SOURCE_DIR = join(REPO_DIR, 'src');
-const INDEX_PATH = join(SOURCE_DIR, 'index.html');
-const ISSUE_FORMS_DIR = join(REPO_DIR, '.github', 'ISSUE_TEMPLATE');
-const REPORT_URL = 'https://github.com/Midnight-Sun-Studio/Hobby-Bingo/issues/new?template=bug-report.yml';
-// The footer's links to the user guide and the bug report form. They are the only addresses on another site the app may
-// hold, because nothing loads from them: the browser only goes there when the user chooses a link.
-const FOOTER_LINKS = [
-	{ file: INDEX_PATH, reference: 'https://github.com/Midnight-Sun-Studio/Hobby-Bingo/wiki' },
-	{ file: INDEX_PATH, reference: REPORT_URL },
-];
 // Matches src and href attributes in HTML, url() in CSS, and import specifiers in JavaScript.
 const REFERENCE_PATTERNS = [
 	/\b(?:src|href)\s*=\s*["']([^"']+)["']/g,
@@ -31,7 +20,18 @@ const REFERENCE_PATTERNS = [
 	/\bimport\s+(?:[^'"]*?\s+from\s+)?["']([^"']+)["']/g,
 	/\bimport\(\s*["']([^"']+)["']\s*\)/g,
 ];
+const REPO_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+const ISSUE_FORMS_DIR = join(REPO_DIR, '.github', 'ISSUE_TEMPLATE');
+const REPORT_URL = 'https://github.com/Midnight-Sun-Studio/Hobby-Bingo/issues/new?template=bug-report.yml';
 const SCANNED_EXTENSIONS = ['.css', '.html', '.js'];
+const SOURCE_DIR = join(REPO_DIR, 'src');
+const INDEX_PATH = join(SOURCE_DIR, 'index.html');
+// The footer's links to the user guide and the bug report form. They are the only addresses on another site the app may
+// hold, because nothing loads from them: the browser only goes there when the user chooses a link.
+const FOOTER_LINKS = [
+	{ file: INDEX_PATH, reference: 'https://github.com/Midnight-Sun-Studio/Hobby-Bingo/wiki' },
+	{ file: INDEX_PATH, reference: REPORT_URL },
+];
 
 describe('app shell files', () => {
 	test('the app shell has an index page', () => {

@@ -375,6 +375,17 @@ describe('withWatermark', () => {
 });
 
 /**
+ * Makes a card with one square holding the given fields.
+ * @param {object} fields - The square's fields to set.
+ * @returns {object} The card.
+ */
+function cardWithSquare(fields) {
+	const card = createCard({ goals: ['Terrain Piece'] }, createCountingId());
+
+	return { ...card, squares: [{ ...card.squares[0], ...fields }] };
+}
+
+/**
  * Builds an ID maker that gives id-1, id-2 and so on, so tests know which ID each item gets.
  * @returns {function(): string} The ID maker.
  */
@@ -394,15 +405,4 @@ function createCountingId() {
  */
 function validCard(fields = {}) {
 	return { formatVersion: CARD_FORMAT_VERSION, id: 'card-1', squares: [], ...fields };
-}
-
-/**
- * Makes a card with one square holding the given fields.
- * @param {object} fields - The square's fields to set.
- * @returns {object} The card.
- */
-function cardWithSquare(fields) {
-	const card = createCard({ goals: ['Terrain Piece'] }, createCountingId());
-
-	return { ...card, squares: [{ ...card.squares[0], ...fields }] };
 }

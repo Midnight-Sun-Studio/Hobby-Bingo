@@ -15,17 +15,17 @@ import { normaliseYearEnd } from './year-end-lock.js';
 const NORMALISERS = Object.freeze({ dateFormat: normaliseDateFormat, theme: normaliseTheme, yearEnd: normaliseYearEnd });
 
 /**
+ * The names of the settings this version of the app knows, apart from formatVersion.
+ * @type {readonly string[]}
+ */
+export const SETTING_NAMES = Object.freeze(Object.keys(NORMALISERS));
+
+/**
  * The version of the settings record. Raise it, and convert older records when reading, whenever the shape changes.
  * Version 2 added dateFormat and yearEnd. A version 1 record is read by filling them in with their defaults.
  * @type {number}
  */
 export const SETTINGS_FORMAT_VERSION = 2;
-
-/**
- * The names of the settings this version of the app knows, apart from formatVersion.
- * @type {readonly string[]}
- */
-export const SETTING_NAMES = Object.freeze(Object.keys(NORMALISERS));
 
 /**
  * The app settings as they are stored.

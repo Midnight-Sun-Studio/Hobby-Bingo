@@ -429,6 +429,27 @@ async function openSettings(page) {
 }
 
 /**
+ * Records every piece of text the page draws on a canvas, such as the dates on a downloaded card, in globalThis.drawnText.
+ * @param {import('@playwright/test').Page} page - The app page.
+ */
+async function recordDrawnText(page) {
+	await page.evaluate(() => {
+		globalThis.drawnText = [];
+
+		// A downloaded card may be drawn on either kind of canvas, depending on the browser.
+		[globalThis.CanvasRenderingContext2D, globalThis.OffscreenCanvasRenderingContext2D].filter(Boolean).forEach(({ prototype }) => {
+			const { fillText } = prototype;
+
+			prototype.fillText = function recordText(text, ...rest) {
+				globalThis.drawnText.push(text);
+
+				return fillText.call(this, text, ...rest);
+			};
+		});
+	});
+}
+
+/**
  * Finds the header's Settings button.
  * @param {import('@playwright/test').Page} page - The app page.
  * @returns {import('@playwright/test').Locator} The button.
@@ -453,27 +474,6 @@ function settingsDialog(page) {
  */
 function settingsFile(contents) {
 	return { buffer: Buffer.from(JSON.stringify(contents)), mimeType: 'application/json', name: 'hobby-bingo-settings.json' };
-}
-
-/**
- * Records every piece of text the page draws on a canvas, such as the dates on a downloaded card, in globalThis.drawnText.
- * @param {import('@playwright/test').Page} page - The app page.
- */
-async function recordDrawnText(page) {
-	await page.evaluate(() => {
-		globalThis.drawnText = [];
-
-		// A downloaded card may be drawn on either kind of canvas, depending on the browser.
-		[globalThis.CanvasRenderingContext2D, globalThis.OffscreenCanvasRenderingContext2D].filter(Boolean).forEach(({ prototype }) => {
-			const { fillText } = prototype;
-
-			prototype.fillText = function recordText(text, ...rest) {
-				globalThis.drawnText.push(text);
-
-				return fillText.call(this, text, ...rest);
-			};
-		});
-	});
 }
 
 /**

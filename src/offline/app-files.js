@@ -7,8 +7,6 @@
  * This file is part of Hobby Bingo.
  */
 
-const PAGE = './';
-
 /**
  * Every file the app needs, by its path from the app's folder, with './' for the page itself. Add each new file here:
  * tests/unit/offline/app-files.test.js fails while this list and src/ differ.
@@ -120,6 +118,8 @@ export const APP_FILES = Object.freeze([
  * @type {string}
  */
 export const CACHE_PREFIX = 'hobby-bingo-files-';
+
+const PAGE = './';
 
 /**
  * Finds which of the app's files an address is for.
