@@ -11,7 +11,7 @@ import { expect, test } from '@playwright/test';
 
 import { NAME_MAX_LENGTH, TITLE_MAX_LENGTH } from '../../src/card/card-details.js';
 import { DEFAULT_GOALS } from '../../src/card/default-goals.js';
-import { confirmReplace, makerField, openSection } from './card-actions.js';
+import { makerField, openSection } from './card-actions.js';
 import { cardSquares } from './card-squares.js';
 import { press } from './press.js';
 
@@ -153,13 +153,12 @@ test.describe('card generation', () => {
 		await expect(cardTitle(page)).toHaveText('Keyboard card 2027');
 	});
 
-	test('making another card replaces the one shown', async ({ page }) => {
+	test('making another card shows it in place of the first', async ({ page }) => {
 		await makeCard(page, { title: 'First card' });
 		// Focus moves to the new card's title once it is saved, so typing must wait for that, as a person would.
 		await expect(cardTitle(page)).toBeFocused();
 
 		await makeCard(page, { title: 'Second card' });
-		await confirmReplace(page);
 
 		await expect(cardTitle(page)).toHaveText('Second card 2027');
 		await expect(cardSquares(page)).toHaveCount(25);

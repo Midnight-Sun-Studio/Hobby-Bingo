@@ -2,7 +2,7 @@ Hobby Bingo keeps your cards and photos in your browser, on your own device. Not
 
 ## How a card can be lost
 
-Your card is kept only in the browser you made it in, on that device. It is deleted if:
+Your cards are kept only in the browser you made them in, on that device. Apart from deleting a card yourself in **Your cards**, a card is lost if:
 
 - you clear your browser's data, history or cookies for Hobby Bingo, or for all sites
 - you made the card in a private or incognito window and then close it
@@ -11,9 +11,9 @@ Your card is kept only in the browser you made it in, on that device. It is dele
 
 The **Back up or share your card** section, under your card, reminds you of this:
 
-![The warning under the backup section: your card is kept only in this browser, on this device, and clearing your browser's data for this site deletes your card and its photos.](images/clearing-data-warning.png)
+![The warning under the backup section: your cards are kept only in this browser, on this device, and clearing your browser's data for this site deletes your cards and their photos.](images/clearing-data-warning.png)
 
-The best protection is a copy. Press **Export card** now and then, and keep the card file somewhere safe, such as a cloud drive or an email to yourself. If your card is ever lost, **Import card** brings it back with its photos, crosses and dates. See [[Backing Up and Sharing Your Card|Backing-Up-and-Sharing-Your-Card]].
+The best protection is a copy. Press **Export card** now and then for each of your cards, and keep the card files somewhere safe, such as a cloud drive or an email to yourself. If your card is ever lost, **Import card** brings it back with its photos, crosses and dates. See [[Backing Up and Sharing Your Card|Backing-Up-and-Sharing-Your-Card]].
 
 ## Asking your browser to keep your cards
 

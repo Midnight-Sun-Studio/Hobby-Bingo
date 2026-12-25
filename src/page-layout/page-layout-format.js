@@ -2,7 +2,7 @@
  * Copyright (c) 2026 Midnight Sun Studio
  *
  * File:        page-layout-format.js
- * Description: The versioned record of how the user left the page: which sections are open and whether Edit Mode is on.
+ * Description: The versioned record of how the user left the page: which sections are open, whether Edit Mode is on and which card was open.
  *
  * This file is part of Hobby Bingo.
  */
@@ -17,16 +17,18 @@ export const PAGE_LAYOUT_FORMAT_VERSION = 1;
 
 /**
  * The sections that can be collapsed, as named by the data-section attributes in index.html: "Back up or share your
- * card", "Download your card", "Edit your card" and "Make a card".
+ * card", "Your cards", "Download your card", "Edit your card" and "Make a card".
  * @type {readonly string[]}
  */
-export const SECTION_NAMES = Object.freeze(['backup', 'downloads', 'edit', 'maker']);
+export const SECTION_NAMES = Object.freeze(['backup', 'cards', 'downloads', 'edit', 'maker']);
 
 /**
  * How the user left the page.
  * @typedef {object} PageLayout
  * @property {number} formatVersion - The PAGE_LAYOUT_FORMAT_VERSION the record was written with.
  * @property {boolean} isEditMode - True when Edit Mode is on (FR-54).
+ * @property {string|null} openCardId - The ID of the card that was on show last (FR-5), or null when that is not known. The
+ *     card may have been deleted since.
  * @property {Object<string, boolean>} sections - Whether each section was left open, by its name in SECTION_NAMES. A
  *     section the user has not opened or collapsed yet is left out.
  */
@@ -53,13 +55,14 @@ export function isSectionOpen({ sections }, name, hasCard) {
  * @returns {PageLayout} The page layout, always valid.
  */
 export function parsePageLayout(text) {
-	const { isEditMode, sections } = readRecord(text);
+	const { isEditMode, openCardId, sections } = readRecord(text);
 	const storedSections = isPlainObject(sections) ? sections : {};
 	const knownNames = SECTION_NAMES.filter((name) => typeof storedSections[name] === 'boolean');
 
 	return {
 		formatVersion: PAGE_LAYOUT_FORMAT_VERSION,
 		isEditMode: isEditMode === true,
+		openCardId: typeof openCardId === 'string' ? openCardId : null,
 		sections: Object.fromEntries(knownNames.map((name) => [name, storedSections[name]])),
 	};
 }
@@ -108,6 +111,16 @@ export function withCardFound(layout) {
  */
 export function withEditMode(layout, isEditMode) {
 	return { ...layout, isEditMode };
+}
+
+/**
+ * Gives a copy of the page layout that remembers a different card as the one on show, leaving the original unchanged.
+ * @param {PageLayout} layout - The current page layout.
+ * @param {string} openCardId - The card's ID.
+ * @returns {PageLayout} The new page layout.
+ */
+export function withOpenCard(layout, openCardId) {
+	return { ...layout, openCardId };
 }
 
 /**

@@ -11,7 +11,7 @@ import { expect, test } from '@playwright/test';
 
 import { addExif, buildExif } from '../exif-photo.js';
 import {
-	addPhoto, applyWatermark, choosePhoto, confirmReplace, crossOff, makeFirstCard, openSquare, pressMakeCard, pressOnSlider, squareDialog, usePhoto,
+	addPhoto, applyWatermark, choosePhoto, crossOff, deleteCard, makeFirstCard, openSquare, pressOnSlider, squareDialog, usePhoto,
 } from './card-actions.js';
 import { cardSquares, dateBanner, squareButton, squarePhoto } from './card-squares.js';
 import { datedPhoto, heicPhoto, middleColour, stripedImage } from './image-files.js';
@@ -115,13 +115,12 @@ test.describe('crossing off a square', () => {
 		await expect(dateBanner(page, 3)).toBeHidden();
 	});
 
-	test('marking a card that was replaced in another tab says so', async ({ context, page }) => {
+	test('marking a card that was deleted in another tab says so', async ({ context, page }) => {
 		const otherTab = await context.newPage();
 		await otherTab.goto('./');
 		await expect(cardSquares(otherTab)).toHaveCount(25);
-		await pressMakeCard(otherTab);
-		await confirmReplace(otherTab);
-		await expect(otherTab.locator('.bingo-card-title')).toBeFocused();
+		await deleteCard(otherTab, 'My Hobby Bingo');
+		await expect(otherTab.locator('.bingo-card')).toBeHidden();
 
 		await openSquare(page, 3);
 		await press(squareDialog(page).getByRole('button', { name: 'Cross off' }));

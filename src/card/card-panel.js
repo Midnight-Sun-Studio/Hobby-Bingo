@@ -30,6 +30,7 @@ export class CardPanel {
 	#gridEl;
 	#hintEl;
 	#isEditMode = false;
+	#onCardSaved;
 	#onNewCard;
 	#resetDownloads;
 	#resetExport;
@@ -50,16 +51,20 @@ export class CardPanel {
 	 * @param {HTMLTemplateElement} elements.squareTemplateEl - The template holding one empty square.
 	 * @param {HTMLDialogElement} elements.watermarkDialogEl - The dialog that asks before a watermark is removed.
 	 * @param {HTMLElement} elements.watermarkFieldEl - The form field that holds the watermark's box and buttons.
-	 * @param {function(): void} onNewCard - Called each time a card has been made or imported, as it is shown.
+	 * @param {object} listeners - What to tell about the card.
+	 * @param {function(import('./card-format.js').Card): void} listeners.onCardSaved - Called with a card each time it is
+	 *     shown, or a change to it is saved.
+	 * @param {function(): void} listeners.onNewCard - Called each time a card has been made or imported, as it is shown.
 	 */
 	constructor({
 		backupEl, cardEl, detailsDialogEl, downloadsEl, editEl, editModeEl, squareDialogEl, squareTemplateEl, watermarkDialogEl, watermarkFieldEl,
-	}, onNewCard) {
+	}, { onCardSaved, onNewCard }) {
 		this.#cardEl = cardEl;
 		this.#editEl = editEl;
 		this.#editModeEl = editModeEl;
 		this.#gridEl = cardEl.querySelector('.bingo-card-grid');
 		this.#hintEl = cardEl.querySelector('.bingo-card-hint');
+		this.#onCardSaved = onCardSaved;
 		this.#onNewCard = onNewCard;
 		this.#resetDownloads = startDownloadControls(downloadsEl, () => this.#card);
 		this.#resetExport = startCardExport(backupEl, () => this.#card);
@@ -88,6 +93,21 @@ export class CardPanel {
 	 */
 	get cardId() {
 		return this.#card?.id ?? null;
+	}
+
+	/**
+	 * Hides the card on show and everything that works on it, once the last card has been deleted.
+	 */
+	clear() {
+		this.#card = null;
+		this.#cardEl.hidden = true;
+		this.#editEl.hidden = true;
+		this.#editModeEl.hidden = true;
+		this.#watermark.setWatermark(null);
+		// With no card there is nothing to put a watermark on, so its buttons are hidden as they are on a locked card.
+		this.#watermark.setLocked(true);
+		this.#resetDownloads(false);
+		this.#resetExport(false);
 	}
 
 	/**
@@ -125,26 +145,36 @@ export class CardPanel {
 		showCard(this.#cardEl, card, this.#squareTemplateEl);
 		this.#watermark.setWatermark(null);
 		this.#showLock();
-		this.#resetDownloads();
-		this.#resetExport();
+		this.#resetDownloads(true);
+		this.#resetExport(true);
+		this.#onCardSaved(card);
 
 		await Promise.all([this.#showWatermark(card), ...card.squares.map((square, index) => (square.photoId ? this.#showSquare(square, index) : null))]);
 	}
 
 	/**
-	 * Shows a card that has just been made or imported, and moves focus to its title, so keyboard and screen reader users
-	 * start from the top of it.
+	 * Shows a card the user has chosen, and moves focus to its title, so the card is on screen, and keyboard and screen
+	 * reader users start from the top of it.
+	 * @param {import('./card-format.js').Card} card - The card, as it is in storage.
+	 * @returns {Promise<void>} Settles once the photos are showing. It never rejects.
+	 */
+	async showAndFocus(card) {
+		const showing = this.show(card);
+
+		// The title is there at once, so focus does not wait for the photos to load.
+		this.#cardEl.querySelector('.bingo-card-title').focus();
+		await showing;
+	}
+
+	/**
+	 * Shows a card that has just been made or imported, and moves focus to its title.
 	 * @param {import('./card-format.js').Card} card - The card, as it is in storage.
 	 * @returns {Promise<void>} Settles once the photos are showing. It never rejects.
 	 */
 	async showNew(card) {
-		const showing = this.show(card);
-
-		// First, because it can fold away what is above the card, and focus scrolls to where the title is now.
+		// First, because it can fold away part of the page, and focus scrolls to where the title is then.
 		this.#onNewCard();
-		// The title is there at once, so focus does not wait for the photos to load.
-		this.#cardEl.querySelector('.bingo-card-title').focus();
-		await showing;
+		await this.showAndFocus(card);
 	}
 
 	/**
@@ -167,19 +197,21 @@ export class CardPanel {
 			return errorCode;
 		}
 
-		// A new card may have been made while the change was saving.
-		if (card.id !== this.#card.id) {
+		// Another card may have been shown, or this one deleted, while the change was saving.
+		if (card.id !== this.#card?.id) {
+			this.#onCardSaved(card);
 			return null;
 		}
 
 		const oldSquares = this.#card.squares;
 
 		this.#card = card;
+		this.#onCardSaved(card);
 		showCardDetails(this.#cardEl, card);
 		// A different year can lock or unlock the card.
 		this.#showLock();
-		this.#resetDownloads();
-		this.#resetExport();
+		this.#resetDownloads(true);
+		this.#resetExport(true);
 		await Promise.all(card.squares.map((square, index) => {
 			const { completedOn, goal, photoId } = oldSquares[index];
 			const isShown = square.completedOn === completedOn && square.goal === goal && square.photoId === photoId;
@@ -239,9 +271,9 @@ export class CardPanel {
 	async #showSquare(square, index) {
 		const squareEl = this.#gridEl.children[index];
 		const photo = await openPhoto(square.photoId);
-		const currentSquare = this.#card.squares[index];
+		const currentSquare = this.#card?.squares[index];
 
-		// The card may have been replaced, or the photo changed, while this one loaded.
+		// Another card may have been shown, or the photo changed, while this one loaded.
 		if (currentSquare?.id === square.id && currentSquare.photoId === square.photoId) {
 			showSquare(squareEl, currentSquare, photo);
 		}
@@ -255,7 +287,7 @@ export class CardPanel {
 		const photo = await openPhoto(card.watermarkPhotoId);
 
 		// The card or its watermark may have been changed while this one loaded.
-		if (photo && this.#card.watermarkPhotoId === photo.id) {
+		if (photo && this.#card?.watermarkPhotoId === photo.id) {
 			this.#watermark.setWatermark(photo);
 		}
 	}

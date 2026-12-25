@@ -9,13 +9,14 @@
 
 import { expect, test } from '@playwright/test';
 
-import { confirmReplace, crossOff, makeFirstCard, makerField, openSection, sectionToggle, turnOnEditMode } from './card-actions.js';
+import { crossOff, makeFirstCard, makerField, openSection, sectionToggle, turnOnEditMode } from './card-actions.js';
 import { cardSquares } from './card-squares.js';
 import { press } from './press.js';
 
 const MAKER = 'Make a card';
 // Each section with something in it that shows only while the section is open.
 const SECTIONS = [
+	{ content: 'Delete My Hobby Bingo', name: 'Your cards' },
 	{ content: 'Make card', name: 'Make a card' },
 	{ content: 'Edit title, year or name', name: 'Edit your card' },
 	{ content: 'Download blank card', name: 'Download your card' },
@@ -144,12 +145,11 @@ test.describe('Make a card', () => {
 		await expect(page.locator('.bingo-card-title')).toBeInViewport();
 	});
 
-	test('it collapses once a card is replaced', async ({ page }) => {
+	test('it collapses once another card is made', async ({ page }) => {
 		await makeFirstCard(page);
 		await openSection(page, MAKER);
 
 		await press(page.getByRole('button', { name: 'Make card' }));
-		await confirmReplace(page);
 
 		await expect(sectionToggle(page, MAKER)).toHaveAttribute('aria-expanded', 'false');
 	});
@@ -172,16 +172,6 @@ test.describe('Make a card', () => {
 		await press(page.getByRole('button', { name: 'Make card' }));
 
 		await expect(page.getByRole('alert')).toContainText('no room left');
-	});
-
-	test('it stays open when the user keeps their card', async ({ page }) => {
-		await makeFirstCard(page);
-		await openSection(page, MAKER);
-
-		await press(page.getByRole('button', { name: 'Make card' }));
-		await press(page.getByRole('dialog').getByRole('button', { name: 'Keep card' }));
-
-		await expect(page.getByRole('button', { name: 'Make card' })).toBeVisible();
 	});
 
 	test('changing the card leaves it open', async ({ page }) => {

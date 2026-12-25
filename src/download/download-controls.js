@@ -18,8 +18,9 @@ import { makeCardImage } from './card-image.js';
  * Starts the download buttons, which stay hidden until there is a card.
  * @param {HTMLElement} sectionEl - The section that holds the buttons and their messages.
  * @param {function(): import('../card/card-format.js').Card} getCard - Gives the card on show.
- * @returns {function(): void} Call this whenever a different card is shown or the card on show changes. It shows the
- *     buttons and clears the messages, which were about the card as it was.
+ * @returns {function(boolean): void} Call this with true whenever a different card is shown or the card on show changes,
+ *     and with false when there is no longer a card. It shows or hides the buttons and clears the messages, which were
+ *     about the card as it was.
  */
 export function startDownloadControls(sectionEl, getCard) {
 	const errorEl = sectionEl.querySelector('.download-error');
@@ -64,8 +65,8 @@ export function startDownloadControls(sectionEl, getCard) {
 	sectionEl.querySelector('.download-card').addEventListener('click', () => download((card) => card, (title) => title));
 	sectionEl.querySelector('.download-blank').addEventListener('click', () => download(withoutMarks, DOWNLOAD_TEXT.blankTitle));
 
-	return () => {
-		sectionEl.hidden = false;
+	return (hasCard) => {
+		sectionEl.hidden = !hasCard;
 		showMessages();
 	};
 }

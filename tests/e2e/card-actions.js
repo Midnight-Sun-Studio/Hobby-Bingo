@@ -50,8 +50,8 @@ export async function choosePhoto(page, file) {
 }
 
 /**
- * Says yes to the question asked before a saved card is replaced.
- * @param {import('@playwright/test').Page} page - The app page, just after Make card was pressed.
+ * Says yes to the question asked before an imported card replaces the saved copy of the same card.
+ * @param {import('@playwright/test').Page} page - The app page, just after a card file was chosen.
  */
 export async function confirmReplace(page) {
 	await press(page.getByRole('dialog', { name: 'Replace your card?' }).getByRole('button', { name: 'Replace card' }));
@@ -66,6 +66,17 @@ export async function crossOff(page, index) {
 	await openSquare(page, index);
 	await press(squareDialog(page).getByRole('button', { name: 'Cross off' }));
 	await expect(squareDialog(page)).toBeHidden();
+}
+
+/**
+ * Deletes a card from the Your cards list and says yes to the question, without waiting for it to go.
+ * @param {import('@playwright/test').Page} page - The app page.
+ * @param {string} title - The card's title, or enough of it to pick out one card.
+ */
+export async function deleteCard(page, title) {
+	await openSection(page, 'Your cards');
+	await press(page.getByRole('button', { name: `Delete ${title}` }));
+	await press(page.getByRole('dialog', { name: 'Delete this card?' }).getByRole('button', { name: 'Delete card' }));
 }
 
 /**

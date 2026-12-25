@@ -11,8 +11,8 @@ import { readFile } from 'node:fs/promises';
 
 import { expect, test } from '@playwright/test';
 
-import { addPhoto, applyWatermark, confirmReplace, crossOff, makeFirstCard, openSection, pressMakeCard, sectionToggle } from './card-actions.js';
-import { cardSquares, squareButton } from './card-squares.js';
+import { addPhoto, applyWatermark, confirmReplace, crossOff, deleteCard, makeFirstCard, makerField, openSection, pressMakeCard, sectionToggle } from './card-actions.js';
+import { cardButtons, cardSquares, squareButton } from './card-squares.js';
 import { downloadName } from './download-name.js';
 import { middleColour, stripedImage } from './image-files.js';
 import { press } from './press.js';
@@ -158,13 +158,13 @@ test.describe('importing a card', () => {
 		await otherDevice.context().close();
 	});
 
-	test('importing a card when one is on show asks before replacing it', async ({ page }) => {
+	test('importing a card you already have asks before replacing it', async ({ page }) => {
 		await makeFirstCard(page);
 		const { file } = await exportCard(page);
 
 		await importCard(page, file);
 
-		await expect(page.getByRole('dialog', { name: 'Replace your card?' })).toBeVisible();
+		await expect(page.getByRole('dialog', { name: 'Replace your card?' })).toContainText('You already have “My Hobby Bingo 2026”.');
 	});
 
 	test('choosing Keep card leaves the card on show as it was', async ({ page }) => {
@@ -183,15 +183,44 @@ test.describe('importing a card', () => {
 		await makeFirstCard(page);
 		await crossOff(page, 2);
 		const { contents, file } = await exportCard(page);
+		await deleteCard(page, 'My Hobby Bingo');
+		await expect(page.locator('.bingo-card')).toBeHidden();
+
+		await importCard(page, file);
+
+		await expect(squareButton(page, 2)).toHaveAttribute('data-mark', 'cross');
+		await expect(cardSquares(page).nth(0)).toContainText(contents.cards[0].squares[0].goal);
+	});
+
+	test('importing a card you do not have adds it to the ones you have, without asking', async ({ browser, page }) => {
+		const friendsDevice = await openOtherDevice(browser);
+		await makerField(friendsDevice, 'Title').fill('Shared card');
+		await makeFirstCard(friendsDevice);
+		const { file } = await exportCard(friendsDevice);
+		await friendsDevice.context().close();
+		await makeFirstCard(page);
+
+		await importCard(page, file);
+
+		await expect(page.locator('.bingo-card-title')).toHaveText('Shared card 2026');
+		await expect(cardButtons(page)).toHaveCount(2);
+	});
+
+	test('replacing a card that is not on show leaves the one on show saved', async ({ page }) => {
+		await makeFirstCard(page);
+		const { file } = await exportCard(page);
+		await crossOff(page, 2);
+		await openSection(page, 'Make a card');
+		await makerField(page, 'Title').fill('Second card');
 		await pressMakeCard(page);
-		await confirmReplace(page);
-		await expect(squareButton(page, 2)).not.toHaveAttribute('data-mark', 'cross');
+		await expect(page.locator('.bingo-card-title')).toContainText('Second card');
 
 		await importCard(page, file);
 		await confirmReplace(page);
 
-		await expect(squareButton(page, 2)).toHaveAttribute('data-mark', 'cross');
-		await expect(cardSquares(page).nth(0)).toContainText(contents.cards[0].squares[0].goal);
+		await expect(page.locator('.bingo-card-title')).toHaveText('My Hobby Bingo 2026');
+		await expect(squareButton(page, 2)).not.toHaveAttribute('data-mark', 'cross');
+		await expect(cardButtons(page)).toHaveCount(2);
 	});
 
 	test('importing a card collapses Make a card, and moves to the imported card', async ({ page }) => {

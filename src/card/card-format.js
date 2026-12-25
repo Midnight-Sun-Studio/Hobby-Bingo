@@ -109,10 +109,9 @@ function lastChangeTime(card) {
 }
 
 /**
- * Picks the card to open: the one used most recently. Version 1 shows one card, but more than one can be saved, for
- * example when the app is open in two tabs.
- * @param {Card[]} cards - The saved cards.
- * @returns {Card|null} The card whose squares changed last, or null when there are no cards.
+ * Picks the card whose squares changed most recently.
+ * @param {Card[]} cards - The cards.
+ * @returns {Card|null} The card, or null when there are no cards.
  */
 export function latestCard(cards) {
 	return cards.reduce((latest, card) => (latest && lastChangeTime(latest) >= lastChangeTime(card) ? latest : card), null);

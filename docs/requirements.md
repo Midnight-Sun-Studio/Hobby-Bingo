@@ -1,6 +1,6 @@
 # Hobby Bingo requirements
 
-Midnight Sun Studio · Last updated 23 December 2026
+Midnight Sun Studio · Last updated 24 December 2026
 
 This file is the master copy of the requirements. Change it through pull requests.
 
@@ -29,7 +29,7 @@ Version 1, due January 2027, includes every requirement marked v1 in the tables 
 
 Version 2 follows version 1 and includes every requirement marked v2 in the tables below. In summary, version 2 covers:
 
-- Keeping several cards at once and switching between them
+- Keeping several cards at once, switching between them and deleting them
 - Choosing a larger 7×7 or 9×9 grid, with the goal ranges scaled to fit
 - Choosing a challenging goal for the centre square instead of the free one
 - Creating custom goal lists, mixing them with the default list, and extra default lists for specific categories
@@ -75,6 +75,7 @@ IDs are for reference in discussion and testing. New requirements take the next 
 | FR-20 | The user can edit a card after it is generated. | v2 |
 | FR-46 | An app setting chooses what happens when a card's year ends: the card locks, or stays editable. The default is to lock. | v1 |
 | FR-5 | The app keeps several cards and lets the user work on more than one at a time. | v2 |
+| FR-55 | The user can delete a card, with its photos and progress, after confirming. | v2 |
 
 ### Watermark
 
@@ -161,7 +162,7 @@ For the version 2 grids, doubling every range for 7×7 and tripling it for 9×9 
 
 | ID | Requirement | Version |
 | --- | --- | --- |
-| FR-52 | The "Make a card", "Edit your card", "Download your card" and "Back up or share your card" sections can be collapsed, and the app remembers whether each was open or collapsed. | v2 |
+| FR-52 | The "Your cards", "Make a card", "Edit your card", "Download your card" and "Back up or share your card" sections can be collapsed, and the app remembers whether each was open or collapsed. | v2 |
 | FR-53 | With no active card, the "Make a card" section is open. It collapses once a card is made or imported. | v2 |
 | FR-54 | An Edit Mode toggle shows or hides the controls for editing a card and its completed squares. It is off by default, and the app remembers it. | v2 |
 

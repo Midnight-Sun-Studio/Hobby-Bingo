@@ -8,7 +8,7 @@ Use a card file to:
 
 ## Export your card
 
-The **Back up or share your card** buttons are under your card. **Export card** shows once you have made one. If you cannot see the buttons, tap the heading to open the section.
+The **Back up or share your card** buttons are at the bottom of the page, under your card. **Export card** saves the card that is on show, so if you have several, choose the one you want in **Your cards** first. It shows once you have made a card. If you cannot see the buttons, tap the heading to open the section.
 
 ![The Back up or share your card section, with the Export card and Import card buttons and the message "Your card file is ready: My Models 2027.json".](images/backup-buttons.png)
 
@@ -24,23 +24,23 @@ Exporting changes nothing on your card. Export again whenever you have marked mo
 
 ## Import a card
 
-You can import a card whether or not you already have one. **Import card** is in the **Back up or share your card** section, which is under the **Make a card** form until you make a card, then under your card.
+You can import a card whether or not you already have one. **Import card** is in the **Back up or share your card** section, which is at the bottom of the page.
 
 1. Get the card file onto the device, for example from an email, a chat, a cloud drive or AirDrop.
 2. Open Hobby Bingo, then tap or click **Import card**.
 3. Choose the card file.
-4. If you already have a card, Hobby Bingo asks **Replace your card?** first:
-   - **Replace card** deletes the card you have now, with its photos and progress, and opens the imported one in its place.
+4. If you already have this same card, such as when you restore a backup of it, Hobby Bingo asks **Replace your card?** first:
+   - **Replace card** deletes the copy you have now, with its photos and progress, and opens the one from the file in its place.
    - **Keep card** leaves your card as it is, and nothing is imported.
-5. The message **Your card has been imported** shows, with the card above it.
+5. The message **Your card has been imported** shows under the buttons, and the page moves up to the card.
 
-Hobby Bingo keeps one card at a time, so importing a card always takes the place of the one you have. **To keep your current card as well, export it first.** You can import it again later.
+Any other card is added to **Your cards**, and the cards you already have stay as they were. See [[Keeping Several Cards|Keeping-Several-Cards]].
 
 The imported card is saved on this device straight away, and it follows your own settings here. If its year has ended and you lock cards when their year ends, it opens locked. See [[Settings|Settings]].
 
 ## If a card file cannot be imported
 
-Hobby Bingo checks the whole file before it changes anything. If the file cannot be used, a message in red says why, and your card stays exactly as it was. This happens when:
+Hobby Bingo checks the whole file before it changes anything. If the file cannot be used, a message in red says why, and your cards stay exactly as they were. This happens when:
 
 - The file is not a Hobby Bingo card file, such as a photo, a settings file or a different file you chose by mistake.
 - The file is damaged, for example because it was changed by hand or only partly downloaded. Export the card again and use the new file.

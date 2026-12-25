@@ -11,12 +11,34 @@ import { NAME_MAX_LENGTH, TITLE_MAX_LENGTH } from '../card/card-details.js';
 import { GOAL_MAX_LENGTH } from '../square/square-fields.js';
 
 /**
- * The messages shown once a card file has been exported or imported.
- * @type {Readonly<{exported: function(string): string, imported: string}>}
+ * The messages shown as a card file is exported or imported.
+ * replaceQuestion asks before an imported card replaces the saved copy of the same card.
+ * @type {Readonly<{exported: function(string): string, imported: string, replaceQuestion: function(string): string}>}
  */
 export const CARD_FILE_TEXT = Object.freeze({
 	exported: (fileName) => `Your card file is ready: ${fileName}`,
 	imported: 'Your card has been imported.',
+	replaceQuestion: (label) => `You already have “${label}”. If you replace it, the photos and completed squares you have now are deleted, and the ones in the file take their place. This cannot be undone.`,
+});
+
+/**
+ * The messages shown under the Your cards list when a card cannot be deleted or opened.
+ * @type {Readonly<{deleteFailed: string, missing: string, openFailed: string}>}
+ */
+export const CARD_LIST_ERRORS = Object.freeze({
+	deleteFailed: 'This card could not be deleted. Check that your browser allows this site to store data, then try again.',
+	missing: 'This card is no longer saved. It may have been deleted in another tab or window.',
+	openFailed: 'This card could not be opened. Check that your browser allows this site to store data, then try again.',
+});
+
+/**
+ * The text of the Your cards list: the name screen readers give a card's Delete button, and the question asked before a
+ * card is deleted.
+ * @type {Readonly<{deleteButton: function(string): string, deleteQuestion: function(string): string}>}
+ */
+export const CARD_LIST_TEXT = Object.freeze({
+	deleteButton: (label) => `Delete ${label}`,
+	deleteQuestion: (label) => `“${label}”, its photos and all the squares you have completed will be deleted. This cannot be undone.`,
 });
 
 /**
@@ -76,7 +98,7 @@ export const SAVE_ERRORS = Object.freeze({
 	failed: 'This could not be saved. Check that your browser allows this site to store data, then try again.',
 	full: 'This could not be saved because there is no room left on your device. Free up some space, then try again.',
 	locked: 'This could not be saved because the card\'s year has ended, so it is locked.',
-	missing: 'This could not be saved because the card has been replaced. Reload the page to see your latest card.',
+	missing: 'This could not be saved because the card has been deleted, perhaps in another tab. Reload the page to see your other cards.',
 });
 
 /**

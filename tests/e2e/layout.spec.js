@@ -9,6 +9,8 @@
 
 import { expect, test } from '@playwright/test';
 
+import { makeFirstCard, turnOnEditMode } from './card-actions.js';
+
 // The narrowest phone still in common use, a portrait tablet, a landscape tablet and a large desktop screen.
 const SCREENS = [
 	{ height: 568, name: 'small phone', width: 320 },
@@ -28,6 +30,17 @@ test.describe('layout', () => {
 			expect(overflow).toBeLessThanOrEqual(0);
 		});
 	}
+
+	test('the card comes straight after the introduction, then what works on it, from top to bottom', async ({ page }) => {
+		await page.goto('./');
+		await makeFirstCard(page);
+		await turnOnEditMode(page);
+
+		const order = ['.app-intro', '.bingo-card', '.edit-mode', '.card-edit', '.card-maker', '.card-list', '.card-downloads', '.card-backup', '.app-footer'];
+		const tops = await Promise.all(order.map(async (selector) => (await page.locator(selector).boundingBox()).y));
+
+		expect(tops).toEqual(tops.toSorted((first, second) => first - second));
+	});
 
 	test('the content stays a readable width on a large desktop screen', async ({ page }) => {
 		await page.setViewportSize({ height: 1080, width: 1920 });

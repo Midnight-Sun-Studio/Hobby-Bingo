@@ -216,35 +216,60 @@ test.describe('card storage', () => {
 		expect(isPhotoSaved).toBe(true);
 	});
 
-	test('a card that takes the place of another removes the old card and its photos', async ({ page }) => {
+	test('saving a new card leaves the cards already saved as they were', async ({ page }) => {
 		const result = await page.evaluate(async () => {
 			const { createCard } = await import(new URL('card/card-format.js', document.baseURI).href);
 			const { createPhoto } = await import(new URL('photo/photo-format.js', document.baseURI).href);
 			const { loadCards, loadPhoto, saveCard } = await import(new URL('storage/card-storage.js', document.baseURI).href);
 			const photo = createPhoto(new Blob(['photo'], { type: 'image/jpeg' }));
-			const oldCard = await saveCard({ ...createCard({ goals: [], title: 'Old' }), watermarkPhotoId: photo.id }, { photos: [photo] });
 
-			await saveCard(createCard({ goals: [], title: 'New' }), { replacesCardId: oldCard.id });
+			await saveCard({ ...createCard({ goals: [], title: 'Old' }), watermarkPhotoId: photo.id }, { photos: [photo] });
+			await saveCard(createCard({ goals: [], title: 'New' }));
 
-			return { photo: await loadPhoto(photo.id), titles: (await loadCards()).map((card) => card.title) };
+			return { hasPhoto: (await loadPhoto(photo.id)) !== null, titles: (await loadCards()).map((card) => card.title).sort() };
 		});
 
-		expect(result).toEqual({ photo: null, titles: ['New'] });
+		expect(result).toEqual({ hasPhoto: true, titles: ['New', 'Old'] });
 	});
 
-	test('a card that cannot be saved leaves the card it would replace as it was', async ({ page }) => {
+	test('a card that cannot be saved leaves the saved copy as it was', async ({ page }) => {
 		const result = await page.evaluate(async () => {
 			const { createCard } = await import(new URL('card/card-format.js', document.baseURI).href);
 			const { loadCards, saveCard } = await import(new URL('storage/card-storage.js', document.baseURI).href);
 			const oldCard = await saveCard(createCard({ goals: [], title: 'Old' }));
 			// A function cannot be stored, so the browser refuses the write part way through the save.
-			const unstorable = { ...createCard({ goals: [], title: 'New' }), extra: () => {} };
-			const hasFailed = await saveCard(unstorable, { replacesCardId: oldCard.id }).then(() => false, () => true);
+			const hasFailed = await saveCard({ ...oldCard, extra: () => {}, title: 'New' }).then(() => false, () => true);
 
 			return { hasFailed, titles: (await loadCards()).map((card) => card.title) };
 		});
 
 		expect(result).toEqual({ hasFailed: true, titles: ['Old'] });
+	});
+
+	test('hasCard finds a saved card by its ID, even one this version of the app cannot read', async ({ page }) => {
+		const result = await page.evaluate(async () => {
+			const { createCard } = await import(new URL('card/card-format.js', document.baseURI).href);
+			const { DATABASE_NAME, hasCard, saveCard } = await import(new URL('storage/card-storage.js', document.baseURI).href);
+			const { id } = await saveCard(createCard({ goals: [] }));
+
+			await new Promise((resolve) => {
+				const request = indexedDB.open(DATABASE_NAME);
+
+				request.onsuccess = () => {
+					const transaction = request.result.transaction('cards', 'readwrite');
+
+					transaction.objectStore('cards').put({ formatVersion: 99, id: 'newer' });
+					transaction.oncomplete = () => {
+						request.result.close();
+						resolve();
+					};
+				};
+			});
+
+			return Promise.all([id, 'newer', 'unknown'].map(hasCard));
+		});
+
+		expect(result).toEqual([true, true, false]);
 	});
 
 	test('changing a card starts from the saved copy, so progress made in another tab is kept', async ({ page }) => {

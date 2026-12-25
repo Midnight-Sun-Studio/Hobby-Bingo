@@ -2,14 +2,14 @@
  * Copyright (c) 2026 Midnight Sun Studio
  *
  * File:        saved-card.spec.js
- * Description: Browser tests for keeping the card on this device: opening it again later, and asking before it is replaced.
+ * Description: Browser tests for keeping the card on this device: opening it again later, and what shows when it cannot be saved or opened.
  *
  * This file is part of Hobby Bingo.
  */
 
 import { expect, test } from '@playwright/test';
 
-import { applyWatermark, confirmReplace, crossOff, makeFirstCard, makerField, openSection, pressMakeCard } from './card-actions.js';
+import { applyWatermark, makeFirstCard, makerField, openSection, pressMakeCard } from './card-actions.js';
 import { cardSquares } from './card-squares.js';
 import { stripedImage } from './image-files.js';
 import { press } from './press.js';
@@ -77,35 +77,11 @@ test.describe('saved card', () => {
 		await expect(watermark(page)).toHaveJSProperty('naturalWidth', 1000);
 	});
 
-	test('making another card asks before replacing the saved one', async ({ page }) => {
-		await makeFirstCard(page);
-
-		await pressMakeCard(page);
-
-		await expect(page.getByRole('dialog', { name: 'Replace your card?' })).toBeVisible();
-	});
-
-	test('keeping the card leaves it and its progress as they were', async ({ page }) => {
-		await makeFirstCard(page);
-		await crossOff(page, 0);
-		const squares = await cardSquares(page).allTextContents();
-
-		await openSection(page, 'Make a card');
-		await makerField(page, 'Title').fill('Another card');
-		await pressMakeCard(page);
-		await press(page.getByRole('dialog').getByRole('button', { name: 'Keep card' }));
-
-		await expect(cardSquares(page)).toHaveText(squares);
-		await page.reload();
-		await expect(cardSquares(page)).toHaveText(squares);
-	});
-
 	test('the new card is the one that opens after a reload', async ({ page }) => {
 		await makeFirstCard(page);
 		await openSection(page, 'Make a card');
 		await makerField(page, 'Title').fill('Another card');
 		await pressMakeCard(page);
-		await confirmReplace(page);
 		await expect(page.locator('.bingo-card-title')).toContainText('Another card');
 
 		await page.reload();
@@ -113,7 +89,7 @@ test.describe('saved card', () => {
 		await expect(page.locator('.bingo-card-title')).toContainText('Another card');
 	});
 
-	test('a mistake in the form is shown before the question is asked', async ({ page }) => {
+	test('a mistake in the form is shown when there is already a card', async ({ page }) => {
 		await makeFirstCard(page);
 
 		await openSection(page, 'Make a card');
@@ -121,7 +97,6 @@ test.describe('saved card', () => {
 		await pressMakeCard(page);
 
 		await expect(page.getByText('Enter a title for your card.')).toBeVisible();
-		await expect(page.getByRole('dialog')).toBeHidden();
 	});
 
 	test('a full device shows a clear message and makes no card', async ({ page }) => {

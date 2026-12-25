@@ -7,7 +7,6 @@
  * This file is part of Hobby Bingo.
  */
 
-import { askDialog } from '../shared/ask-dialog.js';
 import { SAVE_ERRORS } from '../strings/en.js';
 import { readWatermark } from '../watermark/watermark-reader.js';
 import { cardYearChoices, defaultCardYear } from './card-details.js';
@@ -18,33 +17,17 @@ import { saveNewCard } from './card-saver.js';
 
 // The form's fields in the order they appear, so focus goes to the first one with a problem.
 const FIELD_NAMES = ['title', 'year', 'name', 'watermark'];
-// The value of the dialog's Replace card button, which the dialog reports when it closes.
-const REPLACE_ANSWER = 'replace';
 
 /**
- * Asks before the card on show is replaced, such as by a new or imported card.
- * @param {HTMLDialogElement} replaceDialogEl - The dialog that asks before a card is replaced.
- * @returns {Promise<boolean>} True when the user chose Replace card.
- */
-export async function askToReplace(replaceDialogEl) {
-	return await askDialog(replaceDialogEl) === REPLACE_ANSWER;
-}
-
-/**
- * Makes a card, saves it and shows it. When a card is already on show, it asks before replacing it.
+ * Makes a card, saves it and shows it. Any cards already made are kept.
  * @param {import('./card-details.js').CardDetails} details - The new card's details.
  * @param {import('../photo/photo-format.js').Photo|null} watermark - Its watermark image, or null.
  * @param {import('./card-panel.js').CardPanel} cardPanel - Shows the card.
- * @param {HTMLDialogElement} replaceDialogEl - The dialog that asks before a card is replaced.
- * @returns {Promise<string|null>} A code from SAVE_ERRORS, or null when the card was made or the user kept the old one.
+ * @returns {Promise<string|null>} A code from SAVE_ERRORS, or null when the card was made.
  */
-async function makeCard(details, watermark, cardPanel, replaceDialogEl) {
-	if (cardPanel.cardId && !await askToReplace(replaceDialogEl)) {
-		return null;
-	}
-
+async function makeCard(details, watermark, cardPanel) {
 	const newCard = withWatermark(generateCard(details), watermark?.id ?? null);
-	const { card, errorCode } = await saveNewCard(newCard, watermark, cardPanel.cardId);
+	const { card, errorCode } = await saveNewCard(newCard, watermark);
 
 	if (errorCode) {
 		return errorCode;
@@ -58,15 +41,13 @@ async function makeCard(details, watermark, cardPanel, replaceDialogEl) {
 /**
  * Starts the Make a card form: offers this year and next, starting on next year in December, and on Make card
  * either shows what needs fixing or makes a new card and shows it in place of any card shown before.
- * @param {object} elements - The page elements the card maker uses.
- * @param {HTMLFormElement} elements.formEl - The Make a card form.
- * @param {HTMLDialogElement} elements.replaceDialogEl - The dialog that asks before a card is replaced.
+ * @param {HTMLFormElement} formEl - The Make a card form.
  * @param {import('./card-panel.js').CardPanel} cardPanel - Shows the card.
- * @param {Promise<void>} opening - Settles once any saved card is on show, so it is never replaced without asking. It
- *     must not reject.
+ * @param {Promise<void>} opening - Settles once any saved card is on show, so it cannot take the new card's place. It must
+ *     not reject.
  * @param {Date} [now] - The current time, which sets the years on offer and the one chosen first. Defaults to now.
  */
-export function startCardMaker({ formEl, replaceDialogEl }, cardPanel, opening, now = new Date()) {
+export function startCardMaker(formEl, cardPanel, opening, now = new Date()) {
 	const saveErrorEl = formEl.querySelector('.card-save-error');
 	const years = cardYearChoices(now);
 	// True while a new card is being saved, so a second press cannot make two.
@@ -102,7 +83,7 @@ export function startCardMaker({ formEl, replaceDialogEl }, cardPanel, opening, 
 
 		isMaking = true;
 
-		const saveErrorCode = await makeCard(details, photo, cardPanel, replaceDialogEl);
+		const saveErrorCode = await makeCard(details, photo, cardPanel);
 
 		isMaking = false;
 		saveErrorEl.textContent = saveErrorCode ? SAVE_ERRORS[saveErrorCode] : '';
