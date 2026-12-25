@@ -9,7 +9,7 @@
 
 import { expect, test } from '@playwright/test';
 
-import { applyWatermark, confirmReplace, makerField, openSection, pressMakeCard } from './card-actions.js';
+import { applyWatermark, makerField, openSection, pressMakeCard } from './card-actions.js';
 import { cardSquares } from './card-squares.js';
 import { press } from './press.js';
 import { watchRequests } from './watch-requests.js';
@@ -147,7 +147,6 @@ test.describe('watermark when making a card', () => {
 
 		await press(watermarkButton(page, 'Clear image'));
 		await pressMakeCard(page);
-		await confirmReplace(page);
 
 		await expect(watermark(page)).toBeHidden();
 		await openSection(page, 'Make a card');
@@ -381,7 +380,6 @@ test.describe('watermark on a card already made', () => {
 		await press(watermarkButton(page, 'Clear image'));
 		await makerField(page, 'Title').fill('Second card');
 		await pressMakeCard(page);
-		await confirmReplace(page);
 		await expect(cardTitle(page)).toContainText('Second card');
 		await releaseFirstImage(page);
 

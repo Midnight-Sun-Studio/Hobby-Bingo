@@ -1,0 +1,64 @@
+/*
+ * Hobby Bingo card list: every saved card, with a button that shows it and one that deletes it.
+ */
+
+.card-list-items {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+	max-width: 40rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.card-list-item {
+	display: flex;
+	gap: 0.5rem;
+}
+
+.card-list-open {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	justify-content: center;
+	/* Lets a long title wrap instead of pushing the Delete button off the screen. */
+	min-width: 0;
+	min-height: 2.75rem;
+	padding: 0.5rem 0.75rem;
+	border: 0.0625rem solid var(--colour-control-border);
+	border-radius: 0.5rem;
+	background-color: var(--colour-surface);
+	color: var(--colour-text);
+	font: inherit;
+	text-align: left;
+	overflow-wrap: anywhere;
+	cursor: pointer;
+}
+
+.card-list-open:hover {
+	background-color: var(--colour-surface-hover);
+}
+
+/* The words On show say the same thing, so the colour is never the only sign. */
+.card-list-open[aria-current] {
+	border-color: var(--colour-accent);
+}
+
+.card-list-title {
+	font-weight: 600;
+}
+
+.card-list-name {
+	color: var(--colour-text-muted);
+}
+
+.card-list-current {
+	color: var(--colour-accent);
+	font-size: 0.875rem;
+}
+
+.card-list-delete {
+	flex: none;
+	align-self: stretch;
+}

@@ -44,9 +44,10 @@ function showSection(sectionEl, isOpen) {
 /**
  * Starts the sections that can be collapsed (FR-52), each as the user left it.
  * @param {Iterable<HTMLElement>} sectionEls - The sections, each named by its data-section attribute.
- * @returns {{collapse: function(string): void, showForCard: function(boolean): void}} Call showForCard once it is known
- *     whether there is a card, which decides whether Make a card is open (FR-53). Call collapse with a section's name to
- *     collapse it and remember that.
+ * @returns {{collapse: function(string): void, focus: function(string): void, showForCard: function(boolean): void}} Call
+ *     showForCard once it is known whether there is a card, and when the last one is deleted, which decides whether Make a
+ *     card is open (FR-53). Call collapse with a section's name to collapse it and remember that, and focus to move focus
+ *     to its heading.
  */
 export function startCollapsibleSections(sectionEls) {
 	const sections = new Map([...sectionEls].map((sectionEl) => [sectionEl.dataset.section, sectionEl]));
@@ -65,6 +66,7 @@ export function startCollapsibleSections(sectionEls) {
 
 	return {
 		collapse: (name) => setSection(sections.get(name), false),
+		focus: (name) => findToggle(sections.get(name)).focus(),
 		showForCard: (hasCard) => {
 			if (hasCard) {
 				savePageLayout(withCardFound(loadPageLayout()));

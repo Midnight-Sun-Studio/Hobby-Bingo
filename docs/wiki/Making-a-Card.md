@@ -2,7 +2,7 @@ A Hobby Bingo card is a year of hobby goals laid out as a 5 by 5 bingo grid. Eac
 
 ## Make a card
 
-The **Make a card** form is on the Hobby Bingo page, under the introduction. It is open when you have no card. Once you have one it folds away to leave room for your card, and you can tap the **Make a card** heading to open it again.
+The **Make a card** form is on the Hobby Bingo page, under the introduction until you have a card, then under your card. It is open when you have no card. Once you have one it folds away, and you can tap the **Make a card** heading to open it again.
 
 ![The Make a card form, with boxes for the Title, Year, Name or nickname and Watermark image, and the Make card button.](images/make-a-card-form.png)
 
@@ -57,7 +57,7 @@ A watermark is a picture of your own, such as your club's badge or a favourite g
 
 **While making a card:** choose a picture in **Watermark image** before you tap **Make card**. If you change your mind, tap **Clear image**.
 
-**On a card you have already made:** tap the **Make a card** heading above your card to open the form, and use its **Watermark image** box. Your goals stay the same.
+**On a card you have already made:** tap the **Make a card** heading under your card to open the form, and use its **Watermark image** box. Your goals stay the same.
 
 1. Choose a picture in **Watermark image**.
 2. Tap **Add watermark**, or **Change watermark** if the card already has one. The page moves to your card, with the picture behind the goals.
@@ -76,11 +76,7 @@ The picture can be a JPEG, PNG or WebP image. If you choose another kind of file
 
 If only a few goals do not suit you, change those squares and keep the rest of your card. You can also change the title, year or name of a card you have already made. Turn on **Edit Mode** under your card to do either. See [[Editing Your Card|Editing-Your-Card]].
 
-To start again with a new set of goals, tap the **Make a card** heading to open the form, then tap **Make card**. Hobby Bingo keeps one card at a time, so it asks before replacing yours: tap **Replace card** to go ahead, or **Keep card** to leave it.
-
-Replacing a card deletes the old one, with its photos and every square you have completed, and this cannot be undone. Keeping several cards is planned for a later version.
-
-Hobby Bingo then picks a new set of goals and shows the new card in place of the old one. You can change the title, year, name or watermark image first if you want to. The new card uses the picture in the **Watermark image** box, or no picture if the box is empty. The old card's watermark is not carried over by itself.
+To start again with a new set of goals, tap the **Make a card** heading to open the form, then tap **Make card**. Hobby Bingo picks a new set of goals and shows the new card. The cards you already have are kept, and you can go back to one, or delete it, in **Your cards**. See [[Keeping Several Cards|Keeping-Several-Cards]]. You can change the title, year, name or watermark image first if you want to. The new card uses the picture in the **Watermark image** box, or no picture if the box is empty. Another card's watermark is not carried over by itself.
 
 ## Things to know
 

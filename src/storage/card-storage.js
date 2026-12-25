@@ -63,6 +63,16 @@ function fromStoredPhoto({ bytes, type, ...fields }) {
 }
 
 /**
+ * Tells whether a card is saved, even one that loadCards leaves out because this version of the app cannot read it.
+ * @param {string} cardId - The card's ID.
+ * @returns {Promise<boolean>} True when saving a card with this ID would replace a saved one.
+ * @throws {DOMException} If the browser blocks storage or the database cannot be read.
+ */
+export async function hasCard(cardId) {
+	return withTransaction('readonly', async (transaction) => await requestResult(transaction.objectStore(CARD_STORE).count(cardId)) > 0);
+}
+
+/**
  * Loads every saved card that this version of the app can read.
  * @returns {Promise<import('../card/card-format.js').Card[]>} The cards. A card saved by a newer version of the app,
  *     or one that is damaged, is left in storage but not loaded, so it cannot stop the others from opening.
@@ -157,13 +167,11 @@ async function runWork(transaction, work) {
  *     stamping what changed, as for a card imported from a file whose times say when it changed on another device.
  * @param {Date} [options.now] - The time of the save. Defaults to the current time.
  * @param {import('../photo/photo-format.js').Photo[]} [options.photos] - New photos the card uses, saved with it.
- * @param {string|null} [options.replacesCardId] - The ID of a card this one takes the place of. It is deleted, with
- *     its photos, once the new card is written. Ask the user to confirm first.
  * @returns {Promise<import('../card/card-format.js').Card>} The card as saved, with its change times.
  * @throws {TypeError} If the card or a photo is not valid. Nothing is saved then.
  * @throws {DOMException} If the browser blocks storage or it is full. The saved copy is left as it was.
  */
-export async function saveCard(card, { keepsChangeTimes = false, now = new Date(), photos = [], replacesCardId = null } = {}) {
+export async function saveCard(card, { keepsChangeTimes = false, now = new Date(), photos = [] } = {}) {
 	if (!isValidCard(card)) {
 		throw new TypeError('The card is not valid, so it was not saved.');
 	}
@@ -173,13 +181,8 @@ export async function saveCard(card, { keepsChangeTimes = false, now = new Date(
 	return withTransaction('readwrite', async (transaction) => {
 		const savedCard = (await requestResult(transaction.objectStore(CARD_STORE).get(card.id))) ?? null;
 		const cardToWrite = keepsChangeTimes ? card : stampChanges(card, savedCard, now);
-		const writtenCard = writeCard(transaction, { card: cardToWrite, savedCard, storedPhotos });
 
-		if (replacesCardId !== null && replacesCardId !== card.id) {
-			await removeCard(transaction, replacesCardId);
-		}
-
-		return writtenCard;
+		return writeCard(transaction, { card: cardToWrite, savedCard, storedPhotos });
 	});
 }
 

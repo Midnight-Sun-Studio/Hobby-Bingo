@@ -14,10 +14,10 @@ import { describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import {
-	isSectionOpen, PAGE_LAYOUT_FORMAT_VERSION, parsePageLayout, SECTION_NAMES, serialisePageLayout, withCardFound, withEditMode, withSection,
+	isSectionOpen, PAGE_LAYOUT_FORMAT_VERSION, parsePageLayout, SECTION_NAMES, serialisePageLayout, withCardFound, withEditMode, withOpenCard, withSection,
 } from '../../../src/page-layout/page-layout-format.js';
 
-const FIRST_TIME = { formatVersion: PAGE_LAYOUT_FORMAT_VERSION, isEditMode: false, sections: {} };
+const FIRST_TIME = { formatVersion: PAGE_LAYOUT_FORMAT_VERSION, isEditMode: false, openCardId: null, sections: {} };
 const HTML = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'src', 'index.html'), 'utf8');
 
 describe('isSectionOpen', () => {
@@ -36,7 +36,7 @@ describe('isSectionOpen', () => {
 	test('isSectionOpen opens the other sections the first time', () => {
 		const others = SECTION_NAMES.filter((name) => name !== 'maker');
 
-		assert.deepEqual(others.map((name) => isSectionOpen(FIRST_TIME, name, true)), [true, true, true]);
+		assert.deepEqual(others.map((name) => isSectionOpen(FIRST_TIME, name, true)), others.map(() => true));
 	});
 
 	test('isSectionOpen opens Make a card when there is no card, even if it was left collapsed', () => {
@@ -81,13 +81,18 @@ describe('parsePageLayout', () => {
 	});
 
 	test('parsePageLayout reads back what serialisePageLayout wrote', () => {
-		const layout = withEditMode(withSection(withSection(FIRST_TIME, 'maker', true), 'backup', false), true);
+		const layout = withOpenCard(withEditMode(withSection(withSection(FIRST_TIME, 'maker', true), 'backup', false), true), 'card-1');
 
 		assert.deepEqual(parsePageLayout(serialisePageLayout(layout)), layout);
 	});
 
 	test('parsePageLayout leaves Edit Mode off when its value is damaged', () => {
 		assert.equal(parsePageLayout('{"formatVersion":1,"isEditMode":"yes","sections":{}}').isEditMode, false);
+	});
+
+	test('parsePageLayout remembers no open card when none was saved, as before there were several, or its ID is damaged', () => {
+		assert.equal(parsePageLayout('{"formatVersion":1,"isEditMode":true,"sections":{}}').openCardId, null);
+		assert.equal(parsePageLayout('{"formatVersion":1,"isEditMode":true,"openCardId":7,"sections":{}}').openCardId, null);
 	});
 
 	test('parsePageLayout drops the states of sections it does not know, and damaged states', () => {
@@ -130,6 +135,15 @@ describe('withEditMode', () => {
 
 		assert.deepEqual(withEditMode(layout, true), { ...layout, isEditMode: true });
 		assert.equal(layout.isEditMode, false);
+	});
+});
+
+describe('withOpenCard', () => {
+	test('withOpenCard changes the open card alone, and leaves the original unchanged', () => {
+		const layout = withSection(FIRST_TIME, 'backup', false);
+
+		assert.deepEqual(withOpenCard(layout, 'card-1'), { ...layout, openCardId: 'card-1' });
+		assert.equal(layout.openCardId, null);
 	});
 });
 

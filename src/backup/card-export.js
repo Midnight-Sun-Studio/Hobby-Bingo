@@ -45,8 +45,9 @@ async function exportCard(card) {
  * Starts the Export card button, which stays hidden until there is a card (FR-38, FR-39).
  * @param {HTMLElement} sectionEl - The section that holds the button and its messages.
  * @param {function(): import('../card/card-format.js').Card} getCard - Gives the card on show.
- * @returns {function(): void} Call this whenever a different card is shown. It shows the button and clears the
- *     messages, which were about the card shown before.
+ * @returns {function(boolean): void} Call this with true whenever a different card is shown or the card on show changes,
+ *     and with false when there is no longer a card. It shows or hides the button and clears the messages, which were
+ *     about the card as it was.
  */
 export function startCardExport(sectionEl, getCard) {
 	const exportEl = sectionEl.querySelector('.backup-export');
@@ -64,8 +65,8 @@ export function startCardExport(sectionEl, getCard) {
 		isExporting = false;
 	});
 
-	return () => {
-		exportEl.hidden = false;
+	return (hasCard) => {
+		exportEl.hidden = !hasCard;
 		showBackupMessages(sectionEl);
 	};
 }

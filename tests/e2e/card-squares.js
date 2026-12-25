@@ -8,6 +8,15 @@
  */
 
 /**
+ * Finds the buttons in the Your cards list that show each card.
+ * @param {import('@playwright/test').Page} page - The app page.
+ * @returns {import('@playwright/test').Locator} The buttons, in the order the cards are listed.
+ */
+export function cardButtons(page) {
+	return page.getByRole('list', { name: 'Your cards' }).locator('.card-list-open');
+}
+
+/**
  * Finds the squares of the card on show.
  * @param {import('@playwright/test').Page} page - The app page.
  * @returns {import('@playwright/test').Locator} The squares, in reading order.

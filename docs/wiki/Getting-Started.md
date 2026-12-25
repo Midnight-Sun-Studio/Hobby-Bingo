@@ -6,7 +6,7 @@ Hobby Bingo runs in your web browser, so there is nothing to download or install
 2. Go to **https://hobbybingo.midnightsunstudio.uk/**.
 3. The Hobby Bingo page opens. Bookmark it so you can find it again, or install it so it opens from its own icon. See [[Installing and Using Offline|Installing-and-Using-Offline]].
 
-To make your first card, see [[Making a Card|Making-a-Card]]. To record what you finish, see [[Marking Squares Complete|Marking-Squares-Complete]]. To choose how dates look and what happens when the year ends, see [[Settings|Settings]].
+To make your first card, see [[Making a Card|Making-a-Card]]. To keep more than one, see [[Keeping Several Cards|Keeping-Several-Cards]]. To record what you finish, see [[Marking Squares Complete|Marking-Squares-Complete]]. To choose how dates look and what happens when the year ends, see [[Settings|Settings]].
 
 ## Browsers you can use
 
@@ -27,18 +27,18 @@ You can use Hobby Bingo with a mouse, a touch screen or a keyboard. With a keybo
 
 ## Open and fold away sections
 
-The page is split into sections, so you can put away the parts you are not using and keep your card in view. These sections fold away: **Make a card**, **Edit your card**, **Download your card** and **Back up or share your card**.
+The page is split into sections, so you can put away the parts you are not using and keep your card in view. These sections fold away: **Your cards**, **Make a card**, **Edit your card**, **Download your card** and **Back up or share your card**.
 
 Tap or click a section's heading to fold it away, and again to open it. With a keyboard, press **Tab** to reach the heading, then **Enter**. The arrow beside the heading points down when the section is open and to the side when it is folded away.
 
-![The page on a phone with a card. Make a card, Download your card and Back up or share your card are folded away, so the card and the Edit Mode switch fill most of the screen.](images/folded-sections.png)
+![The page on a phone with a card. Your cards, Make a card, Download your card and Back up or share your card are folded away, so the card and the Edit Mode switch fill most of the screen.](images/folded-sections.png)
 
 Hobby Bingo remembers how you left each section, in this browser on this device. There are two exceptions, both for **Make a card**:
 
 - It is always open when you open Hobby Bingo without a card.
 - It folds away by itself after you make or import a card.
 
-**Edit your card** shows only while **Edit Mode** is on. See [[Editing Your Card|Editing-Your-Card]].
+**Your cards** shows once you have a card, and lists every card you have. See [[Keeping Several Cards|Keeping-Several-Cards]]. **Edit your card** shows only while **Edit Mode** is on. See [[Editing Your Card|Editing-Your-Card]].
 
 ## Light and dark mode
 
@@ -84,7 +84,7 @@ The bottom of the Hobby Bingo page has a link called **User guide on the GitHub 
 
 ## Your data stays on your device
 
-Hobby Bingo has no accounts and no sign-in. Your card is saved as you go, and it is there the next time you open Hobby Bingo. Your card, photos and settings are kept in this browser on this device only, and are never sent to Midnight Sun Studio or anyone else. This means:
+Hobby Bingo has no accounts and no sign-in. Your cards are saved as you go, and they are there the next time you open Hobby Bingo. Your cards, photos and settings are kept in this browser on this device only, and are never sent to Midnight Sun Studio or anyone else. This means:
 
 - A card made on your phone does not appear on your computer until you export it and import it there.
 - Clearing your browser's data, or using a private or incognito window, removes what you have saved.

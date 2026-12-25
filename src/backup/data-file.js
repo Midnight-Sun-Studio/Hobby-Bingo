@@ -73,8 +73,8 @@ export function cardFileName(card) {
 }
 
 /**
- * Picks the card to import from a data file's contents, with the photos it uses as images ready to save. Version 1
- * shows one card at a time, so when a file holds more than one, the one used most recently is imported.
+ * Picks the card to import from a data file's contents, with the photos it uses as images ready to save. Export card
+ * puts one card in a file, so when a file holds more than one, only the one changed most recently is imported.
  * @param {{cards: import('../card/card-format.js').Card[], photos: FilePhoto[]}} contents - What readDataFile gave.
  * @returns {{card: import('../card/card-format.js').Card, photos: import('../photo/photo-format.js').Photo[]}} The
  *     card and its photos.

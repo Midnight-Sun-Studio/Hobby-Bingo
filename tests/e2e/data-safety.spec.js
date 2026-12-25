@@ -19,10 +19,10 @@ const IPHONE_SAFARI = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) Ap
 const WINDOWS_EDGE = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 Edg/143.0.0.0';
 
 test.describe('the warning about clearing browser data', () => {
-	test('the backup section warns that clearing browser data deletes the card', async ({ page }) => {
+	test('the backup section warns that clearing browser data deletes the cards', async ({ page }) => {
 		await page.goto('./');
 
-		await expect(backupSection(page)).toContainText('Clearing your browser\'s data for this site deletes your card and its photos');
+		await expect(backupSection(page)).toContainText('Clearing your browser\'s data for this site deletes your cards and their photos');
 	});
 });
 

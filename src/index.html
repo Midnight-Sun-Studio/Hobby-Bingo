@@ -23,6 +23,7 @@
 	<link rel="stylesheet" href="settings/settings.css">
 	<link rel="stylesheet" href="page-layout/page-layout.css">
 	<link rel="stylesheet" href="card/card.css">
+	<link rel="stylesheet" href="card/card-list.css">
 	<link rel="stylesheet" href="square/square.css">
 	<link rel="stylesheet" href="photo/photo-crop.css">
 	<link rel="stylesheet" href="watermark/watermark.css">
@@ -97,8 +98,35 @@
 			<p>Tap Share (in newer versions of Safari it is in the ··· menu), then Add to Home Screen. From then on, open Hobby Bingo from its new icon. A card you made here does not move across by itself, so export it first and import it there.</p>
 			<button class="button-secondary home-screen-tip-hide" type="button">Hide this tip</button>
 		</section>
+		<section class="bingo-card" aria-labelledby="bingo-card-title" hidden>
+			<!-- tabindex="-1" lets the script move focus here once a card is made, without adding a stop to the Tab order. -->
+			<h2 class="bingo-card-title" id="bingo-card-title" tabindex="-1"></h2>
+			<p class="bingo-card-name" hidden></p>
+			<p class="form-hint bingo-card-hint"></p>
+			<div class="bingo-card-board">
+				<ol class="bingo-card-grid" aria-label="Card squares"></ol>
+				<img class="card-watermark" alt="" hidden>
+			</div>
+		</section>
+		<!-- Hidden until there is a card, and once the card is locked (FR-46). -->
+		<div class="edit-mode" hidden>
+			<label class="edit-mode-toggle">
+				<!-- autocomplete="off" stops Firefox putting back the state it had before a reload, over the one the app remembers. -->
+				<input class="edit-mode-input" type="checkbox" role="switch" autocomplete="off" aria-describedby="edit-mode-hint">
+				Edit Mode
+			</label>
+			<p class="form-hint" id="edit-mode-hint">Turn this on to change your card's details, its goals or squares you have completed.</p>
+		</div>
+		<!-- Shown only in Edit Mode (FR-54). -->
+		<section class="card-edit collapsible-section" data-section="edit" aria-labelledby="card-edit-heading" hidden>
+			<h2 class="section-heading" id="card-edit-heading"><button class="section-toggle" type="button" aria-expanded="true" aria-controls="card-edit-content">Edit your card</button></h2>
+			<div class="section-content" id="card-edit-content">
+				<p class="form-hint">Change the title, year or name. To change a goal, or a square you have completed, choose the square on your card.</p>
+				<button class="button-secondary card-details-open" type="button">Edit title, year or name</button>
+			</div>
+		</section>
 		<section class="card-maker collapsible-section" data-section="maker" aria-labelledby="card-maker-heading">
-			<p class="form-error card-open-error" role="alert" hidden>Your saved card could not be opened. Check that your browser allows this site to store data, then reload the page.</p>
+			<p class="form-error card-open-error" role="alert" hidden>Your saved cards could not be opened. Check that your browser allows this site to store data, then reload the page.</p>
 			<h2 class="section-heading" id="card-maker-heading"><button class="section-toggle" type="button" aria-expanded="true" aria-controls="card-maker-content">Make a card</button></h2>
 			<div class="section-content" id="card-maker-content">
 				<!-- novalidate swaps the browser's own error bubbles, which look different in every browser, for the app's messages. -->
@@ -135,31 +163,14 @@
 				</form>
 			</div>
 		</section>
-		<section class="bingo-card" aria-labelledby="bingo-card-title" hidden>
-			<!-- tabindex="-1" lets the script move focus here once a card is made, without adding a stop to the Tab order. -->
-			<h2 class="bingo-card-title" id="bingo-card-title" tabindex="-1"></h2>
-			<p class="bingo-card-name" hidden></p>
-			<p class="form-hint bingo-card-hint"></p>
-			<div class="bingo-card-board">
-				<ol class="bingo-card-grid" aria-label="Card squares"></ol>
-				<img class="card-watermark" alt="" hidden>
-			</div>
-		</section>
-		<!-- Hidden until there is a card, and once the card is locked (FR-46). -->
-		<div class="edit-mode" hidden>
-			<label class="edit-mode-toggle">
-				<!-- autocomplete="off" stops Firefox putting back the state it had before a reload, over the one the app remembers. -->
-				<input class="edit-mode-input" type="checkbox" role="switch" autocomplete="off" aria-describedby="edit-mode-hint">
-				Edit Mode
-			</label>
-			<p class="form-hint" id="edit-mode-hint">Turn this on to change your card's details, its goals or squares you have completed.</p>
-		</div>
-		<!-- Shown only in Edit Mode (FR-54). -->
-		<section class="card-edit collapsible-section" data-section="edit" aria-labelledby="card-edit-heading" hidden>
-			<h2 class="section-heading" id="card-edit-heading"><button class="section-toggle" type="button" aria-expanded="true" aria-controls="card-edit-content">Edit your card</button></h2>
-			<div class="section-content" id="card-edit-content">
-				<p class="form-hint">Change the title, year or name. To change a goal, or a square you have completed, choose the square on your card.</p>
-				<button class="button-secondary card-details-open" type="button">Edit title, year or name</button>
+		<!-- Hidden until there is a card. -->
+		<section class="card-list collapsible-section" data-section="cards" aria-labelledby="card-list-heading" hidden>
+			<h2 class="section-heading" id="card-list-heading"><button class="section-toggle" type="button" aria-expanded="true" aria-controls="card-list-content">Your cards</button></h2>
+			<div class="section-content" id="card-list-content">
+				<p class="form-hint card-list-hint">Choose a card to see it and work on it.</p>
+				<!-- role="list" because Safari does not treat a list without bullets as one. -->
+				<ul class="card-list-items" role="list" aria-labelledby="card-list-heading"></ul>
+				<p class="form-error card-list-error" role="alert" hidden></p>
 			</div>
 		</section>
 		<section class="card-downloads collapsible-section" data-section="downloads" aria-labelledby="card-downloads-heading" hidden>
@@ -177,8 +188,8 @@
 		<section class="card-backup collapsible-section" data-section="backup" aria-labelledby="card-backup-heading">
 			<h2 class="section-heading" id="card-backup-heading"><button class="section-toggle" type="button" aria-expanded="true" aria-controls="card-backup-content">Back up or share your card</button></h2>
 			<div class="section-content" id="card-backup-content">
-				<p class="form-hint">Export your card and its photos to a card file, to keep a copy safe or send it to a friend. Import a card file to restore your card or open one someone shared with you.</p>
-				<p class="backup-warning">Your card is kept only in this browser, on this device. Clearing your browser's data for this site deletes your card and its photos, and so does closing a private window. Export your card now and then to keep a copy.</p>
+				<p class="form-hint">Export the card on show and its photos to a card file, to keep a copy safe or send it to a friend. Import a card file to restore your card or open one someone shared with you.</p>
+				<p class="backup-warning">Your cards are kept only in this browser, on this device. Clearing your browser's data for this site deletes your cards and their photos, and so does closing a private window. Export each card now and then to keep a copy.</p>
 				<div class="backup-buttons">
 					<!-- Hidden until there is a card to export. -->
 					<button class="button-primary backup-export" type="button" hidden>Export card</button>
@@ -190,6 +201,16 @@
 				<p class="form-error backup-error" role="alert" hidden></p>
 			</div>
 		</section>
+		<template class="card-list-item-template">
+			<li class="card-list-item">
+				<button class="card-list-open" type="button">
+					<span class="card-list-title"></span>
+					<span class="card-list-name" hidden></span>
+					<span class="card-list-current" hidden>On show</span>
+				</button>
+				<button class="button-secondary card-list-delete" type="button">Delete</button>
+			</li>
+		</template>
 		<template class="card-square-template">
 			<li class="card-square">
 				<button class="square-button" type="button">
@@ -203,10 +224,21 @@
 		<dialog class="app-dialog replace-dialog" aria-labelledby="replace-dialog-heading">
 			<form class="app-dialog-content" method="dialog">
 				<h2 class="section-heading" id="replace-dialog-heading">Replace your card?</h2>
-				<p>Your card, its photos and all the squares you have completed will be deleted. This cannot be undone.</p>
+				<p class="replace-dialog-text"></p>
 				<div class="app-dialog-buttons">
 					<button class="button-secondary" value="keep">Keep card</button>
 					<button class="button-primary" value="replace">Replace card</button>
+				</div>
+			</form>
+		</dialog>
+		<dialog class="app-dialog delete-card-dialog" aria-labelledby="delete-card-heading">
+			<form class="app-dialog-content" method="dialog">
+				<h2 class="section-heading" id="delete-card-heading">Delete this card?</h2>
+				<p class="delete-card-text"></p>
+				<p>If you might want it back, keep it for now, then choose it and export it first.</p>
+				<div class="app-dialog-buttons">
+					<button class="button-secondary" value="keep">Keep card</button>
+					<button class="button-primary" value="delete">Delete card</button>
 				</div>
 			</form>
 		</dialog>

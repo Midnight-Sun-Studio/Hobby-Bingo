@@ -228,11 +228,10 @@ test.describe('locking a card when its year ends', () => {
 		await expect(page.locator('.card-form').getByRole('button', { name: 'Remove watermark' })).toBeHidden();
 	});
 
-	test('a new card can still be made in place of a locked one', async ({ page }) => {
+	test('a new card can still be made while a locked one is on show', async ({ page }) => {
 		await startNextYear(page);
 
 		await pressMakeCard(page);
-		await press(page.getByRole('dialog', { name: 'Replace your card?' }).getByRole('button', { name: 'Replace card' }));
 
 		await expect(page.locator('.bingo-card')).toContainText('Choose a square to mark it complete.');
 	});

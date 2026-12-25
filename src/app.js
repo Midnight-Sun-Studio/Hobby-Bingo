@@ -8,9 +8,11 @@
  */
 
 import { startCardImport } from './backup/card-import.js';
+import { cardToOpen } from './card/card-collection.js';
+import { CardList } from './card/card-list.js';
 import { startCardMaker } from './card/card-maker.js';
 import { CardPanel } from './card/card-panel.js';
-import { openSavedCard } from './card/card-saver.js';
+import { openSavedCards } from './card/card-saver.js';
 import { startChangeLog } from './change-log/change-log.js';
 import { startHomeScreenTip } from './install/home-screen-tip.js';
 import { startOfflineSupport } from './offline/offline-support.js';
@@ -19,21 +21,26 @@ import { startEditMode } from './page-layout/edit-mode.js';
 import { startPrivacyNotice } from './privacy/privacy-notice.js';
 import { startSettingsPanel } from './settings/settings-panel.js';
 import { startThemePicker } from './settings/theme-picker.js';
+import { loadPageLayout } from './storage/page-layout-storage.js';
 import { APP_VERSION } from './version.js';
 
 startApp();
 
 /**
- * Shows the saved card, if there is one, or says that it could not be opened. Without a card, Make a card opens.
+ * Lists the saved cards and shows the one that was open last, or says that they could not be opened. Without a card,
+ * Make a card opens.
+ * @param {CardList} cardList - Lists the cards.
  * @param {CardPanel} cardPanel - Shows the card.
  * @param {ReturnType<typeof startCollapsibleSections>} sections - Opens and collapses the page's sections.
  * @returns {Promise<void>} Settles once the card is on show. It never rejects.
  */
-async function showSavedCard(cardPanel, sections) {
-	const { card, errorCode } = await openSavedCard();
+async function showSavedCards(cardList, cardPanel, sections) {
+	const { cards, errorCode } = await openSavedCards();
+	const card = cardToOpen(cards, loadPageLayout().openCardId);
 
 	document.querySelector('.card-open-error').hidden = !errorCode;
 	sections.showForCard(Boolean(card));
+	cardList.setCards(cards);
 
 	if (card) {
 		await cardPanel.show(card);
@@ -41,7 +48,7 @@ async function showSavedCard(cardPanel, sections) {
 }
 
 /**
- * Starts the app, its settings, its collapsible sections and Edit Mode, its card maker and card import, the Home Screen tip, the privacy notice, the change log and offline use, shows its version in the footer and marks the page as ready, so styles and tests can tell the scripts have loaded.
+ * Starts the app, its settings, its collapsible sections and Edit Mode, its list of cards, its card maker and card import, the Home Screen tip, the privacy notice, the change log and offline use, shows its version in the footer and marks the page as ready, so styles and tests can tell the scripts have loaded.
  */
 function startApp() {
 	const showTheme = startThemePicker(document.documentElement, document.querySelector('.theme-picker'));
@@ -49,6 +56,11 @@ function startApp() {
 	const backupEl = document.querySelector('.card-backup');
 	const editModeEl = document.querySelector('.edit-mode');
 	const sections = startCollapsibleSections(document.querySelectorAll('[data-section]'));
+	const cardList = new CardList({
+		dialogEl: document.querySelector('.delete-card-dialog'),
+		itemTemplateEl: document.querySelector('.card-list-item-template'),
+		sectionEl: document.querySelector('.card-list'),
+	}, sections);
 	const cardPanel = new CardPanel({
 		backupEl,
 		cardEl: document.querySelector('.bingo-card'),
@@ -60,8 +72,13 @@ function startApp() {
 		squareTemplateEl: document.querySelector('.card-square-template'),
 		watermarkDialogEl: document.querySelector('.watermark-dialog'),
 		watermarkFieldEl: document.querySelector('.watermark-field'),
-	}, () => sections.collapse('maker'));
-	const makerElements = { formEl: document.querySelector('.card-form'), replaceDialogEl: document.querySelector('.replace-dialog') };
+	}, {
+		onCardSaved: (card) => cardList.update(card),
+		onNewCard: () => sections.collapse('maker'),
+	});
+
+	cardList.start(cardPanel);
+
 	const settingsElements = { buttonEl: document.querySelector('.settings-open'), dialogEl: document.querySelector('.settings-dialog') };
 
 	startSettingsPanel(settingsElements, (settings) => {
@@ -71,10 +88,10 @@ function startApp() {
 
 	startEditMode(editModeEl, (isEditMode) => cardPanel.setEditMode(isEditMode));
 
-	const opening = showSavedCard(cardPanel, sections);
+	const opening = showSavedCards(cardList, cardPanel, sections);
 
-	startCardMaker(makerElements, cardPanel, opening);
-	startCardImport({ replaceDialogEl: makerElements.replaceDialogEl, sectionEl: backupEl }, cardPanel, opening);
+	startCardMaker(document.querySelector('.card-form'), cardPanel, opening);
+	startCardImport({ replaceDialogEl: document.querySelector('.replace-dialog'), sectionEl: backupEl }, cardPanel, opening);
 	startHomeScreenTip(document.querySelector('.home-screen-tip'));
 	startPrivacyNotice({ buttonEl: document.querySelector('.privacy-open'), dialogEl: document.querySelector('.privacy-dialog') });
 	startChangeLog({
