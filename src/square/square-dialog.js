@@ -8,6 +8,7 @@
  */
 
 import { withCompletedSquare } from '../card/card-format.js';
+import { gridSizeOf } from '../card/grid-size.js';
 import { PhotoCropper } from '../photo/photo-cropper.js';
 import { completionDateOf, readPhotoDate } from '../photo/photo-date.js';
 import { createPhoto } from '../photo/photo-format.js';
@@ -165,7 +166,9 @@ export class SquareDialog {
 			this.#completedOn = this.#square.completedOn ?? completionDateOf(photoDate, today);
 			this.#find('.square-crop-date').textContent = this.#cropDateText(photoDate);
 			this.#showStep('crop');
-			this.#cropper.start(image, { dateText: displayDate(this.#completedOn), width: this.#squareWidth });
+			this.#cropper.start(image, {
+				dateText: displayDate(this.#completedOn), gridSize: gridSizeOf(this.#squares), width: this.#squareWidth,
+			});
 		}
 		catch {
 			if (thisTurn === this.#turn) {

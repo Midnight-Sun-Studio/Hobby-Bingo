@@ -10,7 +10,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { DEFAULT_GOALS, FREE_GOAL } from '../../../src/card/default-goals.js';
+import { CHALLENGING_GOALS, DEFAULT_GOALS, FREE_GOAL } from '../../../src/card/default-goals.js';
 
 // The default goal list in docs/requirements.md (FR-7, FR-25), as [goal, fewest squares, most squares].
 const REQUIRED_GOALS = [
@@ -56,6 +56,18 @@ describe('default goal list', () => {
 
 		assert.equal(FREE_GOAL, 'Any Model');
 		assert.ok(freeGoal.min >= 1);
+	});
+
+	test('the challenging centre goals match the requirements', () => {
+		assert.deepEqual(CHALLENGING_GOALS, ['Named Hero or Character', 'Lord of War or Behemoth', 'Army Centrepiece Model']);
+	});
+
+	test('every challenging centre goal is a short text phrase', () => {
+		assert.ok(CHALLENGING_GOALS.every((text) => text.length <= SHORT_PHRASE_LENGTH));
+	});
+
+	test('the challenging centre goals cannot be changed by the code that uses them', () => {
+		assert.ok(Object.isFrozen(CHALLENGING_GOALS));
 	});
 
 	test('the default goal list cannot be changed by the code that uses it', () => {

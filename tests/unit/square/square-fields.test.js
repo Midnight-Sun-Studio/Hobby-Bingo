@@ -32,6 +32,14 @@ describe('listMoveTargets', () => {
 		assert.deepEqual(targets.find(({ square }) => square.id === 's8'), { column: 4, row: 2, square: squares[8] });
 		assert.deepEqual(targets.at(-1), { column: 5, row: 5, square: squares[24] });
 	});
+
+	test('listMoveTargets gives the rows and columns of a larger card', () => {
+		const largeSquares = Array.from({ length: 81 }, (_, index) => ({ goal: `Goal ${index}`, id: `s${index}` }));
+		const targets = listMoveTargets(largeSquares, 's0');
+
+		assert.deepEqual(targets.find(({ square }) => square.id === 's8'), { column: 9, row: 1, square: largeSquares[8] });
+		assert.deepEqual(targets.at(-1), { column: 9, row: 9, square: largeSquares[80] });
+	});
 });
 
 describe('readCompletionDate', () => {

@@ -1,6 +1,6 @@
 # Hobby Bingo requirements
 
-Midnight Sun Studio · Last updated 24 December 2026
+Midnight Sun Studio · Last updated 25 December 2026
 
 This file is the master copy of the requirements. Change it through pull requests.
 
@@ -71,7 +71,7 @@ IDs are for reference in discussion and testing. New requirements take the next 
 | FR-16 | A card is a 5×5 grid. | v1 |
 | FR-17 | The user can choose a larger grid of 7×7 or 9×9. | v2 |
 | FR-18 | The centre square is a free square holding an easy goal, "Any Model" in the default list. | v1 |
-| FR-19 | The user can choose a challenging goal for the centre square instead. | v2 |
+| FR-19 | The user can choose a challenging goal for the centre square instead of "Any Model": "Named Hero or Character", "Lord of War or Behemoth" or "Army Centrepiece Model". | v2 |
 | FR-20 | The user can edit a card after it is generated. | v2 |
 | FR-46 | An app setting chooses what happens when a card's year ends: the card locks, or stays editable. The default is to lock. | v1 |
 | FR-5 | The app keeps several cards and lets the user work on more than one at a time. | v2 |
@@ -100,7 +100,7 @@ IDs are for reference in discussion and testing. New requirements take the next 
 
 Default goal list for a 5×5 card:
 
-| Goal | Squares on a card |
+| Goal | Squares on a 5×5 card |
 | --- | --- |
 | Un-named Hero or Character | 1–4 |
 | Named Hero or Character | 0–1 |
@@ -115,7 +115,9 @@ Default goal list for a 5×5 card:
 
 The minimums add up to 8 squares and the maximums to 32, so every card can fill all 25 squares within the ranges.
 
-For the version 2 grids, doubling every range for 7×7 and tripling it for 9×9 works. On 7×7 the doubled ranges give 16 to 64 squares against 49 needed. On 9×9 the tripled ranges give 24 to 96 against 81 needed. The balance looks right and will be confirmed by testing.
+For the version 2 grids, every range is doubled for 7×7 and tripled for 9×9. On 7×7 the doubled ranges give 16 to 64 squares against 49 needed. On 9×9 the tripled ranges give 24 to 96 against 81 needed. Testing in December 2026 confirmed the balance: over many random cards, each goal fills about the same share of the squares on all three sizes. A larger card cannot avoid every repeat in a line, because there are only ten goals, but it stays close to the fewest repeats possible.
+
+The centre square counts towards its goal's range. A goal that can be left off a card, such as Lord of War or Behemoth, always has at least one square when it is chosen for the centre. Army Centrepiece Model is not in the default goal list, so it only ever appears in the centre, when it is chosen.
 
 ### Marking progress
 

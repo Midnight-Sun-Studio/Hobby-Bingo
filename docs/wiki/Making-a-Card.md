@@ -1,16 +1,18 @@
-A Hobby Bingo card is a year of hobby goals laid out as a 5 by 5 bingo grid. Each square is something to build or paint, such as a **Terrain Piece** or a **Unit of 5+ Models**. Hobby Bingo picks the goals for you at random, so every card is different. This page explains how to make a card, how to read it and how to put your own picture behind it.
+A Hobby Bingo card is a year of hobby goals laid out as a bingo grid, usually 5 by 5. For a bigger challenge you can choose a 7 by 7 or 9 by 9 grid, or a harder goal for the centre square. Each square is something to build or paint, such as a **Terrain Piece** or a **Unit of 5+ Models**. Hobby Bingo picks the goals for you at random, so every card is different. This page explains how to make a card, how to read it and how to put your own picture behind it.
 
 ## Make a card
 
 The **Make a card** form is on the Hobby Bingo page, under the introduction until you have a card, then under your card. It is open when you have no card. Once you have one it folds away, and you can tap the **Make a card** heading to open it again.
 
-![The Make a card form, with boxes for the Title, Year, Name or nickname and Watermark image, and the Make card button.](images/make-a-card-form.png)
+![The Make a card form, with boxes for the Title, Year, Name or nickname, Grid size, Centre square and Watermark image, and the Make card button.](images/make-a-card-form.png)
 
 1. In **Title**, type a title for your card, such as "My Models" or "Painting goals". It starts as "My Hobby Bingo", so you can keep that if you like. A title can be up to 60 characters long.
 2. In **Year**, choose the year the card is for. You can choose this year or next year, so you can make next year's card before New Year. In December the card starts on next year, and in every other month on this year.
 3. In **Name or nickname**, you can give the card a name to tell it apart, such as "Pile of shame" or your own name. This is optional, and can be up to 40 characters long.
-4. In **Watermark image**, you can choose a picture to show faintly behind your goals. This is optional, and you can add one later instead. See [Add a watermark](#add-a-watermark).
-5. Tap or click **Make card**.
+4. In **Grid size**, choose how many squares your card has. It starts on **5 by 5 (25 squares)**. See [Choose a larger grid](#choose-a-larger-grid).
+5. In **Centre square**, keep **Any Model**, the free square, or choose a harder goal. See [Choose a challenging centre square](#choose-a-challenging-centre-square).
+6. In **Watermark image**, you can choose a picture to show faintly behind your goals. This is optional, and you can add one later instead. See [Add a watermark](#add-a-watermark).
+7. Tap or click **Make card**.
 
 Your new card appears, the form folds away and the page moves to your card. It is saved on your device, so it is still there the next time you open Hobby Bingo.
 
@@ -18,21 +20,45 @@ If the title is left empty, the card is not made. A message under **Title** says
 
 You can also make a card with a keyboard: press **Tab** to move between the boxes, and **Enter** to make the card.
 
+## Choose a larger grid
+
+A larger grid gives you more goals to finish in the year, and longer lines to complete. In **Grid size**, choose one of these before you tap **Make card**:
+
+- **5 by 5 (25 squares)** is about one goal every two weeks if you want to fill the card.
+- **7 by 7 (49 squares)** is about one goal a week.
+- **9 by 9 (81 squares)** is about three goals every two weeks.
+
+![A 9 by 9 card titled My Models 2027 with 81 squares. The centre square holds Lord of War or Behemoth.](images/larger-grid.png)
+
+The whole grid fits across your screen, so on a phone the squares and their text are small. Tap a square to read its goal in full size. A larger grid is easiest to use on a tablet or computer.
+
+You cannot change the size of a card once it is made. To use another size, make a new card.
+
+## Choose a challenging centre square
+
+The centre square is normally a free square, an easy win. To make it something to work for, choose one of these in **Centre square** before you tap **Make card**:
+
+- **Named Hero or Character**
+- **Lord of War or Behemoth**
+- **Army Centrepiece Model**, the showpiece your army is built around
+
+The goal you choose is always in the centre, on any size of grid. **Army Centrepiece Model** only ever appears there, and only when you choose it. The other two can turn up in other squares as well on a larger grid. To change it later, turn on **Edit Mode** and choose the centre square. See [[Editing Your Card|Editing-Your-Card]].
+
 ## Read your card
 
 ![A new card titled My Models 2027, with the name Pile of shame under it and a 5 by 5 grid of goals. The centre square holds Any Model.](images/new-card.png)
 
 - **The title** at the top is your title with the card's year after it, such as **My Models 2027**. If your title already has the year in it, such as "Goals for 2027", the year is not added twice.
 - **The name or nickname**, if you gave one, is shown under the title.
-- **The grid** has 25 squares in 5 rows of 5. Each square shows one goal.
+- **The grid** has 25 squares in 5 rows of 5, unless you chose a larger one. Each square shows one goal.
 - **To mark a square complete**, tap it. See [[Marking Squares Complete|Marking-Squares-Complete]].
-- **The centre square** is the free square. It looks like the others, but it always holds **Any Model**, an easy goal: any model you finish counts.
+- **The centre square** is the free square. It looks like the others, but it holds **Any Model**, an easy goal: any model you finish counts. If you chose a challenging centre square, it holds that goal instead.
 
 ## How the goals are picked
 
-Every card is drawn from the same list of goals. Some goals are common and some are rare, so each goal fills a set range of squares on a card:
+Every card is drawn from the same list of goals. Some goals are common and some are rare, so each goal fills a set range of squares on a 5 by 5 card:
 
-| Goal | Squares on a card |
+| Goal | Squares on a 5 by 5 card |
 | --- | --- |
 | Un-named Hero or Character | 1 to 4 |
 | Named Hero or Character | 0 to 1 |
@@ -45,9 +71,11 @@ Every card is drawn from the same list of goals. Some goals are common and some 
 | Kitbashed Model | 1 to 2 |
 | Any Model, including the free centre square | 1 to 3 |
 
-A goal with a range starting at 0, such as **Lord of War or Behemoth**, may not be on your card at all.
+A goal with a range starting at 0, such as **Lord of War or Behemoth**, may not be on your card at all, unless you choose it for the centre square.
 
-When a goal appears more than once, Hobby Bingo spreads the copies out across the card, so the same goal is rarely twice in one row, column or diagonal. That keeps every line of the card varied.
+On a 7 by 7 card every range is doubled, and on a 9 by 9 card it is tripled, so each goal is as common or as rare as on a 5 by 5 card. The centre square counts towards its goal's range.
+
+When a goal appears more than once, Hobby Bingo spreads the copies out across the card, so the same goal is rarely twice in one row, column or diagonal. That keeps every line of the card varied. A 7 by 7 or 9 by 9 card has more squares to fill from the same goals, so some lines hold a goal twice.
 
 ## Add a watermark
 
@@ -76,7 +104,7 @@ The picture can be a JPEG, PNG or WebP image. If you choose another kind of file
 
 If only a few goals do not suit you, change those squares and keep the rest of your card. You can also change the title, year or name of a card you have already made. Turn on **Edit Mode** under your card to do either. See [[Editing Your Card|Editing-Your-Card]].
 
-To start again with a new set of goals, tap the **Make a card** heading to open the form, then tap **Make card**. Hobby Bingo picks a new set of goals and shows the new card. The cards you already have are kept, and you can go back to one, or delete it, in **Your cards**. See [[Keeping Several Cards|Keeping-Several-Cards]]. You can change the title, year, name or watermark image first if you want to. The new card uses the picture in the **Watermark image** box, or no picture if the box is empty. Another card's watermark is not carried over by itself.
+To start again with a new set of goals, tap the **Make a card** heading to open the form, then tap **Make card**. Hobby Bingo picks a new set of goals and shows the new card. The cards you already have are kept, and you can go back to one, or delete it, in **Your cards**. See [[Keeping Several Cards|Keeping-Several-Cards]]. You can change the title, year, name, grid size, centre square or watermark image first if you want to. The new card uses the picture in the **Watermark image** box, or no picture if the box is empty. Another card's watermark is not carried over by itself.
 
 ## Things to know
 

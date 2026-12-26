@@ -2,13 +2,20 @@
  * Copyright (c) 2026 Midnight Sun Studio
  *
  * File:        default-goals.js
- * Description: The default hobby goal list that every version 1 card is drawn from, with how often each goal appears.
+ * Description: The default hobby goal list that every card is drawn from, with how often each goal appears, and the goals for the centre square.
  *
  * This file is part of Hobby Bingo.
  */
 
 /**
- * A hobby goal and how many squares of a 5x5 card it fills, which sets how rare it is.
+ * The goals that can take the free goal's place in the centre square, for a card with no easy win there (FR-19). One
+ * that is also in DEFAULT_GOALS counts towards its range there. One that is not only ever appears in the centre.
+ * @type {ReadonlyArray<string>}
+ */
+export const CHALLENGING_GOALS = Object.freeze(['Named Hero or Character', 'Lord of War or Behemoth', 'Army Centrepiece Model']);
+
+/**
+ * A hobby goal and how many squares of a 5x5 card it fills, which sets how rare it is. Larger cards scale the range.
  * @typedef {object} GoalRange
  * @property {string} text - The short phrase shown in the square.
  * @property {number} min - The fewest squares the goal fills.

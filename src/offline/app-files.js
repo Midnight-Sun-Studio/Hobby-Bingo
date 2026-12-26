@@ -38,6 +38,7 @@ export const APP_FILES = Object.freeze([
 	'card/card-view.js',
 	'card/card.css',
 	'card/default-goals.js',
+	'card/grid-size.js',
 	'change-log/change-log.css',
 	'change-log/change-log.js',
 	'change-log/release-history.js',

@@ -64,9 +64,10 @@ export class PhotoCropper {
 	 * @param {import('./photo-image.js').OpenedImage} image - The opened photo.
 	 * @param {object} square - The square the photo is for.
 	 * @param {string} square.dateText - The date its banner will show.
+	 * @param {number} square.gridSize - The number of squares along each side of its card, which sets its banner's text size.
 	 * @param {number} square.width - Its width on the card, in CSS pixels.
 	 */
-	start(image, { dateText, width }) {
+	start(image, { dateText, gridSize, width }) {
 		const zoomEl = this.#sliderEls.zoom;
 		const step = Number(zoomEl.step);
 
@@ -75,6 +76,7 @@ export class PhotoCropper {
 		zoomEl.min = String(Math.floor(minZoom(image.size) * PERCENT / step) * step);
 		this.#bannerEl.textContent = dateText;
 		// The preview is an enlarged square, so its banner is enlarged to match and covers as much of the photo.
+		this.#frameEl.dataset.gridSize = String(gridSize);
 		this.#frameEl.style.setProperty('--photo-crop-scale', String(this.#frameEl.clientWidth / width));
 		this.#setCrop(START_CROP);
 		zoomEl.focus();

@@ -2,7 +2,7 @@
  * Copyright (c) 2026 Midnight Sun Studio
  *
  * File:        card-generator.js
- * Description: Generates a new card: picks how often each goal appears, puts the free goal in the centre and spreads repeats.
+ * Description: Generates a new card: picks how often each goal appears, puts the free or challenging goal in the centre and spreads repeats.
  *
  * This file is part of Hobby Bingo.
  */
@@ -10,50 +10,49 @@
 import { pickIndex, shuffle } from '../shared/shuffle.js';
 import { createCard } from './card-format.js';
 import { DEFAULT_GOALS, FREE_GOAL } from './default-goals.js';
+import { DEFAULT_GRID_SIZE } from './grid-size.js';
 
-/**
- * The number of squares along each side of a version 1 card (FR-16).
- * @type {number}
- */
-export const CARD_SIZE = 5;
+// What each goal's range is multiplied by on each size of card (FR-17). The ranges in the goal list are for a 5x5 card.
+const RANGE_MULTIPLIERS = Object.freeze({ 5: 1, 7: 2, 9: 3 });
 
 // How many swaps to try while spreading repeats. Measured over 20,000 default cards, 600 swaps left a repeat on
 // about 1 card in 450 and 1,000 on none; 3,000 leaves a wide margin, and a card still takes under a millisecond.
+// Larger cards cannot avoid every repeat, so they use every attempt: about 20 milliseconds for a 9x9 card on a laptop.
 const SPREAD_ATTEMPTS = 3000;
 
 /**
  * How many times a goal appears on a card.
  * @typedef {object} GoalCount
  * @property {string} text - The goal.
- * @property {number} count - How many squares it fills, counting the centre for the free goal.
+ * @property {number} count - How many squares it fills, counting the centre for its goal.
  */
 
 /**
- * Places goals on a card: the free goal in the centre and the rest spread out, so that a goal repeats along a row,
+ * Places goals on a card: the centre goal in the centre and the rest spread out, so that a goal repeats along a row,
  * column or diagonal as rarely as the counts allow (FR-47). When a repeat cannot be avoided it is kept.
  * @param {object} options - What to place.
- * @param {GoalCount[]} options.counts - How many times each goal appears, counting the centre for the free goal.
- * @param {string} options.freeGoal - The goal for the free centre square.
+ * @param {string} options.centreGoal - The goal for the centre square.
+ * @param {GoalCount[]} options.counts - How many times each goal appears, counting the centre for its goal.
  * @param {function(): number} options.random - Gives numbers from 0 up to, but not including, 1, like Math.random.
  * @param {number} options.size - The number of squares along each side.
  * @returns {string[]} The goal of each square, in reading order: left to right, then top to bottom.
- * @throws {RangeError} If the free goal has no squares, or the counts do not add up to the number of squares.
+ * @throws {RangeError} If the centre goal has no squares, or the counts do not add up to the number of squares.
  */
-export function arrangeGoals({ counts, freeGoal, random, size }) {
+export function arrangeGoals({ centreGoal, counts, random, size }) {
 	const centre = centreIndex(size);
-	const freeCount = counts.find(({ text }) => text === freeGoal)?.count ?? 0;
+	const centreCount = counts.find(({ text }) => text === centreGoal)?.count ?? 0;
 	const total = counts.reduce((sum, { count }) => sum + count, 0);
 
-	if (freeCount < 1) {
-		throw new RangeError(`The free goal "${freeGoal}" must fill at least one square.`);
+	if (centreCount < 1) {
+		throw new RangeError(`The centre goal "${centreGoal}" must fill at least one square.`);
 	}
 
 	if (total !== size * size) {
 		throw new RangeError(`The goal counts fill ${total} squares, but the card has ${size * size}.`);
 	}
 
-	const otherGoals = shuffle(counts.flatMap(({ count, text }) => Array(text === freeGoal ? count - 1 : count).fill(text)), random);
-	const grid = [...otherGoals.slice(0, centre), freeGoal, ...otherGoals.slice(centre)];
+	const otherGoals = shuffle(counts.flatMap(({ count, text }) => Array(text === centreGoal ? count - 1 : count).fill(text)), random);
+	const grid = [...otherGoals.slice(0, centre), centreGoal, ...otherGoals.slice(centre)];
 
 	return spreadRepeats(grid, { centre, random, size });
 }
@@ -103,26 +102,52 @@ function countRepeatsInLines(grid, lines) {
 }
 
 /**
- * Generates a new card at random from a goal list (FR-1): a 5x5 grid with the free goal in the centre (FR-16, FR-18),
- * each goal within its range counting the centre (FR-25), and repeats spread out (FR-47).
+ * Generates a new card at random from a goal list (FR-1): a 5x5, 7x7 or 9x9 grid (FR-16, FR-17) with
+ * the free goal or a challenging one in the centre (FR-18, FR-19), each goal within its range counting the centre
+ * (FR-25), and repeats spread out (FR-47).
  * @param {object} details - The card's details, kept on the card.
  * @param {string} details.title - The card's title.
  * @param {number} details.year - The calendar year the card is for.
  * @param {string} [details.name] - The card's name or nickname.
- * @param {object} [options] - Where the goals and random numbers come from. Tests inject these to repeat a card.
+ * @param {object} [options] - The card's size and centre goal, and where the goals and random numbers come from.
+ * @param {string} [options.centreGoal] - The goal for the centre square. Defaults to FREE_GOAL.
  * @param {function(): string} [options.createId] - Makes each unique ID. Defaults to crypto.randomUUID.
- * @param {string} [options.freeGoal] - The goal for the free centre square. Defaults to FREE_GOAL.
  * @param {import('./default-goals.js').GoalRange[]} [options.goals] - The goal list. Defaults to DEFAULT_GOALS.
  * @param {function(): number} [options.random] - Gives numbers from 0 up to, but not including, 1. Defaults to
  *     Math.random, which is random enough for a game and needs no secure source.
+ * @param {number} [options.size] - The number of squares along each side, from GRID_SIZES. Defaults to
+ *     DEFAULT_GRID_SIZE.
  * @returns {import('./card-format.js').Card} The new card, not yet saved.
- * @throws {RangeError} If the goal list cannot fill the card or has no room for the free goal.
+ * @throws {RangeError} If the goal list cannot fill the card, or a card cannot be that size.
  */
-export function generateCard(details, { createId, freeGoal = FREE_GOAL, goals = DEFAULT_GOALS, random = Math.random } = {}) {
-	const counts = pickGoalCounts(goals, CARD_SIZE * CARD_SIZE, random);
-	const grid = arrangeGoals({ counts, freeGoal, random, size: CARD_SIZE });
+export function generateCard(details, {
+	centreGoal = FREE_GOAL, createId, goals = DEFAULT_GOALS, random = Math.random, size = DEFAULT_GRID_SIZE,
+} = {}) {
+	const counts = pickGoalCounts(goalRangesFor(goals, size, centreGoal), size * size, random);
+	const grid = arrangeGoals({ centreGoal, counts, random, size });
 
 	return createCard({ ...details, goals: grid }, createId);
+}
+
+/**
+ * Scales a goal list's ranges to a card's size (FR-17), and makes sure the centre goal has at least the centre square. A
+ * centre goal that is not in the list is added with that one square.
+ * @param {import('./default-goals.js').GoalRange[]} goals - The goal list, with its ranges for a 5x5 card.
+ * @param {number} size - The number of squares along each side.
+ * @param {string} centreGoal - The goal for the centre square.
+ * @returns {import('./default-goals.js').GoalRange[]} The goals with their ranges for this card.
+ * @throws {RangeError} If a card cannot be that size.
+ */
+export function goalRangesFor(goals, size, centreGoal) {
+	const multiplier = RANGE_MULTIPLIERS[size];
+
+	if (!multiplier) {
+		throw new RangeError(`A card cannot have ${size} squares along each side.`);
+	}
+
+	const ranges = goals.map(({ max, min, text }) => ({ max: max * multiplier, min: Math.max(min * multiplier, text === centreGoal ? 1 : 0), text }));
+
+	return ranges.some(({ text }) => text === centreGoal) ? ranges : [...ranges, { max: 1, min: 1, text: centreGoal }];
 }
 
 /**
@@ -174,7 +199,7 @@ export function pickGoalCounts(goals, squareCount, random) {
 /**
  * Swaps pairs of squares, keeping each swap that does not add repeats, until no goal repeats along a line or the
  * attempts run out. Swaps that leave the count the same are kept too, which stops the search getting stuck.
- * @param {string[]} grid - The goal of each square, in reading order, with the free goal in the centre.
+ * @param {string[]} grid - The goal of each square, in reading order, with the centre goal already in place.
  * @param {object} options - How to search.
  * @param {number} options.centre - The centre square's position, which never moves.
  * @param {function(): number} options.random - Gives numbers from 0 up to, but not including, 1.
