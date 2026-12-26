@@ -15,6 +15,24 @@
 }
 
 /*
+ * The date's text on a larger grid, for the card's squares and the enlarged one a photo is cropped in. card-view.js and
+ * photo-cropper.js set data-grid-size. Tablets and desktops have room for the usual size.
+ */
+[data-grid-size='7'] {
+	--square-date-font-size: 0.625rem;
+}
+
+[data-grid-size='9'] {
+	--square-date-font-size: 0.5625rem;
+}
+
+@media (min-width: 48rem) {
+	[data-grid-size] {
+		--square-date-font-size: 0.75rem;
+	}
+}
+
+/*
  * The button fills the square. It has no background of its own, so the watermark shows behind its goal. Its text wraps
  * and hyphenates as card.css describes.
  */
@@ -27,7 +45,7 @@
 	background-color: transparent;
 	color: inherit;
 	font: inherit;
-	font-size: clamp(0.75rem, 0.5rem + 1.2vw, 1rem);
+	font-size: var(--square-font-size, clamp(0.75rem, 0.5rem + 1.2vw, 1rem));
 	line-height: 1.2;
 	text-align: center;
 	-webkit-hyphens: auto;
@@ -126,7 +144,7 @@
 	border-radius: 0 0 0.3125rem 0.3125rem;
 	background-color: var(--colour-accent);
 	color: var(--colour-accent-text);
-	font-size: 0.75rem;
+	font-size: var(--square-date-font-size, 0.75rem);
 	line-height: 1.15;
 }
 
@@ -176,6 +194,6 @@
 /* Tablets and desktops have room for padding around the goal. */
 @media (min-width: 48rem) {
 	.card-square-goal {
-		padding: 0.5rem;
+		padding: var(--square-goal-padding, 0.5rem);
 	}
 }

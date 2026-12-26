@@ -7,12 +7,13 @@
  * This file is part of Hobby Bingo.
  */
 
-import { CARD_SIZE } from '../card/card-generator.js';
+import { DEFAULT_GRID_SIZE, gridSizeOf } from '../card/grid-size.js';
 import { fillsSquare } from '../photo/crop.js';
 
-// Sizes are in the image's own pixels. A square is about 3.6 times as wide as on a desktop page, and its lines, corners
-// and banner are enlarged to match, which unit tests check against the style sheets. Goals are larger still, because a
-// shared image is often seen on a phone.
+// Sizes are in the image's own pixels. A square of a 5x5 card is about 3.6 times as wide as on a desktop page, and its
+// lines, corners and banner are enlarged to match, which unit tests check against the style sheets. Goals are larger
+// still, because a shared image is often seen on a phone. The squares of a larger grid are smaller, but keep the same
+// lines and banner, so that the dates can still be read in print.
 const BANNER_HEIGHT = 64;
 const BORDER_WIDTH = 4;
 
@@ -37,7 +38,6 @@ export const CROSS_WIDTH = 14;
 const DATE_FONT = { maxFontSize: 44, minFontSize: 24 };
 const GAP = 20;
 const GOAL_FONT = { maxFontSize: 68, minFontSize: 24 };
-const GOAL_PADDING = 24;
 const HEADER_GAP = 40;
 
 /**
@@ -55,6 +55,8 @@ export const INNER_CORNER_RADIUS = 18;
 const LINE_HEIGHT = 1.2;
 const MARGIN = 60;
 const BOARD_WIDTH = IMAGE_WIDTH_PX - (2 * MARGIN);
+// The space round a goal, as a share of its square: 24 pixels on a 5x5 card.
+const GOAL_PADDING_SHARE = 24 / squareWidthOf(DEFAULT_GRID_SIZE);
 const NAME_FONT = { maxFontSize: 64, minFontSize: 48 };
 
 /**
@@ -70,7 +72,6 @@ export const OUTLINE_DIRECTIONS = Object.freeze([[-1, -1], [0, -1], [1, -1], [1,
  */
 export const OUTLINE_WIDTH = 4;
 
-const SQUARE_WIDTH = (BOARD_WIDTH - ((CARD_SIZE - 1) * GAP)) / CARD_SIZE;
 const TITLE_FONT = { maxFontSize: 120, minFontSize: 72 };
 // A long title shrinks rather than taking more height than two lines at the largest size.
 const TITLE_MAX_HEIGHT = 2 * TITLE_FONT.maxFontSize * LINE_HEIGHT;
@@ -208,12 +209,13 @@ export function layoutCard({ name, squares, title }, measure) {
 	const fittedName = name ? fitText(name, { ...NAME_FONT, height: NAME_FONT.maxFontSize * LINE_HEIGHT, width: BOARD_WIDTH }, measure.text) : null;
 	const nameTop = MARGIN + textHeight(fittedTitle);
 	const boardTop = Math.round(nameTop + (fittedName ? textHeight(fittedName) : 0) + HEADER_GAP);
+	const size = gridSizeOf(squares);
 	const boardBox = { height: BOARD_WIDTH, left: MARGIN, top: boardTop, width: BOARD_WIDTH };
 
 	return {
 		height: boardTop + BOARD_WIDTH + MARGIN,
 		name: fittedName && placeText(fittedName, MARGIN, nameTop),
-		squares: squares.map((square, index) => layoutSquare(square, squareBox(index, boardTop), measure.text)),
+		squares: squares.map((square, index) => layoutSquare(square, squareBox(index, boardTop, size), measure.text)),
 		title: placeText(fittedTitle, MARGIN, MARGIN),
 		watermarkBox: insetBox(boardBox, BOARD_WIDTH * WATERMARK_INSET),
 		width: IMAGE_WIDTH_PX,
@@ -231,7 +233,7 @@ function layoutSquare({ dateText, goal }, box, measureText) {
 	const inner = insetBox(box, BORDER_WIDTH);
 	const centre = box.left + (box.width / 2);
 	const bannerHeight = dateText ? BANNER_HEIGHT : 0;
-	const goalBox = insetBox({ ...inner, height: inner.height - bannerHeight }, GOAL_PADDING);
+	const goalBox = insetBox({ ...inner, height: inner.height - bannerHeight }, box.width * GOAL_PADDING_SHARE);
 	const placeCentred = (space, font) => {
 		const fitted = fitText(font.text, { ...space, ...font }, measureText);
 
@@ -273,17 +275,23 @@ function placeText({ fontSize, lines }, x, top) {
  * Finds where a square goes in the grid.
  * @param {number} index - The square's place in reading order.
  * @param {number} boardTop - The top of the grid.
+ * @param {number} size - The number of squares along each side of the grid.
  * @returns {Box} The square.
  */
-function squareBox(index, boardTop) {
-	const step = SQUARE_WIDTH + GAP;
+function squareBox(index, boardTop, size) {
+	const width = squareWidthOf(size);
+	const step = width + GAP;
 
-	return {
-		height: SQUARE_WIDTH,
-		left: MARGIN + ((index % CARD_SIZE) * step),
-		top: boardTop + (Math.floor(index / CARD_SIZE) * step),
-		width: SQUARE_WIDTH,
-	};
+	return { height: width, left: MARGIN + ((index % size) * step), top: boardTop + (Math.floor(index / size) * step), width };
+}
+
+/**
+ * Finds how wide each square of a grid is.
+ * @param {number} size - The number of squares along each side of the grid.
+ * @returns {number} The width in pixels.
+ */
+function squareWidthOf(size) {
+	return (BOARD_WIDTH - ((size - 1) * GAP)) / size;
 }
 
 /**

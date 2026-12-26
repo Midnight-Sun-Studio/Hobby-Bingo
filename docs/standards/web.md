@@ -43,7 +43,10 @@ manifest. JavaScript rules are in `javascript.md`.
   `aria-label` or `alt` text. Add a `title` tooltip on icon-only buttons.
 - Everything must work with a keyboard, with a visible focus outline. Do not
   remove focus styles without a replacement.
-- Touch targets are at least 44 by 44 CSS pixels.
+- Touch targets are at least 44 by 44 CSS pixels. The squares of a 7x7 or 9x9
+  card on a phone are the one exception, because the whole grid must fit the
+  screen width. They may be narrower and use smaller text, as long as tapping a
+  square shows its goal at full size.
 - Clickable elements must look clickable (button styling, an icon or a hover
   state), not plain text with `cursor: pointer`.
 - Respect `prefers-reduced-motion` for any animation.

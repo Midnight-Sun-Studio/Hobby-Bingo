@@ -11,6 +11,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, test } from 'node:test';
 
+import { DEFAULT_GOALS } from '../../../src/card/default-goals.js';
 import {
 	containBox,
 	CORNER_RADIUS,
@@ -206,6 +207,45 @@ describe('layoutCard', () => {
 	});
 });
 
+describe('layoutCard for larger grids', () => {
+	for (const size of [7, 9]) {
+		const { height, squares, width } = layout({ dateText: 'Mar 10, 2027', size });
+		const [{ box: first }] = squares;
+
+		test(`a ${size} by ${size} card has ${size} rows of ${size} squares in reading order`, () => {
+			assert.equal(new Set(squares.map(({ box }) => Math.round(box.left))).size, size);
+			assert.equal(new Set(squares.map(({ box }) => Math.round(box.top))).size, size);
+			assert.equal(squares[size - 1].box.top, first.top);
+			assert.ok(squares[size].box.top > first.top);
+			assert.equal(squares[size].box.left, first.left);
+		});
+
+		test(`a ${size} by ${size} grid fills the image between equal margins`, () => {
+			const { box: last } = squares.at(-1);
+
+			assert.equal(width, IMAGE_WIDTH_PX);
+			assert.equal(Math.round(width - (last.left + last.width)), first.left);
+			assert.equal(Math.round(height - (last.top + last.height)), first.left);
+		});
+
+		test(`every default goal fits its square on a ${size} by ${size} card, above the date banner`, () => {
+			for (const { text } of DEFAULT_GOALS) {
+				const [{ banner, goal, inner }] = layout({ dateText: 'Mar 10, 2027', goal: text, size }).squares;
+				const halfLine = goal.fontSize * 0.6;
+
+				assert.ok(goal.lines[0].y - halfLine >= inner.top, text);
+				assert.ok(goal.lines.at(-1).y + halfLine <= banner.box.top, text);
+				goal.lines.forEach((line) => assert.ok(measureText(line.text, goal.fontSize) <= inner.width, text));
+				assert.ok(goal.lines.every((line) => text.split(' ').includes(line.text.split(' ')[0])), `${text} has a broken word`);
+			}
+		});
+
+		test(`the date fits its banner on one line on a ${size} by ${size} card`, () => {
+			assert.deepEqual(squares[0].banner.date.lines.map(({ text }) => text), ['Mar 10, 2027']);
+		});
+	}
+});
+
 describe('photoBox', () => {
 	const square = layout({ dateText: 'Mar 10, 2027' }).squares[0];
 
@@ -257,7 +297,7 @@ describe('matching the page', () => {
 
 	test('the date banner is as high as on the page', () => {
 		const rule = readRule(readCss('square/square.css'), '.square-date-banner');
-		const textHeight = readRem(rule, /font-size:\s*([\d.]+)rem/) * readRem(rule, /line-height:\s*([\d.]+);/);
+		const textHeight = readRem(rule, /font-size:\s*var\(--square-date-font-size, ([\d.]+)rem\)/) * readRem(rule, /line-height:\s*([\d.]+);/);
 		const { banner } = layout({ dateText: 'Mar 10, 2027' }).squares[0];
 
 		assert.equal(banner.box.height, toImagePixels(textHeight + (2 * readRem(rule, /padding:\s*([\d.]+)rem 0;/))));
@@ -281,12 +321,16 @@ function countCharacters(text) {
  * Lays out a card with the same goal in every square.
  * @param {object} [details] - What is different about this card.
  * @param {string|null} [details.dateText] - The date on every square, or null when none is complete.
+ * @param {string} [details.goal] - The goal in every square.
  * @param {string} [details.name] - The card's name.
+ * @param {number} [details.size] - The number of squares along each side.
  * @param {string} [details.title] - The card's title with its year.
  * @returns {import('../../../src/download/card-image-layout.js').CardLayout} The layout.
  */
-function layout({ dateText = null, name, title = 'My Models 2027' } = {}) {
-	return layoutCard({ name, squares: Array.from({ length: 25 }, () => ({ dateText, goal: GOAL })), title }, { heading: measureText, text: measureText });
+function layout({ dateText = null, goal = GOAL, name, size = 5, title = 'My Models 2027' } = {}) {
+	const squares = Array.from({ length: size * size }, () => ({ dateText, goal }));
+
+	return layoutCard({ name, squares, title }, { heading: measureText, text: measureText });
 }
 
 /**

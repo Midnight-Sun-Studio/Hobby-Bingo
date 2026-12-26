@@ -1,6 +1,7 @@
 /*
- * Hobby Bingo card: the Make a card form and the 5x5 grid of goals.
- * Phone layout first. The grid always fits the screen width, and its text shrinks on phones but never below 0.75rem.
+ * Hobby Bingo card: the Make a card form and the 5x5, 7x7 or 9x9 grid of goals.
+ * Phone layout first. The grid always fits the screen width, and its text shrinks on phones, but on a 5x5 card never
+ * below 0.75rem.
  */
 
 .section-heading {
@@ -57,11 +58,39 @@
 
 .bingo-card-grid {
 	display: grid;
-	grid-template-columns: repeat(5, minmax(0, 1fr));
+	grid-template-columns: repeat(var(--grid-size, 5), minmax(0, 1fr));
 	gap: 0.125rem;
 	margin: 0;
 	padding: 0;
 	list-style: none;
+}
+
+/*
+ * Larger grids. card-view.js sets data-grid-size. Nine squares side by side on a phone cannot each be 44px wide, or show
+ * a goal at 0.75rem, so the squares and their text are smaller than elsewhere: tapping one shows its goal at full size.
+ * To help, the board reaches most of the way into the page's side padding on every phone.
+ */
+.bingo-card-board[data-grid-size='7'],
+.bingo-card-board[data-grid-size='9'] {
+	width: calc(100% + 1.5rem);
+	margin-right: -0.75rem;
+	margin-left: -0.75rem;
+}
+
+.bingo-card-board[data-grid-size='7'] {
+	--grid-size: 7;
+	--square-font-size: clamp(0.625rem, 0.45rem + 0.8vw, 1rem);
+
+	max-width: 52rem;
+}
+
+.bingo-card-board[data-grid-size='9'] {
+	--grid-size: 9;
+	/* From tablets up, narrow sides leave room for words such as "Character". */
+	--square-goal-padding: 0.5rem 0.125rem;
+	--square-font-size: clamp(0.5625rem, 0.4rem + 0.7vw, 0.9375rem);
+
+	max-width: 60rem;
 }
 
 /*
@@ -101,6 +130,13 @@
 
 /* Tablets and desktops have room for wider gaps and padding. */
 @media (min-width: 48rem) {
+	.bingo-card-board[data-grid-size='7'],
+	.bingo-card-board[data-grid-size='9'] {
+		width: 100%;
+		margin-right: 0;
+		margin-left: 0;
+	}
+
 	.bingo-card-grid {
 		gap: 0.5rem;
 	}

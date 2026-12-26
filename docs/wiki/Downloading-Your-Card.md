@@ -20,7 +20,7 @@ Downloading changes nothing on your card. Your progress stays as it is, even whe
 
 ## What is in the picture
 
-- Both pictures show your title with its year, your name or nickname if you gave one, and all 25 goals.
+- Both pictures show your title with its year, your name or nickname if you gave one, and all your goals. On a 7 by 7 or 9 by 9 card the squares are smaller, so print it as large as you can.
 - If your card has a watermark, the one it has now is in both pictures. To leave it out, remove it first. See [[Making a Card|Making-a-Card]].
 - The picture uses the colours you are seeing. **To save ink when you print, choose Light under Theme before you download.** See [[Getting Started|Getting-Started]] for how to change the theme.
 

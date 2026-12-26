@@ -7,7 +7,7 @@
  * This file is part of Hobby Bingo.
  */
 
-import { CARD_SIZE } from '../card/card-generator.js';
+import { gridSizeOf } from '../card/grid-size.js';
 import { isCalendarDate } from '../shared/calendar-date.js';
 
 /**
@@ -31,8 +31,10 @@ export const GOAL_MAX_LENGTH = 40;
  *     and column, counting from 1.
  */
 export function listMoveTargets(squares, fromId) {
+	const size = gridSizeOf(squares);
+
 	return squares
-		.map((square, index) => ({ column: (index % CARD_SIZE) + 1, row: Math.floor(index / CARD_SIZE) + 1, square }))
+		.map((square, index) => ({ column: (index % size) + 1, row: Math.floor(index / size) + 1, square }))
 		.filter(({ square }) => square.id !== fromId);
 }
 

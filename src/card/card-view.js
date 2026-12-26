@@ -12,10 +12,11 @@ import { displayDate } from '../settings/date-display.js';
 import { splitAtYear } from '../settings/date-format.js';
 import { SQUARE_TEXT } from '../strings/en.js';
 import { formatCardTitle } from './card-details.js';
+import { gridSizeOf } from './grid-size.js';
 
 /**
- * Fills in one square from the square template. The free centre square is filled the same way: what makes it free
- * is only that it holds an easy goal, so it looks like every other square.
+ * Fills in one square from the square template. The centre square is filled the same way: what makes it free
+ * or challenging is only the goal it holds, so it looks like every other square.
  * @param {HTMLTemplateElement} squareTemplateEl - The template holding one empty square.
  * @param {import('./card-format.js').Square} square - The square.
  * @returns {HTMLElement} The filled-in square, ready to add to the grid.
@@ -73,6 +74,8 @@ export function showCard(cardEl, card, squareTemplateEl) {
 	const gridEl = cardEl.querySelector('.bingo-card-grid');
 
 	showCardDetails(cardEl, card);
+	// card.css and square.css set the columns, width and text size from this.
+	cardEl.querySelector('.bingo-card-board').dataset.gridSize = String(gridSizeOf(card.squares));
 	gridEl.querySelectorAll('.square-photo').forEach((imageEl) => setImagePhoto(imageEl, null));
 	gridEl.replaceChildren(...card.squares.map((square) => buildSquare(squareTemplateEl, square)));
 	cardEl.hidden = false;

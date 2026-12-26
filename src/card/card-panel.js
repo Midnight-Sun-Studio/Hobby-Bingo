@@ -160,9 +160,12 @@ export class CardPanel {
 	 */
 	async showAndFocus(card) {
 		const showing = this.show(card);
+		const titleEl = this.#cardEl.querySelector('.bingo-card-title');
 
 		// The title is there at once, so focus does not wait for the photos to load.
-		this.#cardEl.querySelector('.bingo-card-title').focus();
+		titleEl.focus();
+		// Safari can leave the title off screen when the page got shorter just before, as Make a card folded away.
+		titleEl.scrollIntoView({ block: 'nearest' });
 		await showing;
 	}
 

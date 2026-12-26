@@ -42,6 +42,14 @@ export const CARD_LIST_TEXT = Object.freeze({
 });
 
 /**
+ * The choices in the Make a card form's Grid size list.
+ * @type {Readonly<{gridSize: function(number): string}>}
+ */
+export const CARD_OPTION_TEXT = Object.freeze({
+	gridSize: (size) => `${size} by ${size} (${size * size} squares)`,
+});
+
+/**
  * The line under the card's title: how to use the card, or why it can no longer be changed (FR-46).
  * @type {Readonly<{hint: string, locked: function(number): string}>}
  */

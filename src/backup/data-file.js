@@ -9,7 +9,7 @@
 
 import { formatCardTitle, NAME_MAX_LENGTH, TITLE_MAX_LENGTH } from '../card/card-details.js';
 import { CARD_FORMAT_VERSION, isValidCard, latestCard, listPhotoIds } from '../card/card-format.js';
-import { CARD_SIZE } from '../card/card-generator.js';
+import { isGridSquareCount } from '../card/grid-size.js';
 import { PHOTO_FORMAT_VERSION, PHOTO_TYPES } from '../photo/photo-format.js';
 import { base64ToBytes, bytesToBase64 } from '../shared/base64.js';
 import { safeFileName } from '../shared/file-name.js';
@@ -192,7 +192,7 @@ function fromFilePhoto({ data, type, ...fields }) {
 
 /**
  * Tells whether a card holds the details the app needs to show it: a title and year, an optional name, and a square
- * for every place on the grid.
+ * for every place on a grid of one of the sizes a card can have.
  * @param {import('../card/card-format.js').Card} card - A card that isValidCard accepts.
  * @returns {boolean} True when the card can be shown.
  */
@@ -200,7 +200,7 @@ function hasCardDetails(card) {
 	const hasTitle = typeof card.title === 'string' && card.title.length <= TITLE_MAX_LENGTH;
 	const hasName = card.name === undefined || (typeof card.name === 'string' && card.name.length <= NAME_MAX_LENGTH);
 
-	return hasTitle && hasName && Number.isInteger(card.year) && card.squares.length === CARD_SIZE * CARD_SIZE &&
+	return hasTitle && hasName && Number.isInteger(card.year) && isGridSquareCount(card.squares.length) &&
 		isOptionalText(card.watermarkPhotoId);
 }
 

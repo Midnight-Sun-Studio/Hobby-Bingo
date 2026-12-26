@@ -13,15 +13,18 @@ import { describe, test } from 'node:test';
 import { isValidCard } from '../../../src/card/card-format.js';
 import {
 	arrangeGoals,
-	CARD_SIZE,
 	centreIndex,
 	countRepeatedPairs,
 	generateCard,
+	goalRangesFor,
 	pickGoalCounts,
 } from '../../../src/card/card-generator.js';
-import { DEFAULT_GOALS, FREE_GOAL } from '../../../src/card/default-goals.js';
+import { CHALLENGING_GOALS, DEFAULT_GOALS, FREE_GOAL } from '../../../src/card/default-goals.js';
+import { DEFAULT_GRID_SIZE, GRID_SIZES } from '../../../src/card/grid-size.js';
 
 const DETAILS = { name: 'Pile of shame', title: 'My Models', year: 2027 };
+// Larger cards take longer to make, so the tests that make many of them use fewer.
+const LARGE_GRID_SEED_COUNT = 60;
 // Enough seeds to meet the unlucky draws, while keeping the suite fast.
 const SEED_COUNT = 200;
 
@@ -96,6 +99,37 @@ describe('pickGoalCounts', () => {
 	});
 });
 
+describe('goalRangesFor', () => {
+	const goals = [{ max: 4, min: 1, text: 'A' }, { max: 1, min: 0, text: 'B' }];
+
+	test('goalRangesFor keeps every range as it is on a 5x5 card', () => {
+		assert.deepEqual(goalRangesFor(goals, 5, 'A'), goals);
+	});
+
+	test('goalRangesFor doubles every range on a 7x7 card', () => {
+		assert.deepEqual(goalRangesFor(goals, 7, 'A'), [{ max: 8, min: 2, text: 'A' }, { max: 2, min: 0, text: 'B' }]);
+	});
+
+	test('goalRangesFor triples every range on a 9x9 card', () => {
+		assert.deepEqual(goalRangesFor(goals, 9, 'A'), [{ max: 12, min: 3, text: 'A' }, { max: 3, min: 0, text: 'B' }]);
+	});
+
+	test('goalRangesFor makes sure a goal that can be left off a card has a square when it is the centre goal', () => {
+		assert.deepEqual(goalRangesFor(goals, 5, 'B'), [{ max: 4, min: 1, text: 'A' }, { max: 1, min: 1, text: 'B' }]);
+	});
+
+	test('goalRangesFor gives a centre goal that is not in the goal list the centre square and no other, on any size of card', () => {
+		for (const size of GRID_SIZES) {
+			assert.deepEqual(goalRangesFor(goals, size, 'C').at(-1), { max: 1, min: 1, text: 'C' });
+			assert.equal(goalRangesFor(goals, size, 'C').length, 3);
+		}
+	});
+
+	test('goalRangesFor throws when a card cannot be that size', () => {
+		assert.throws(() => goalRangesFor(goals, 6, 'A'), RangeError);
+	});
+});
+
 describe('countRepeatedPairs', () => {
 	test('countRepeatedPairs finds no repeats when every row, column and diagonal is different', () => {
 		const grid = ['A', 'B', 'C', 'D', 'E', 'C', 'D', 'E', 'A', 'B', 'E', 'A', 'B', 'C', 'D', 'B', 'C', 'D', 'E', 'A', 'D', 'E', 'A', 'B', 'C'];
@@ -124,17 +158,17 @@ describe('countRepeatedPairs', () => {
 });
 
 describe('arrangeGoals', () => {
-	test('arrangeGoals puts the free goal in the centre square', () => {
+	test('arrangeGoals puts the centre goal in the centre square', () => {
 		for (const seed of seeds()) {
 			const grid = arrangeDefaultCard(seed);
 
-			assert.equal(grid[centreIndex(CARD_SIZE)], FREE_GOAL);
+			assert.equal(grid[centreIndex(DEFAULT_GRID_SIZE)], FREE_GOAL);
 		}
 	});
 
 	test('arrangeGoals places each goal as many times as its count, counting the centre', () => {
 		const counts = [{ count: 3, text: FREE_GOAL }, { count: 22, text: 'Terrain Piece' }];
-		const grid = arrangeGoals({ counts, freeGoal: FREE_GOAL, random: createSeededRandom(4), size: CARD_SIZE });
+		const grid = arrangeGoals({ counts, centreGoal: FREE_GOAL, random: createSeededRandom(4), size: DEFAULT_GRID_SIZE });
 
 		assert.equal(grid.length, 25);
 		assert.equal(grid.filter((goal) => goal === FREE_GOAL).length, 3);
@@ -153,17 +187,17 @@ describe('arrangeGoals', () => {
 		for (const seed of seeds()) {
 			const grid = arrangeDefaultCard(seed);
 
-			assert.equal(countRepeatedPairs(grid, CARD_SIZE), 0, `seed ${seed}`);
+			assert.equal(countRepeatedPairs(grid, DEFAULT_GRID_SIZE), 0, `seed ${seed}`);
 		}
 	});
 
 	test('arrangeGoals still makes a card when a goal must appear twice in one row', () => {
 		// Six copies cannot fit in five rows without two sharing a row.
 		const counts = [{ count: 1, text: FREE_GOAL }, { count: 6, text: 'Terrain Piece' }, ...lettersWithCountOne(18)];
-		const grid = arrangeGoals({ counts, freeGoal: FREE_GOAL, random: createSeededRandom(9), size: CARD_SIZE });
+		const grid = arrangeGoals({ counts, centreGoal: FREE_GOAL, random: createSeededRandom(9), size: DEFAULT_GRID_SIZE });
 
 		assert.equal(grid.filter((goal) => goal === 'Terrain Piece').length, 6);
-		assert.ok(countLineRepeats(grid, rowsAndColumns().slice(0, CARD_SIZE)) >= 1);
+		assert.ok(countLineRepeats(grid, rowsAndColumns().slice(0, DEFAULT_GRID_SIZE)) >= 1);
 	});
 
 	test('arrangeGoals makes the same card from the same random numbers', () => {
@@ -174,16 +208,16 @@ describe('arrangeGoals', () => {
 		assert.notDeepEqual(arrangeDefaultCard(7), arrangeDefaultCard(8));
 	});
 
-	test('arrangeGoals throws when the free goal is not among the counts', () => {
+	test('arrangeGoals throws when the centre goal is not among the counts', () => {
 		const counts = [{ count: 25, text: 'Terrain Piece' }];
 
-		assert.throws(() => arrangeGoals({ counts, freeGoal: FREE_GOAL, random: createSeededRandom(1), size: CARD_SIZE }), RangeError);
+		assert.throws(() => arrangeGoals({ counts, centreGoal: FREE_GOAL, random: createSeededRandom(1), size: DEFAULT_GRID_SIZE }), RangeError);
 	});
 
 	test('arrangeGoals throws when the counts do not fill the card', () => {
 		const counts = [{ count: 1, text: FREE_GOAL }, { count: 20, text: 'Terrain Piece' }];
 
-		assert.throws(() => arrangeGoals({ counts, freeGoal: FREE_GOAL, random: createSeededRandom(1), size: CARD_SIZE }), RangeError);
+		assert.throws(() => arrangeGoals({ counts, centreGoal: FREE_GOAL, random: createSeededRandom(1), size: DEFAULT_GRID_SIZE }), RangeError);
 	});
 });
 
@@ -209,6 +243,84 @@ describe('generateCard', () => {
 
 				assert.ok(count >= min && count <= max, `seed ${seed}: ${text} appears ${count} times`);
 			}
+		}
+	});
+
+	test('generateCard makes a 7x7 or 9x9 card when asked', () => {
+		assert.equal(generateDefaultCard(1, { size: 7 }).squares.length, 49);
+		assert.equal(generateDefaultCard(1, { size: 9 }).squares.length, 81);
+	});
+
+	test('generateCard puts the free goal in the centre of a card of any size', () => {
+		assert.equal(generateDefaultCard(1, { size: 7 }).squares[24].goal, FREE_GOAL);
+		assert.equal(generateDefaultCard(1, { size: 9 }).squares[40].goal, FREE_GOAL);
+	});
+
+	test('generateCard keeps every goal within twice its range on a 7x7 card and three times on a 9x9 card', () => {
+		for (const [size, multiplier] of [[7, 2], [9, 3]]) {
+			for (const seed of seeds(LARGE_GRID_SEED_COUNT)) {
+				const card = generateDefaultCard(seed, { size });
+
+				for (const { max, min, text } of DEFAULT_GOALS) {
+					const count = countGoal(card, text);
+
+					assert.ok(count >= min * multiplier && count <= max * multiplier, `${size}x${size}, seed ${seed}: ${text} appears ${count} times`);
+				}
+			}
+		}
+	});
+
+	test('generateCard gives each goal about the same share of a larger card as of a 5x5 card', () => {
+		const [small, ...large] = GRID_SIZES.map((size) => averageShares(size));
+
+		for (const shares of large) {
+			shares.forEach((share, index) => {
+				assert.ok(Math.abs(share - small[index]) < 0.02, `${DEFAULT_GOALS[index].text}: ${share} against ${small[index]}`);
+			});
+		}
+	});
+
+	test('generateCard keeps a larger card close to the fewest repeats its goals allow', () => {
+		// The most pairs over the fewest possible, with room to spare: 600 cards of each size had at most 3 and 7.
+		for (const [size, most] of [[7, 5], [9, 10]]) {
+			for (const seed of seeds(LARGE_GRID_SEED_COUNT)) {
+				const goals = generateDefaultCard(seed, { size }).squares.map((square) => square.goal);
+
+				assert.ok(countRepeatedPairs(goals, size) - fewestRepeatedPairs(goals, size) <= most, `${size}x${size}, seed ${seed}`);
+			}
+		}
+	});
+
+	test('generateCard puts a challenging goal in the centre when one is chosen', () => {
+		for (const size of GRID_SIZES) {
+			for (const centreGoal of CHALLENGING_GOALS) {
+				const { squares } = generateDefaultCard(1, { centreGoal, size });
+
+				assert.equal(squares[centreIndex(size)].goal, centreGoal);
+			}
+		}
+	});
+
+	test('generateCard keeps every goal within its range with a challenging centre goal, which counts towards its own', () => {
+		for (const centreGoal of CHALLENGING_GOALS) {
+			const ranges = goalRangesFor(DEFAULT_GOALS, DEFAULT_GRID_SIZE, centreGoal);
+
+			for (const seed of seeds(LARGE_GRID_SEED_COUNT)) {
+				const card = generateDefaultCard(seed, { centreGoal });
+
+				for (const { max, min, text } of ranges) {
+					const count = countGoal(card, text);
+
+					assert.ok(count >= min && count <= max, `${centreGoal} in the centre, seed ${seed}: ${text} appears ${count} times`);
+				}
+			}
+		}
+	});
+
+	test('generateCard puts Army Centrepiece Model only in the centre', () => {
+		for (const size of GRID_SIZES) {
+			assert.equal(countGoal(generateDefaultCard(1, { centreGoal: 'Army Centrepiece Model', size }), 'Army Centrepiece Model'), 1);
+			assert.equal(countGoal(generateDefaultCard(1, { size }), 'Army Centrepiece Model'), 0);
 		}
 	});
 
@@ -256,9 +368,30 @@ describe('generateCard', () => {
  */
 function arrangeDefaultCard(seed) {
 	const random = createSeededRandom(seed);
-	const counts = pickGoalCounts(DEFAULT_GOALS, CARD_SIZE * CARD_SIZE, random);
+	const counts = pickGoalCounts(DEFAULT_GOALS, DEFAULT_GRID_SIZE * DEFAULT_GRID_SIZE, random);
 
-	return arrangeGoals({ counts, freeGoal: FREE_GOAL, random, size: CARD_SIZE });
+	return arrangeGoals({ counts, centreGoal: FREE_GOAL, random, size: DEFAULT_GRID_SIZE });
+}
+
+/**
+ * Finds the average share of a card's squares that each default goal fills, over many cards.
+ * @param {number} size - The number of squares along each side.
+ * @returns {number[]} The shares, from 0 to 1, in the order of the goal list.
+ */
+function averageShares(size) {
+	const cards = seeds(LARGE_GRID_SEED_COUNT).map((seed) => generateDefaultCard(seed, { size }));
+
+	return DEFAULT_GOALS.map(({ text }) => cards.reduce((total, card) => total + countGoal(card, text), 0) / (cards.length * size * size));
+}
+
+/**
+ * Counts the squares of a card that hold a goal.
+ * @param {import('../../../src/card/card-format.js').Card} card - The card.
+ * @param {string} text - The goal.
+ * @returns {number} The number of squares.
+ */
+function countGoal(card, text) {
+	return card.squares.filter(({ goal }) => goal === text).length;
 }
 
 /**
@@ -307,12 +440,31 @@ function createSeededRandom(seed) {
 }
 
 /**
+ * Works out the fewest repeated pairs that the goals on a card allow along its rows and columns, which is when each
+ * goal is shared out evenly between them. The diagonals are left out, so the true fewest can be a little higher.
+ * @param {string[]} goals - The goal of each square.
+ * @param {number} size - The number of squares along each side.
+ * @returns {number} The number of pairs.
+ */
+function fewestRepeatedPairs(goals, size) {
+	return [...new Set(goals)].reduce((total, text) => {
+		const count = goals.filter((goal) => goal === text).length;
+		const each = Math.floor(count / size);
+		const linesWithOneMore = count % size;
+		const pairs = (linesWithOneMore * each * (each + 1) / 2) + ((size - linesWithOneMore) * each * (each - 1) / 2);
+
+		return total + (2 * pairs);
+	}, 0);
+}
+
+/**
  * Generates a card from the default list with a fixed seed.
  * @param {number} seed - The random seed.
+ * @param {{centreGoal?: string, size?: number}} [options] - The card's centre goal and size, when not the usual ones.
  * @returns {import('../../../src/card/card-format.js').Card} The card.
  */
-function generateDefaultCard(seed) {
-	return generateCard(DETAILS, { random: createSeededRandom(seed) });
+function generateDefaultCard(seed, options = {}) {
+	return generateCard(DETAILS, { ...options, random: createSeededRandom(seed) });
 }
 
 /**
@@ -330,16 +482,17 @@ function lettersWithCountOne(howMany) {
  */
 function rowsAndColumns() {
 	const positions = [0, 1, 2, 3, 4];
-	const rows = positions.map((row) => positions.map((column) => row * CARD_SIZE + column));
-	const columns = positions.map((column) => positions.map((row) => row * CARD_SIZE + column));
+	const rows = positions.map((row) => positions.map((column) => row * DEFAULT_GRID_SIZE + column));
+	const columns = positions.map((column) => positions.map((row) => row * DEFAULT_GRID_SIZE + column));
 
 	return [...rows, ...columns];
 }
 
 /**
  * Lists the seeds the many-card tests use.
- * @returns {number[]} The seeds 1 to SEED_COUNT.
+ * @param {number} [howMany] - How many seeds.
+ * @returns {number[]} The seeds, counting up from 1.
  */
-function seeds() {
-	return Array.from({ length: SEED_COUNT }, (_, index) => index + 1);
+function seeds(howMany = SEED_COUNT) {
+	return Array.from({ length: howMany }, (_, index) => index + 1);
 }

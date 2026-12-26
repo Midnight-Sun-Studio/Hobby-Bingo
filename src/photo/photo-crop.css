@@ -25,7 +25,7 @@
 .photo-crop-banner {
 	padding: calc(0.125rem * var(--photo-crop-scale, 1)) 0;
 	border-radius: 0;
-	font-size: calc(0.75rem * var(--photo-crop-scale, 1));
+	font-size: calc(var(--square-date-font-size, 0.75rem) * var(--photo-crop-scale, 1));
 	pointer-events: none;
 }
 

@@ -130,6 +130,14 @@ describe('readDataFile', () => {
 		assert.deepEqual(readDataFile(fileText({ photos })).photos, photos);
 	});
 
+	test('readDataFile reads a file holding a 7 by 7 or 9 by 9 card', () => {
+		for (const squareCount of [49, 81]) {
+			const card = makeCard({ id: 'card-1', squareCount, updatedAt: null });
+
+			assert.deepEqual(readDataFile(fileText({ cards: [card] })).cards, [card]);
+		}
+	});
+
 	test('readDataFile rejects a file missing a photo one of its cards uses as damaged', () => {
 		assertRejected(fileText({ photos: [] }), 'damaged');
 	});
@@ -160,6 +168,7 @@ describe('readDataFile', () => {
 		['a name that is not text', { ...CARD, name: ['Nick'] }],
 		['a name that is too long', { ...CARD, name: 'N'.repeat(NAME_MAX_LENGTH + 1) }],
 		['too few squares for a 5 by 5 card', { ...CARD, squares: CARD.squares.slice(1) }],
+		['too many squares for a 5 by 5 card and too few for a 7 by 7 one', makeCard({ id: 'card-1', squareCount: 36, updatedAt: null })],
 		['a square whose goal is not text', withSquare({ goal: null })],
 		['a square whose photo ID is not text', withSquare({ photoId: 7 })],
 		['a watermark ID that is not text', { ...CARD, watermarkPhotoId: 7 }],
@@ -267,15 +276,16 @@ function fileText(fields) {
 }
 
 /**
- * Makes a valid 5 by 5 card whose first square has a photo.
+ * Makes a card, 5 by 5 unless asked for another size, whose first square has a photo.
  * @param {object} details - The card's details.
  * @param {string} details.id - The card's ID.
  * @param {string|null} [details.photoId] - The first square's photo ID, or null for none.
+ * @param {number} [details.squareCount] - How many squares it has.
  * @param {string|null} details.updatedAt - When the first square last changed, or null.
  * @returns {object} The card.
  */
-function makeCard({ id, photoId = null, updatedAt }) {
-	const squares = Array.from({ length: 25 }, (_, index) => ({
+function makeCard({ id, photoId = null, squareCount = 25, updatedAt }) {
+	const squares = Array.from({ length: squareCount }, (_, index) => ({
 		completedOn: index === 0 && photoId ? '2027-05-01' : null,
 		goal: `Goal ${index}`,
 		id: `${id}-s${index}`,

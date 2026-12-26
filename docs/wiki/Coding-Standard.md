@@ -158,7 +158,7 @@ export function pickGoals(goals, squareCount) {
 - Use the element that matches the meaning: `<button>` for actions, `<a>` for navigation, `<dialog>` for dialogs, and headings in order. Never make a `<div>` or `<span>` clickable.
 - Every interactive element has an accessible name: a visible label, `aria-label` or `alt` text. Icon-only buttons also get a `title` tooltip.
 - Everything works with keyboard and touch, with a visible focus outline. Do not remove focus styles without a replacement.
-- Touch targets are at least 44 by 44 CSS pixels.
+- Touch targets are at least 44 by 44 CSS pixels. The squares of a 7x7 or 9x9 card on a phone are the one exception, because the whole grid must fit the screen width. They may be narrower and use smaller text, as long as tapping a square shows its goal at full size.
 - Clickable elements must look clickable (button styling, an icon or a hover state), not plain text with `cursor: pointer`.
 - Never use `alert()`, `confirm()` or `prompt()`. Use the app's own themed `<dialog>`.
 - Do not use inline `style` or `on…` attributes.
