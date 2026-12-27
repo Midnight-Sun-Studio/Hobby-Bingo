@@ -18,6 +18,13 @@ import { stripedImage } from './image-files.js';
 import { press } from './press.js';
 
 const AFTER_THE_YEAR = new Date('2027-01-02T12:00:00');
+// The app uses each device's own font, so these tests choose one, or their result would depend on the computer running
+// them. Arial and Liberation Sans have the same widths, close to the fonts phones use. Verdana and DejaVu Sans are the
+// widest fonts a computer is likely to use.
+const FONT_CASES = [
+	{ font: 'Arial, "Liberation Sans"', name: 'a phone', viewport: { height: 844, width: 390 } },
+	{ font: 'Verdana, "DejaVu Sans"', name: 'a computer with a wide font', viewport: { height: 800, width: 1280 } },
+];
 // In December the form starts on next year, so the preset has to change the year.
 const IN_DECEMBER = new Date('2026-12-27T12:00:00');
 const NARROWEST_PHONE = { height: 568, width: 320 };
@@ -113,11 +120,15 @@ for (const preset of PRESET_CARDS) {
 		await expectGoalsFit(page, SMALLEST_FONT_PX);
 	});
 
-	test(`no word of ${preset.title} is split across two lines`, async ({ page }) => {
-		await makePresetCard(page, preset);
+	for (const { font, name, viewport } of FONT_CASES) {
+		test(`no word of ${preset.title} is split across two lines on ${name}`, async ({ page }) => {
+			await page.setViewportSize(viewport);
+			await page.addStyleTag({ content: `body { font-family: ${font}; }` });
+			await makePresetCard(page, preset);
 
-		expect(await splitWords(page)).toEqual([]);
-	});
+			expect(await splitWords(page)).toEqual([]);
+		});
+	}
 
 	test(`${preset.title} is the same after it is exported, deleted and imported`, async ({ page }) => {
 		await makePresetCard(page, preset);
