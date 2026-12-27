@@ -1,4 +1,4 @@
-A Hobby Bingo card is a year of hobby goals laid out as a bingo grid, usually 5 by 5. For a bigger challenge you can choose a 7 by 7 or 9 by 9 grid, or a harder goal for the centre square. Each square is something to build or paint, such as a **Terrain Piece** or a **Unit of 5+ Models**. Hobby Bingo picks the goals for you at random, so every card is different. This page explains how to make a card, how to read it and how to put your own picture behind it.
+A Hobby Bingo card is a year of hobby goals laid out as a bingo grid, usually 5 by 5. For a bigger challenge you can choose a 7 by 7 or 9 by 9 grid, or a harder goal for the centre square. Each square is something to build or paint, such as a **Terrain Piece** or a **Unit of 5+ Models**. Hobby Bingo picks the goals for you at random, so every card is different, unless you choose a preset card with set goals. This page explains how to make a card, how to read it and how to put your own picture behind it.
 
 ## Make a card
 
@@ -9,7 +9,7 @@ The **Make a card** form is on the Hobby Bingo page, under the introduction unti
 1. In **Title**, type a title for your card, such as "My Models" or "Painting goals". It starts as "My Hobby Bingo", so you can keep that if you like. A title can be up to 60 characters long.
 2. In **Year**, choose the year the card is for. You can choose this year or next year, so you can make next year's card before New Year. In December the card starts on next year, and in every other month on this year.
 3. In **Name or nickname**, you can give the card a name to tell it apart, such as "Pile of shame" or your own name. This is optional, and can be up to 40 characters long.
-4. In **Grid size**, choose how many squares your card has. It starts on **5 by 5 (25 squares)**. See [Choose a larger grid](#choose-a-larger-grid).
+4. In **Grid size**, choose how many squares your card has. It starts on **5 by 5 (25 squares)**. See [Choose a larger grid](#choose-a-larger-grid). The preset cards are in this list too. See [Use a preset card](#use-a-preset-card).
 5. In **Centre square**, keep **Any Model**, the free square, or choose a harder goal. See [Choose a challenging centre square](#choose-a-challenging-centre-square).
 6. In **Watermark image**, you can choose a picture to show faintly behind your goals. This is optional, and you can add one later instead. See [Add a watermark](#add-a-watermark).
 7. Tap or click **Make card**.
@@ -44,6 +44,26 @@ The centre square is normally a free square, an easy win. To make it something t
 
 The goal you choose is always in the centre, on any size of grid. **Army Centrepiece Model** only ever appears there, and only when you choose it. The other two can turn up in other squares as well on a larger grid. To change it later, turn on **Edit Mode** and choose the centre square. See [[Editing Your Card|Editing-Your-Card]].
 
+## Use a preset card
+
+A preset card has set goals in set squares, so everyone who chooses it gets the same card. Use one to follow a hobby challenge with your photos, crosses and dates. There are two, both 5 by 5 cards for 2026:
+
+- **White Dwarf Bunker Painting Bingo 2026** has painting goals, such as **Rank and File** and **Monsters and Machines**. The centre square is **Paint Anything**.
+- **White Dwarf Bunker Gaming Bingo 2026** has games to play, such as a **Narrative Game** or a **Matched Play Game**. The centre square is **Play Any Game**.
+
+1. In **Grid size**, choose the preset card by its name, under the three sizes.
+2. **Title** changes to the card's name. You can type your own title instead.
+3. **Year** changes to 2026 and **Centre square** to the card's own goal. You cannot change these two for a preset card.
+4. Add a **Name or nickname** and a **Watermark image** if you want them, then tap **Make card**.
+
+![The White Dwarf Bunker Painting Bingo 2026 card, a 5 by 5 grid of painting goals with Paint Anything in the centre.](images/preset-card.png)
+
+If you change your mind before you tap **Make card**, choose an ordinary size in **Grid size**. Your own title, year and centre square come back.
+
+Once it is made, a preset card works like any other card. You can mark squares, edit it, download it and back it up. The points on the printed White Dwarf cards are not counted.
+
+Both cards are for 2026, so they lock when 2026 ends. A preset card you make after that is locked straight away. To mark squares on it, choose **Keep it editable** in **Settings**. See [[Settings|Settings]].
+
 ## Read your card
 
 ![A new card titled My Models 2027, with the name Pile of shame under it and a 5 by 5 grid of goals. The centre square holds Any Model.](images/new-card.png)
@@ -52,11 +72,11 @@ The goal you choose is always in the centre, on any size of grid. **Army Centrep
 - **The name or nickname**, if you gave one, is shown under the title.
 - **The grid** has 25 squares in 5 rows of 5, unless you chose a larger one. Each square shows one goal.
 - **To mark a square complete**, tap it. See [[Marking Squares Complete|Marking-Squares-Complete]].
-- **The centre square** is the free square. It looks like the others, but it holds **Any Model**, an easy goal: any model you finish counts. If you chose a challenging centre square, it holds that goal instead.
+- **The centre square** is the free square, unless you chose a preset card. It looks like the others, but it holds **Any Model**, an easy goal: any model you finish counts. If you chose a challenging centre square, it holds that goal instead.
 
 ## How the goals are picked
 
-Every card is drawn from the same list of goals. Some goals are common and some are rare, so each goal fills a set range of squares on a 5 by 5 card:
+Every card is drawn from the same list of goals, apart from the preset cards, which have their own set goals. Some goals are common and some are rare, so each goal fills a set range of squares on a 5 by 5 card:
 
 | Goal | Squares on a 5 by 5 card |
 | --- | --- |

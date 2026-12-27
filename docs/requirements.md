@@ -1,6 +1,6 @@
 # Hobby Bingo requirements
 
-Midnight Sun Studio · Last updated 25 December 2026
+Midnight Sun Studio · Last updated 26 December 2026
 
 This file is the master copy of the requirements. Change it through pull requests.
 
@@ -32,6 +32,7 @@ Version 2 follows version 1 and includes every requirement marked v2 in the tabl
 - Keeping several cards at once, switching between them and deleting them
 - Choosing a larger 7×7 or 9×9 grid, with the goal ranges scaled to fit
 - Choosing a challenging goal for the centre square instead of the free one
+- Making a card from a preset, with set goals in set squares
 - Creating custom goal lists, mixing them with the default list, and extra default lists for specific categories
 - Editing a card after it is generated: its title, year, name and goals
 - Editing completion dates, undoing completed squares, and replacing or moving their photos
@@ -72,6 +73,7 @@ IDs are for reference in discussion and testing. New requirements take the next 
 | FR-17 | The user can choose a larger grid of 7×7 or 9×9. | v2 |
 | FR-18 | The centre square is a free square holding an easy goal, "Any Model" in the default list. | v1 |
 | FR-19 | The user can choose a challenging goal for the centre square instead of "Any Model": "Named Hero or Character", "Lord of War or Behemoth" or "Army Centrepiece Model". | v2 |
+| FR-57 | The user can make a card from a preset, which has fixed goals in fixed squares. The presets are "White Dwarf Bunker Painting Bingo 2026" and "White Dwarf Bunker Gaming Bingo 2026". | v2 |
 | FR-20 | The user can edit a card after it is generated. | v2 |
 | FR-46 | An app setting chooses what happens when a card's year ends: the card locks, or stays editable. The default is to lock. | v1 |
 | FR-5 | The app keeps several cards and lets the user work on more than one at a time. | v2 |

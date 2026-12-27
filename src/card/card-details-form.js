@@ -47,13 +47,23 @@ export function showDetailErrors(formEl, fieldNames, errors) {
 }
 
 /**
+ * Fills a form's list of years.
+ * @param {HTMLSelectElement} yearEl - The list.
+ * @param {number[]} years - The years on offer.
+ * @param {string} chosenYear - The year to choose. When it is not one of years, none is chosen.
+ */
+export function showYears(yearEl, years, chosenYear) {
+	showOptions(yearEl, years.map((year) => ({ text: String(year), value: String(year) })), chosenYear);
+}
+
+/**
  * Gets a form's title, year and name fields ready: the years to choose from, and the longest title and name.
  * @param {HTMLFormElement} formEl - The form.
  * @param {number[]} years - The years on offer.
  * @param {number|undefined} chosenYear - The year to choose. When it is not one of years, none is chosen.
  */
 export function startDetailFields({ elements }, years, chosenYear) {
-	showOptions(elements.year, years.map((year) => ({ text: String(year), value: String(year) })), String(chosenYear));
+	showYears(elements.year, years, String(chosenYear));
 	// The limits live in card-details.js, so the boxes stop at the same lengths the checks allow.
 	elements.title.maxLength = TITLE_MAX_LENGTH;
 	elements.name.maxLength = NAME_MAX_LENGTH;

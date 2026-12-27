@@ -42,11 +42,20 @@ export const CARD_LIST_TEXT = Object.freeze({
 });
 
 /**
- * The choices in the Make a card form's Grid size list.
- * @type {Readonly<{gridSize: function(number): string}>}
+ * The choices in the Make a card form's Grid size list, and the hints under the lists for an ordinary grid and a preset.
+ * @type {Readonly<{gridHints: {centreGoal: string, gridSize: string}, gridSize: function(number): string,
+ *     presetHints: {centreGoal: string, gridSize: string}}>}
  */
 export const CARD_OPTION_TEXT = Object.freeze({
+	gridHints: {
+		centreGoal: 'Any Model is the free square, an easy win. For a harder card, choose another goal.',
+		gridSize: 'A larger grid is a bigger challenge. Its squares are small on a phone, so tap one to read its goal in full size.',
+	},
 	gridSize: (size) => `${size} by ${size} (${size * size} squares)`,
+	presetHints: {
+		centreGoal: 'This is part of the preset card you chose in Grid size.',
+		gridSize: 'This is a 5 by 5 preset card. Its goals are always in the same squares, and its year and centre square cannot be changed here.',
+	},
 });
 
 /**
