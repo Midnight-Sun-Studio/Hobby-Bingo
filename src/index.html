@@ -149,12 +149,13 @@
 					<div class="form-field">
 						<label class="form-label" for="card-grid-size">Grid size</label>
 						<select class="form-input" id="card-grid-size" name="gridSize" aria-describedby="card-grid-size-hint"></select>
-						<p class="form-hint" id="card-grid-size-hint">A larger grid is a bigger challenge. Its squares are small on a phone, so tap one to read its goal in full size.</p>
+						<!-- Announced when it changes, because a preset card also changes the title, year and centre square. -->
+						<p class="form-hint" id="card-grid-size-hint" aria-live="polite"></p>
 					</div>
 					<div class="form-field">
 						<label class="form-label" for="card-centre-goal">Centre square</label>
 						<select class="form-input" id="card-centre-goal" name="centreGoal" aria-describedby="card-centre-goal-hint"></select>
-						<p class="form-hint" id="card-centre-goal-hint">Any Model is the free square, an easy win. For a harder card, choose another goal.</p>
+						<p class="form-hint" id="card-centre-goal-hint"></p>
 					</div>
 					<div class="form-field watermark-field">
 						<label class="form-label" for="card-watermark">Watermark image <span class="form-optional">(optional)</span></label>

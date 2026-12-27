@@ -12,7 +12,7 @@ import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 
 import { addPhoto, choosePhoto, crossOff, deleteCard, makerField, openSection, openSquare, squareDialog } from './card-actions.js';
-import { cardButtons, cardSquares, dateBanner, squareButton, squarePhoto } from './card-squares.js';
+import { cardButtons, cardSquares, dateBanner, expectGoalsFit, squareButton, squarePhoto } from './card-squares.js';
 import { stripedImage } from './image-files.js';
 import { press } from './press.js';
 
@@ -30,7 +30,10 @@ test.beforeEach(async ({ page }) => {
 
 test.describe('the Make a card form', () => {
 	test('the form offers three grid sizes and starts on 5 by 5', async ({ page }) => {
-		await expect(makerField(page, 'Grid size').locator('option')).toHaveText(['5 by 5 (25 squares)', '7 by 7 (49 squares)', '9 by 9 (81 squares)']);
+		// The preset cards come after the sizes. preset-cards.spec.js checks the whole list.
+		await expect(makerField(page, 'Grid size').locator('option').filter({ hasText: 'squares' })).toHaveText([
+			'5 by 5 (25 squares)', '7 by 7 (49 squares)', '9 by 9 (81 squares)',
+		]);
 		await expect(makerField(page, 'Grid size')).toHaveValue('5');
 	});
 
@@ -212,20 +215,9 @@ async function expectFit(page, size) {
 	await expect(cardSquares(page)).toHaveCount(size * size);
 
 	const sideways = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-	const squares = await cardSquares(page).evaluateAll((squareEls) => squareEls.map((squareEl) => ({
-		fontPx: Number.parseFloat(getComputedStyle(squareEl.querySelector('.card-square-goal')).fontSize),
-		overflowX: squareEl.scrollWidth - squareEl.clientWidth,
-		overflowY: squareEl.scrollHeight - squareEl.clientHeight,
-		text: squareEl.textContent,
-	})));
 
 	expect(sideways).toBeLessThanOrEqual(0);
-
-	for (const square of squares) {
-		expect(square.fontPx, square.text).toBeGreaterThanOrEqual(SMALLEST_FONT_PX[size]);
-		expect(square.overflowX, square.text).toBeLessThanOrEqual(0);
-		expect(square.overflowY, square.text).toBeLessThanOrEqual(0);
-	}
+	await expectGoalsFit(page, SMALLEST_FONT_PX[size]);
 }
 
 /**

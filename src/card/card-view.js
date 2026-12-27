@@ -10,6 +10,7 @@
 import { placePhoto, setImagePhoto } from '../photo/photo-image.js';
 import { displayDate } from '../settings/date-display.js';
 import { splitAtYear } from '../settings/date-format.js';
+import { hasLongWord } from '../square/long-words.js';
 import { SQUARE_TEXT } from '../strings/en.js';
 import { formatCardTitle } from './card-details.js';
 import { gridSizeOf } from './grid-size.js';
@@ -118,6 +119,7 @@ export function showSquare(squareEl, square, photo = null) {
 	const buttonEl = squareEl.querySelector('.square-button');
 
 	squareEl.querySelector('.card-square-goal').textContent = square.goal;
+	buttonEl.toggleAttribute('data-long-word', hasLongWord(square.goal));
 	setImagePhoto(squareEl.querySelector('.square-photo'), photo);
 	bannerEl.hidden = !square.completedOn;
 

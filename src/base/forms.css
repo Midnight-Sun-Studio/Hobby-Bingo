@@ -31,6 +31,15 @@
 	font-size: 1rem;
 }
 
+/* A field that cannot be changed for now, such as a preset card's year. Safari fades these fields by itself, which would
+   make the text too faint to read. */
+.form-input:disabled {
+	background-color: var(--colour-surface-hover);
+	color: var(--colour-text-muted);
+	cursor: not-allowed;
+	opacity: 1;
+}
+
 /* Only the colour changes, so the box does not grow and push the form down. The error message under it says what is
    wrong in words, so the colour is never the only sign. */
 .form-input[aria-invalid='true'] {

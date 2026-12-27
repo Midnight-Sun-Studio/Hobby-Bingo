@@ -12,7 +12,7 @@ import { expect, test } from '@playwright/test';
 import { NAME_MAX_LENGTH, TITLE_MAX_LENGTH } from '../../src/card/card-details.js';
 import { DEFAULT_GOALS } from '../../src/card/default-goals.js';
 import { makerField, openSection } from './card-actions.js';
-import { cardSquares } from './card-squares.js';
+import { cardSquares, expectGoalsFit } from './card-squares.js';
 import { press } from './press.js';
 
 // A fixed moment in December, when people make next year's card; the device's own time zone reads it as 2026.
@@ -253,19 +253,7 @@ function cardTitle(page) {
  */
 async function expectLegibleSquares(page) {
 	await expect(cardSquares(page)).toHaveCount(25);
-
-	const squares = await cardSquares(page).evaluateAll((squareEls) => squareEls.map((squareEl) => ({
-		fontPx: Number.parseFloat(getComputedStyle(squareEl.querySelector('.card-square-goal')).fontSize),
-		overflowX: squareEl.scrollWidth - squareEl.clientWidth,
-		overflowY: squareEl.scrollHeight - squareEl.clientHeight,
-		text: squareEl.textContent,
-	})));
-
-	for (const square of squares) {
-		expect(square.fontPx, square.text).toBeGreaterThanOrEqual(SMALLEST_LEGIBLE_FONT_PX);
-		expect(square.overflowX, square.text).toBeLessThanOrEqual(0);
-		expect(square.overflowY, square.text).toBeLessThanOrEqual(0);
-	}
+	await expectGoalsFit(page, SMALLEST_LEGIBLE_FONT_PX);
 }
 
 /**

@@ -2,21 +2,20 @@
  * Copyright (c) 2026 Midnight Sun Studio
  *
  * File:        card-maker.js
- * Description: Connects the Make a card form to card generation: offers the years, grid sizes and centre goals, checks the details, then saves and shows the new card.
+ * Description: Connects the Make a card form to card generation: offers the choices, checks the details, then saves and shows the new card.
  *
  * This file is part of Hobby Bingo.
  */
 
-import { showOptions } from '../shared/select-options.js';
-import { CARD_OPTION_TEXT, SAVE_ERRORS } from '../strings/en.js';
+import { SAVE_ERRORS } from '../strings/en.js';
 import { readWatermark } from '../watermark/watermark-reader.js';
 import { cardYearChoices, defaultCardYear } from './card-details.js';
 import { readDetailFields, showDetailErrors, startDetailFields } from './card-details-form.js';
 import { withWatermark } from './card-format.js';
 import { generateCard } from './card-generator.js';
+import { readCardOptions, startCardOptions } from './card-options-form.js';
 import { saveNewCard } from './card-saver.js';
-import { CHALLENGING_GOALS, FREE_GOAL } from './default-goals.js';
-import { DEFAULT_GRID_SIZE, GRID_SIZES } from './grid-size.js';
+import { createPresetCard } from './preset-cards.js';
 
 // The form's fields in the order they appear, so focus goes to the first one with a problem.
 const FIELD_NAMES = ['title', 'year', 'name', 'watermark'];
@@ -24,15 +23,18 @@ const FIELD_NAMES = ['title', 'year', 'name', 'watermark'];
 /**
  * Makes a card, saves it and shows it. Any cards already made are kept.
  * @param {object} choices - What was entered in the form.
- * @param {string} choices.centreGoal - The goal for the centre square.
+ * @param {string} choices.centreGoal - The goal for the centre square. A preset has its own.
  * @param {import('./card-details.js').CardDetails} choices.details - The new card's title, year and name.
- * @param {number} choices.size - The number of squares along each side.
+ * @param {import('./preset-cards.js').PresetCard|null} choices.preset - The preset to make the card from, or null to pick
+ *     its goals at random.
+ * @param {number|null} choices.size - The number of squares along each side, or null for a preset.
  * @param {import('../photo/photo-format.js').Photo|null} choices.watermark - Its watermark image, or null.
  * @param {import('./card-panel.js').CardPanel} cardPanel - Shows the card.
  * @returns {Promise<string|null>} A code from SAVE_ERRORS, or null when the card was made.
  */
-async function makeCard({ centreGoal, details, size, watermark }, cardPanel) {
-	const newCard = withWatermark(generateCard(details, { centreGoal, size }), watermark?.id ?? null);
+async function makeCard({ centreGoal, details, preset, size, watermark }, cardPanel) {
+	const plainCard = preset ? createPresetCard(details, preset) : generateCard(details, { centreGoal, size });
+	const newCard = withWatermark(plainCard, watermark?.id ?? null);
 	const { card, errorCode } = await saveNewCard(newCard, watermark);
 
 	if (errorCode) {
@@ -42,18 +44,6 @@ async function makeCard({ centreGoal, details, size, watermark }, cardPanel) {
 	await cardPanel.showNew(card);
 
 	return null;
-}
-
-/**
- * Fills the form's lists of grid sizes and centre goals, starting on a 5x5 card with the free square.
- * @param {HTMLFormElement} formEl - The Make a card form.
- */
-function showCardOptions({ elements }) {
-	const sizes = GRID_SIZES.map((size) => ({ text: CARD_OPTION_TEXT.gridSize(size), value: String(size) }));
-	const centreGoals = [FREE_GOAL, ...CHALLENGING_GOALS].map((text) => ({ text, value: text }));
-
-	showOptions(elements.gridSize, sizes, String(DEFAULT_GRID_SIZE));
-	showOptions(elements.centreGoal, centreGoals, FREE_GOAL);
 }
 
 /**
@@ -74,7 +64,7 @@ export function startCardMaker(formEl, cardPanel, opening, now = new Date()) {
 	let pressCount = 0;
 
 	startDetailFields(formEl, years, defaultCardYear(now));
-	showCardOptions(formEl);
+	startCardOptions(formEl, years);
 
 	formEl.addEventListener('submit', async (event) => {
 		event.preventDefault();
@@ -88,8 +78,8 @@ export function startCardMaker(formEl, cardPanel, opening, now = new Date()) {
 
 		const thisPress = pressCount;
 		// Read before anything is awaited, so changing the form while an image opens does not change this card.
-		const { centreGoal: { value: centreGoal }, gridSize: { value: gridSize } } = formEl.elements;
-		const { details, errors: detailErrors } = readDetailFields(formEl, years);
+		const { centreGoal, preset, size, years: yearsOnOffer } = readCardOptions(formEl, years);
+		const { details, errors: detailErrors } = readDetailFields(formEl, yearsOnOffer);
 		const [{ errorCode, photo }] = await Promise.all([readWatermark(formEl.elements.watermark.files[0]), opening]);
 
 		if (thisPress !== pressCount) {
@@ -104,7 +94,7 @@ export function startCardMaker(formEl, cardPanel, opening, now = new Date()) {
 
 		isMaking = true;
 
-		const saveErrorCode = await makeCard({ centreGoal, details, size: Number(gridSize), watermark: photo }, cardPanel);
+		const saveErrorCode = await makeCard({ centreGoal, details, preset, size, watermark: photo }, cardPanel);
 
 		isMaking = false;
 		saveErrorEl.textContent = saveErrorCode ? SAVE_ERRORS[saveErrorCode] : '';

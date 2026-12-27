@@ -45,13 +45,24 @@
 	background-color: transparent;
 	color: inherit;
 	font: inherit;
-	font-size: var(--square-font-size, clamp(0.75rem, 0.5rem + 1.2vw, 1rem));
+	--usual-font-size: var(--square-font-size, clamp(0.75rem, 0.5rem + 1.2vw, 1rem));
+
+	font-size: var(--usual-font-size);
 	line-height: 1.2;
 	text-align: center;
 	-webkit-hyphens: auto;
 	hyphens: auto;
 	overflow-wrap: anywhere;
 	cursor: pointer;
+}
+
+/*
+ * A goal with a long word, such as "Supernatural", on a 5x5 card. On phones its text shrinks with the square so that the
+ * word stays on one line, except on the narrowest phones, where the longest words still wrap. From about 32rem up this is
+ * the usual size. card-view.js sets data-long-word. Larger grids already use text this small on phones.
+ */
+[data-grid-size='5'] .square-button[data-long-word] {
+	font-size: min(var(--usual-font-size), max(0.625rem, 3.2vw - 0.125rem));
 }
 
 .square-button:hover {
