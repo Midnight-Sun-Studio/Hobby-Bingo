@@ -14,6 +14,9 @@ import { startCardMaker } from './card/card-maker.js';
 import { CardPanel } from './card/card-panel.js';
 import { openSavedCards } from './card/card-saver.js';
 import { startChangeLog } from './change-log/change-log.js';
+import { GoalListPanel } from './goal-list/goal-list-panel.js';
+import { GoalListPicker } from './goal-list/goal-list-picker.js';
+import { GoalListViewer } from './goal-list/goal-list-viewer.js';
 import { startHomeScreenTip } from './install/home-screen-tip.js';
 import { startOfflineSupport } from './offline/offline-support.js';
 import { startCollapsibleSections } from './page-layout/collapsible-sections.js';
@@ -22,6 +25,7 @@ import { startPrivacyNotice } from './privacy/privacy-notice.js';
 import { startSettingsPanel } from './settings/settings-panel.js';
 import { startThemePicker } from './settings/theme-picker.js';
 import { loadPageLayout } from './storage/page-layout-storage.js';
+import { loadSettings } from './storage/settings-storage.js';
 import { APP_VERSION } from './version.js';
 
 startApp();
@@ -48,7 +52,7 @@ async function showSavedCards(cardList, cardPanel, sections) {
 }
 
 /**
- * Starts the app, its settings, its collapsible sections and Edit Mode, its list of cards, its card maker and card import, the Home Screen tip, the privacy notice, the change log and offline use, shows its version in the footer and marks the page as ready, so styles and tests can tell the scripts have loaded.
+ * Starts the app, its settings, its collapsible sections and Edit Mode, its list of cards, its goal lists, its card maker and card import, the Home Screen tip, the privacy notice, the change log and offline use, shows its version in the footer and marks the page as ready, so styles and tests can tell the scripts have loaded.
  */
 function startApp() {
 	const showTheme = startThemePicker(document.documentElement, document.querySelector('.theme-picker'));
@@ -79,18 +83,32 @@ function startApp() {
 
 	cardList.start(cardPanel);
 
+	const formEl = document.querySelector('.card-form');
+	const goalListViewer = new GoalListViewer(document.querySelector('.goal-list-view-dialog'));
+	const goalListPicker = new GoalListPicker(formEl, document.querySelector('.goal-list-choice-template'), goalListViewer);
+
+	goalListPicker.setUseCustomLists(loadSettings().shouldUseCustomLists);
+	// Nothing keeps the panel itself, because its buttons do the rest.
+	new GoalListPanel({
+		deleteDialogEl: document.querySelector('.delete-goal-list-dialog'),
+		dialogEl: document.querySelector('.goal-list-dialog'),
+		itemTemplateEl: document.querySelector('.goal-list-item-template'),
+		sectionEl: formEl.querySelector('.own-goal-lists'),
+	}, goalListViewer, (lists) => goalListPicker.setCustomLists(lists));
+
 	const settingsElements = { buttonEl: document.querySelector('.settings-open'), dialogEl: document.querySelector('.settings-dialog') };
 
 	startSettingsPanel(settingsElements, (settings) => {
 		showTheme(settings.theme);
 		cardPanel.refresh();
+		goalListPicker.setUseCustomLists(settings.shouldUseCustomLists);
 	});
 
 	startEditMode(editModeEl, (isEditMode) => cardPanel.setEditMode(isEditMode));
 
 	const opening = showSavedCards(cardList, cardPanel, sections);
 
-	startCardMaker(document.querySelector('.card-form'), cardPanel, opening);
+	startCardMaker(formEl, { cardPanel, goalListPicker, opening });
 	startCardImport({ replaceDialogEl: document.querySelector('.replace-dialog'), sectionEl: backupEl }, cardPanel, opening);
 	startHomeScreenTip(document.querySelector('.home-screen-tip'));
 	startPrivacyNotice({ buttonEl: document.querySelector('.privacy-open'), dialogEl: document.querySelector('.privacy-dialog') });

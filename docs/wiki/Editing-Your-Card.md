@@ -20,7 +20,7 @@ Use this when a square asks for something you will never build, or when you have
 
 1. With **Edit Mode** on, tap or click the square on your card.
 2. Tap **Change goal**.
-3. In **Goal**, choose another goal from the list. To use an idea of your own, choose **Write my own goal** and type it in **Your own goal**.
+3. In **Goal**, choose another goal. Every list that comes with the app is there, grouped by name, and so are your own lists if **Use custom lists** is on in [[Settings|Settings]]. To use an idea of your own, choose **Write my own goal** and type it in **Your own goal**.
 4. Tap **Save goal**.
 
 ![The Change goal step for a square. Goal is set to Write my own goal, and Your own goal holds Paint a dragon. Under them are the Save goal and Cancel buttons.](images/change-goal.png)

@@ -45,6 +45,7 @@ async function importSettingsFile(file) {
  */
 function showSettings(formEl, settings) {
 	formEl.elements.dateFormat.value = settings.dateFormat;
+	formEl.elements.shouldUseCustomLists.checked = settings.shouldUseCustomLists;
 	formEl.elements.yearEnd.value = settings.yearEnd;
 }
 
@@ -76,8 +77,8 @@ export function startSettingsPanel({ buttonEl, dialogEl }, onChange) {
 		openDialogFrom(buttonEl, dialogEl);
 	});
 
-	formEl.addEventListener('change', (event) => {
-		const newSettings = withSetting(loadSettings(), event.target.name, event.target.value);
+	formEl.addEventListener('change', ({ target: { checked, name, type, value } }) => {
+		const newSettings = withSetting(loadSettings(), name, type === 'checkbox' ? checked : value);
 
 		// If the browser blocks storage the choice still applies until the page is closed, which is the best it can do.
 		saveSettings(newSettings);

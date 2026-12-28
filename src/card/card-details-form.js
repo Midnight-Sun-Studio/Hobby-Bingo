@@ -27,16 +27,18 @@ export function readDetailFields({ elements }, years) {
  * Shows the problem with each field under it, clears the others, and moves focus to the first field with a problem.
  * @param {HTMLFormElement} formEl - The form.
  * @param {string[]} fieldNames - The fields to check, in the order they appear.
- * @param {Object<string, string>} errors - A code from CARD_DETAIL_ERRORS for each field with a problem.
+ * @param {Object<string, (string|{code: string})>} errors - For each field with a problem, a code from CARD_DETAIL_ERRORS, or
+ *     an object with the code and the facts its message needs.
  * @returns {boolean} True when there is a problem to fix.
  */
 export function showDetailErrors(formEl, fieldNames, errors) {
 	const firstProblem = fieldNames.find((fieldName) => errors[fieldName]);
 
 	fieldNames.forEach((fieldName) => {
-		const code = errors[fieldName];
+		const error = errors[fieldName];
+		const message = error ? CARD_DETAIL_ERRORS[fieldName][error.code ?? error] : null;
 
-		showFieldError(formEl.elements[fieldName], code ? CARD_DETAIL_ERRORS[fieldName][code] : null);
+		showFieldError(formEl.elements[fieldName], typeof message === 'function' ? message(error) : message);
 	});
 
 	if (firstProblem) {

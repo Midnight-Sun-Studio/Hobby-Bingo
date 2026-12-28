@@ -31,7 +31,7 @@ The page is split into sections, so you can put away the parts you are not using
 
 Tap or click a section's heading to fold it away, and again to open it. With a keyboard, press **Tab** to reach the heading, then **Enter**. The arrow beside the heading points down when the section is open and to the side when it is folded away.
 
-![The page on a phone with a card. Your cards, Make a card, Download your card and Back up or share your card are folded away, so the card and the Edit Mode switch fill most of the screen.](images/folded-sections.png)
+![The page on a phone with a card. Make a card, Your cards, Download your card and Back up or share your card are folded away, so the card and the Edit Mode switch fill most of the screen.](images/folded-sections.png)
 
 Hobby Bingo remembers how you left each section, in this browser on this device. There are two exceptions, both for **Make a card**:
 
@@ -84,7 +84,7 @@ The bottom of the Hobby Bingo page has a link called **User guide on the GitHub 
 
 ## Your data stays on your device
 
-Hobby Bingo has no accounts and no sign-in. Your cards are saved as you go, and they are there the next time you open Hobby Bingo. Your cards, photos and settings are kept in this browser on this device only, and are never sent to Midnight Sun Studio or anyone else. This means:
+Hobby Bingo has no accounts and no sign-in. Your cards are saved as you go, and they are there the next time you open Hobby Bingo. Your cards, photos, goal lists and settings are kept in this browser on this device only, and are never sent to Midnight Sun Studio or anyone else. This means:
 
 - A card made on your phone does not appear on your computer until you export it and import it there.
 - Clearing your browser's data, or using a private or incognito window, removes what you have saved.

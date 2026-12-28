@@ -25,7 +25,7 @@ test.describe('privacy notice', () => {
 
 		await press(page.getByRole('contentinfo').getByRole('button', { name: 'Privacy notice' }));
 
-		await expect(privacyNotice(page)).toContainText('Your cards, photos and settings are stored only in this browser, on this device');
+		await expect(privacyNotice(page)).toContainText('Your cards, photos, goal lists and settings are stored only in this browser, on this device');
 	});
 
 	test('the privacy notice warns that clearing browser data deletes the cards', async ({ page }) => {

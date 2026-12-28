@@ -1,6 +1,6 @@
 # Hobby Bingo requirements
 
-Midnight Sun Studio · Last updated 26 December 2026
+Midnight Sun Studio · Last updated 27 December 2026
 
 This file is the master copy of the requirements. Change it through pull requests.
 
@@ -33,7 +33,7 @@ Version 2 follows version 1 and includes every requirement marked v2 in the tabl
 - Choosing a larger 7×7 or 9×9 grid, with the goal ranges scaled to fit
 - Choosing a challenging goal for the centre square instead of the free one
 - Making a card from a preset, with set goals in set squares
-- Creating custom goal lists, mixing them with the default list, and extra default lists for specific categories
+- Creating custom goal lists, which a setting shows or hides, mixing them with the default list, and extra default lists for specific categories
 - Editing a card after it is generated: its title, year, name and goals
 - Editing completion dates, undoing completed squares, and replacing or moving their photos
 - Detecting and celebrating a bingo, except for squares completed after the card's year has ended
@@ -72,7 +72,7 @@ IDs are for reference in discussion and testing. New requirements take the next 
 | FR-16 | A card is a 5×5 grid. | v1 |
 | FR-17 | The user can choose a larger grid of 7×7 or 9×9. | v2 |
 | FR-18 | The centre square is a free square holding an easy goal, "Any Model" in the default list. | v1 |
-| FR-19 | The user can choose a challenging goal for the centre square instead of "Any Model": "Named Hero or Character", "Lord of War or Behemoth" or "Army Centrepiece Model". | v2 |
+| FR-19 | The user can choose a challenging goal for the centre square instead of "Any Model": "Named Hero or Character", "Lord of War or Behemoth" or "Army Centrepiece Model". These are offered when the default goal list is used (see FR-59). | v2 |
 | FR-57 | The user can make a card from a preset, which has fixed goals in fixed squares. The presets are "White Dwarf Bunker Painting Bingo 2026" and "White Dwarf Bunker Gaming Bingo 2026". | v2 |
 | FR-20 | The user can edit a card after it is generated. | v2 |
 | FR-46 | An app setting chooses what happens when a card's year ends: the card locks, or stays editable. The default is to lock. | v1 |
@@ -96,9 +96,12 @@ IDs are for reference in discussion and testing. New requirements take the next 
 | FR-6 | Each square shows a short text phrase describing one hobby goal. | v1 |
 | FR-7 | The app ships with the default goal list below. | v1 |
 | FR-25 | Each default goal appears on a 5×5 card a number of times within its range, which sets how rare it is. | v1 |
-| FR-8 | The user can create one or more custom goal lists. Version 1 uses only the default list. | v2 |
-| FR-26 | The user can mix a custom list with the default list. | v2 |
-| FR-27 | The app offers extra default lists built around specific categories. | v2 |
+| FR-8 | The user can create one or more custom goal lists, and change or delete them. If the chosen lists cannot fill the card, the app says why. Version 1 uses only the default list. | v2 |
+| FR-26 | The user can mix a custom list with the default list, or any lists with each other. | v2 |
+| FR-27 | The app offers extra default lists built around specific categories, listed below. | v2 |
+| FR-58 | An app setting, "Use custom lists", shows or hides the custom goal lists. It is off by default. Hidden lists are kept, but are not offered or used. | v2 |
+| FR-59 | The user chooses the centre square from the goals offered by the lists ticked for the card: those in FR-18 and FR-19 for the default list, the centre goal of each category list, and the first goal of each custom list. | v2 |
+| FR-60 | The user can see the names of the goals in a goal list before making a card. Pointing at the list's name shows them separated by commas, and an "i" button beside it opens them, for touch and keyboard users too. | v2 |
 
 Default goal list for a 5×5 card:
 
@@ -120,6 +123,18 @@ The minimums add up to 8 squares and the maximums to 32, so every card can fill 
 For the version 2 grids, every range is doubled for 7×7 and tripled for 9×9. On 7×7 the doubled ranges give 16 to 64 squares against 49 needed. On 9×9 the tripled ranges give 24 to 96 against 81 needed. Testing in December 2026 confirmed the balance: over many random cards, each goal fills about the same share of the squares on all three sizes. A larger card cannot avoid every repeat in a line, because there are only ten goals, but it stays close to the fewest repeats possible.
 
 The centre square counts towards its goal's range. A goal that can be left off a card, such as Lord of War or Behemoth, always has at least one square when it is chosen for the centre. Army Centrepiece Model is not in the default goal list, so it only ever appears in the centre, when it is chosen.
+
+Goal lists for categories, each with four common goals (1–5 squares on a 5×5 card), four usual goals (1–3) and two rare goals (0–1):
+
+| List | Centre square | 1–5 squares | 1–3 squares | 0–1 square |
+| --- | --- | --- | --- | --- |
+| Terrain and Scenery | Scatter Terrain | Ruined Building, Scatter Terrain, Trees or Plants, Walls or Fences | Objective Marker, Hill or Rocks, Intact Building, Scenic Base | Bridge or Tower, Full Terrain Board |
+| Vehicles and Machines | Bike or Light Vehicle | Battle Tank, Transport Vehicle, Walker or Mech, Bike or Light Vehicle | Aircraft, Artillery Piece, Cart or Chariot, Battle-damaged Vehicle | Super-heavy Vehicle, Vehicle with a Full Interior |
+| Heroes and Villains | Warrior Hero | Warrior Hero, Wizard or Psyker, Rogue or Scout, Villain's Henchman | Mounted Hero, Army Leader, Standard Bearer, Monster Hunter | Main Villain, Two Heroes in a Duel |
+| Skills and Techniques | Textured Base | Weathering, Edge Highlights, Painted Eyes, Textured Base | Freehand Design, Glow Effect, Wet Blending, New Colour Scheme | Non-metallic Metal, Sculpted Detail |
+| Scale Models | Military Figure | Aircraft Kit, Tank or Armour Kit, Car or Truck Kit, Military Figure | Ship or Submarine, Small Diorama, Motorbike Kit, Kit with Decals | Large-scale Kit, Kit with Etched Parts |
+
+Each goal in a custom list fills 0 to 5 squares on a 5×5 card, scaled for larger grids like the default ranges, so every goal in it is equally likely. When lists are mixed, each goal keeps its maximum but loses its minimum, because the minimums of several lists could add up to more squares than the card has. Instead, one goal from each mixed list, up to 24 lists, is sure of a square outside the centre, so a long list cannot crowd out a short one. A goal that matches the centre goal apart from its capitals counts as the centre goal. Custom lists are stored on the device and are not part of card or settings files.
 
 ### Marking progress
 

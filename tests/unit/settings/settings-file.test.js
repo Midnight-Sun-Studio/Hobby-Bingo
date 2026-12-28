@@ -19,7 +19,7 @@ import {
 } from '../../../src/settings/settings-file.js';
 
 const EXPORTED_AT = new Date('2027-05-01T10:30:00Z');
-const SETTINGS = { dateFormat: 'iso', formatVersion: 2, theme: 'dark', yearEnd: 'editable' };
+const SETTINGS = { dateFormat: 'iso', formatVersion: 3, shouldUseCustomLists: true, theme: 'dark', yearEnd: 'editable' };
 
 describe('createSettingsFile', () => {
 	test('createSettingsFile names the app, so a file from elsewhere is recognised', () => {
@@ -40,6 +40,17 @@ describe('createSettingsFile', () => {
 });
 
 describe('readSettingsFile', () => {
+	test('readSettingsFile reads a version 2 file, made before custom lists, and leaves them off', () => {
+		const { shouldUseCustomLists, ...olderSettings } = { ...SETTINGS, formatVersion: 2 };
+
+		assert.equal(shouldUseCustomLists, true);
+		assert.deepEqual(readSettingsFile(fileText({ settings: olderSettings })), { ...SETTINGS, shouldUseCustomLists: false });
+	});
+
+	test('readSettingsFile refuses a version 3 file that does not say whether to use custom lists', () => {
+		assertRefused(fileText({ settings: { ...SETTINGS, shouldUseCustomLists: undefined } }), 'damaged');
+	});
+
 	test('readSettingsFile reads back the settings createSettingsFile wrote', () => {
 		assert.deepEqual(readSettingsFile(createSettingsFile(SETTINGS, EXPORTED_AT)), SETTINGS);
 	});
@@ -71,7 +82,7 @@ describe('readSettingsFile', () => {
 	});
 
 	test('readSettingsFile refuses settings from a newer version of the app', () => {
-		assertRefused(fileText({ settings: { ...SETTINGS, formatVersion: 3 } }), 'newer-version');
+		assertRefused(fileText({ settings: { ...SETTINGS, formatVersion: 99 } }), 'newer-version');
 	});
 
 	test('readSettingsFile refuses settings with no format version as damaged', () => {

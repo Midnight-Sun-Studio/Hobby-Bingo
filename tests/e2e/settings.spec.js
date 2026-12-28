@@ -25,7 +25,7 @@ const NEXT_YEAR = new Date('2027-01-02T09:00:00');
 const VALID_FILE = {
 	app: 'hobby-bingo-settings',
 	exportedAt: '2026-06-15T12:00:00.000Z',
-	settings: { dateFormat: 'iso', formatVersion: 2, theme: 'dark', yearEnd: 'editable' },
+	settings: { dateFormat: 'iso', formatVersion: 3, shouldUseCustomLists: false, theme: 'dark', yearEnd: 'editable' },
 };
 
 test.describe('settings dialog', () => {
@@ -296,7 +296,7 @@ test.describe('copying settings to another device', () => {
 
 		expect(download.suggestedFilename()).toBe('hobby-bingo-settings.json');
 		expect(file.app).toBe('hobby-bingo-settings');
-		expect(file.settings).toEqual({ dateFormat: 'month-first', formatVersion: 2, theme: 'system', yearEnd: 'editable' });
+		expect(file.settings).toEqual({ dateFormat: 'month-first', formatVersion: 3, shouldUseCustomLists: false, theme: 'system', yearEnd: 'editable' });
 	});
 
 	test('importing a settings file uses its settings at once', async ({ page }) => {

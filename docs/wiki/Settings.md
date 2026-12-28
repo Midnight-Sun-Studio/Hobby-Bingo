@@ -1,6 +1,6 @@
-The **Settings** button at the top of the page holds the choices that apply to all your cards: how dates are written, and what happens to a card when its year is over. You can also copy your settings to another phone, tablet or computer, so you only set them up once.
+The **Settings** button at the top of the page holds the choices that apply to all your cards: how dates are written, what happens to a card when its year is over, and whether you can use goal lists of your own. You can also copy your settings to another phone, tablet or computer, so you only set them up once.
 
-![The Settings window, with the Date format list, the When a card's year ends choices Lock the card and Keep it editable, the Export settings and Import settings buttons, and the Close button.](images/settings-dialog.png)
+![The Settings window, with the Date format list, the When a card's year ends choices Lock the card and Keep it editable, the Use custom lists choice, the Export settings and Import settings buttons, and the Close button.](images/settings-dialog.png)
 
 ## Open the settings
 
@@ -36,6 +36,15 @@ Nothing about the card itself changes when it locks, so you can switch between t
 
 The year ends at midnight on your device's own clock. You can always make a new card for the new year with **Make card**, even while your old card is locked.
 
+## Use your own goal lists
+
+**Use custom lists** shows or hides everything for writing lists of your own goals. It is off when you start.
+
+- **Ticked:** the **Make a card** form has a **Your goal lists** part, where you can make lists and use them on your cards.
+- **Not ticked:** your own lists are hidden and are not used on new cards. They are not deleted, so ticking it again brings them back.
+
+See [[Choosing Goal Lists|Choosing-Goal-Lists]] for how to make a list.
+
 ## Copy your settings to another device
 
 Your settings are saved in this browser on this device only. To use the same settings somewhere else, export them to a file and import that file on the other device.
@@ -52,7 +61,7 @@ On the other device:
 2. Tap **Import settings** and choose the **hobby-bingo-settings.json** file.
 3. The message **Your settings have been imported** shows, and the new settings are used straight away.
 
-The file holds your theme, date format and year-end choice. It does not hold your cards or photos. To copy those, see [[Backing Up and Sharing Your Card|Backing-Up-and-Sharing-Your-Card]].
+The file holds your theme, date format, year-end choice and whether you use custom lists. It does not hold the lists themselves, your cards or your photos. To copy a list, see [[Choosing Goal Lists|Choosing-Goal-Lists]]. To copy your cards and photos, see [[Backing Up and Sharing Your Card|Backing-Up-and-Sharing-Your-Card]].
 
 If the file cannot be used, a message in red says why, and your settings stay exactly as they were. This happens when:
 
