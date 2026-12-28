@@ -43,7 +43,7 @@ The year ends at midnight on your device's own clock. You can always make a new 
 - **Ticked:** the **Make a card** form has a **Your goal lists** part, where you can make lists and use them on your cards.
 - **Not ticked:** your own lists are hidden and are not used on new cards. They are not deleted, so ticking it again brings them back.
 
-See [[Choosing Goal Lists|Choosing-Goal-Lists]] for how to make a list.
+See [[Choosing Goal Lists|Choosing-Goal-Lists]] for how to make a list, and how to export and import your lists.
 
 ## Copy your settings to another device
 
@@ -61,7 +61,7 @@ On the other device:
 2. Tap **Import settings** and choose the **hobby-bingo-settings.json** file.
 3. The message **Your settings have been imported** shows, and the new settings are used straight away.
 
-The file holds your theme, date format, year-end choice and whether you use custom lists. It does not hold the lists themselves, your cards or your photos. To copy a list, see [[Choosing Goal Lists|Choosing-Goal-Lists]]. To copy your cards and photos, see [[Backing Up and Sharing Your Card|Backing-Up-and-Sharing-Your-Card]].
+The file holds your theme, date format, year-end choice and whether you use custom lists. It does not hold the lists themselves, your cards or your photos. To copy your lists, see [[Choosing Goal Lists|Choosing-Goal-Lists]]. To copy your cards and photos, see [[Backing Up and Sharing Your Card|Backing-Up-and-Sharing-Your-Card]].
 
 If the file cannot be used, a message in red says why, and your settings stay exactly as they were. This happens when:
 

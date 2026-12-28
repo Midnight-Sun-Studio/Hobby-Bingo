@@ -161,10 +161,18 @@
 						<!-- Shown only when Use custom lists is on in the settings (FR-58). -->
 						<div class="own-goal-lists" hidden>
 							<h3 class="form-label own-goal-lists-heading" id="own-goal-lists-heading">Your goal lists</h3>
-							<p class="form-hint">Lists of your own goals. They are kept only in this browser, on this device.</p>
+							<p class="form-hint">Lists of your own goals. They are kept only in this browser, on this device. Export them to keep a copy, use them on another device or share them.</p>
 							<!-- role="list" because Safari does not treat a list without bullets as one. -->
 							<ul class="goal-list-items" role="list" aria-labelledby="own-goal-lists-heading" hidden></ul>
-							<button class="button-secondary goal-list-new" type="button">New goal list</button>
+							<div class="goal-list-actions">
+								<button class="button-secondary goal-list-new" type="button">New goal list</button>
+								<!-- Hidden until there is a list to export. -->
+								<button class="button-secondary goal-list-export" type="button" hidden>Export lists</button>
+								<button class="button-secondary goal-list-import" type="button">Import lists</button>
+							</div>
+							<!-- The Import lists button opens this file box, which stays hidden because browsers each draw it differently. -->
+							<input class="goal-list-file-input" type="file" accept=".json,application/json" hidden>
+							<p class="goal-list-status" role="status"></p>
 							<p class="form-error goal-list-error" role="alert" hidden></p>
 						</div>
 						<p class="form-error" id="card-goal-lists-error" hidden></p>
@@ -329,6 +337,35 @@
 				<div class="app-dialog-buttons">
 					<button class="button-secondary" value="keep">Keep list</button>
 					<button class="button-primary" value="delete">Delete list</button>
+				</div>
+			</form>
+		</dialog>
+		<dialog class="app-dialog export-lists-dialog" aria-labelledby="export-lists-heading">
+			<form class="app-dialog-content export-lists-form" novalidate>
+				<h2 class="section-heading" id="export-lists-heading">Export your goal lists</h2>
+				<!-- tabindex="-1" lets the script move focus here when no list is ticked, without adding a stop to the Tab order. -->
+				<fieldset class="form-field form-choices export-lists-group" id="export-lists" tabindex="-1" aria-describedby="export-lists-hint export-lists-error">
+					<legend class="form-label">Lists to export</legend>
+					<p class="form-hint" id="export-lists-hint">The lists you tick are saved in one file. Your cards, photos and settings are not included.</p>
+					<div class="export-lists-choices"></div>
+					<p class="form-error" id="export-lists-error" hidden></p>
+				</fieldset>
+				<div class="app-dialog-buttons">
+					<button class="button-primary" type="submit">Export lists</button>
+					<button class="button-secondary export-lists-cancel" type="button">Cancel</button>
+				</div>
+			</form>
+			<template class="export-lists-choice-template">
+				<label class="form-choice"><input class="form-choice-input" type="checkbox" autocomplete="off" checked> <span class="export-lists-name"></span></label>
+			</template>
+		</dialog>
+		<dialog class="app-dialog replace-goal-list-dialog" aria-labelledby="replace-goal-list-heading">
+			<form class="app-dialog-content" method="dialog">
+				<h2 class="section-heading" id="replace-goal-list-heading">Replace this goal list?</h2>
+				<p class="replace-goal-list-text"></p>
+				<div class="app-dialog-buttons">
+					<button class="button-secondary" value="keep">Keep list</button>
+					<button class="button-primary" value="replace">Replace list</button>
 				</div>
 			</form>
 		</dialog>
@@ -528,7 +565,7 @@
 				<h2 class="section-heading" id="privacy-dialog-heading">Privacy notice</h2>
 				<p>Hobby Bingo has no accounts and does not ask who you are. The name or nickname on a card is optional, and it stays on your device with the card.</p>
 				<h3 class="privacy-heading">Your cards stay with you</h3>
-				<p>Your cards, photos, goal lists and settings are stored only in this browser, on this device. They are never sent to Midnight Sun Studio or anyone else, because Hobby Bingo has no server to send them to. A card file or picture you export goes only where you save or send it.</p>
+				<p>Your cards, photos, goal lists and settings are stored only in this browser, on this device. They are never sent to Midnight Sun Studio or anyone else, because Hobby Bingo has no server to send them to. Any file or picture you export goes only where you save or send it.</p>
 				<h3 class="privacy-heading">No tracking</h3>
 				<p>Hobby Bingo uses no cookies, analytics, advertising or tracking. Everything it needs comes from its own site, and nothing is loaded from any other.</p>
 				<h3 class="privacy-heading">The website host</h3>

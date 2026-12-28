@@ -1,4 +1,4 @@
-Goal lists decide what goes in the squares of a new card. Hobby Bingo comes with a default list for a mixed year of building and painting, and five more lists that each focus on one part of the hobby. You can also write lists of your own, and mix as many lists as you like on one card. This page explains how to choose lists, how to make your own, and what is in the lists that come with the app.
+Goal lists decide what goes in the squares of a new card. Hobby Bingo comes with a default list for a mixed year of building and painting, and five more lists that each focus on one part of the hobby. You can also write lists of your own, and mix as many lists as you like on one card. This page explains how to choose lists, how to make your own, how to export and share them, and what is in the lists that come with the app.
 
 ## Choose the lists for a card
 
@@ -55,16 +55,52 @@ Every goal in your own list is equally likely. Each one can fill up to 5 squares
 
 **Your goal lists** shows each of your lists and how many goals it has.
 
-![Your goal lists in the Make a card form, with two lists: Dragons and beasts, with 6 goals, and Club challenge, with 2 goals, too few to fill a card by itself. Each has a tick-box, an i button, a Change button and a Delete button.](images/your-goal-lists.png)
+![Your goal lists in the Make a card form, with two lists: Dragons and beasts, with 6 goals, and Club challenge, with 2 goals, too few to fill a card by itself. Each has a tick-box, an i button, a Change button and a Delete button. Under them are the New goal list, Export lists and Import lists buttons.](images/your-goal-lists.png)
 
 - **To change a list**, tap **Change** beside it, edit its name or goals, then tap **Save list**.
-- **To delete a list**, tap **Delete** beside it. Hobby Bingo asks first: tap **Delete list** to delete it, or **Keep list** to leave it. A deleted list cannot be brought back.
+- **To delete a list**, tap **Delete** beside it. Hobby Bingo asks first: tap **Delete list** to delete it, or **Keep list** to leave it. A deleted list cannot be brought back, unless you exported it first.
 
 Cards you have already made keep their goals, whatever you do to the list. The lists that come with the app cannot be changed or deleted.
 
+## Export your lists
+
+Export your lists to a file to keep a copy, use them on another device, or share them with a friend or your club.
+
+1. Tap the **Make a card** heading if the form is folded away, and find **Your goal lists** under **Goal lists**.
+2. Tap **Export lists**. It shows once you have a list of your own.
+3. Every list is ticked to begin with. Untick any you do not want in the file.
+4. Tap **Export lists**. A message says "Your goal lists file is ready" and gives the name of the file, **hobby-bingo-goal-lists.json**.
+5. Find the file where your browser saves downloads. Your browser may ask you first whether to download it, or where to save it.
+
+![The Export your goal lists window, with two lists ticked, Dragons and beasts and Club challenge, and the Export lists and Cancel buttons.](images/export-goal-lists.png)
+
+The file holds the names and goals of the lists you ticked. It does not hold your cards, photos or settings. The lists that come with the app are not in it, because everyone has them already.
+
+## Import lists
+
+1. Get the goal lists file onto the device, for example from an email, a chat, a cloud drive or AirDrop.
+2. Open Hobby Bingo. If you have not turned on your own lists on this device, tap **Settings**, tick **Use custom lists**, then tap **Close**.
+3. Under **Your goal lists**, tap **Import lists** and choose the file.
+4. If the file has a list you already have, and one of the two has been changed, Hobby Bingo asks **Replace this goal list?** It asks about each such list in turn:
+   - **Replace list** puts the list from the file in place of yours. The name and goals you had are lost.
+   - **Keep list** leaves your list as it is.
+5. A message says how many lists were added, replaced and left as they were.
+
+The lists you already have are kept. If a different list has the same name as one of yours, it is added with a number after its name, such as "Dragons and beasts 2". Importing the same file again does not add its lists twice. New lists are not ticked, so tick the ones you want for your next card.
+
+### If a goal lists file cannot be imported
+
+Hobby Bingo checks the whole file before it changes anything. If the file cannot be used, a message in red says why, and your lists stay as they were. This happens when:
+
+- The file is not a goal lists file, such as a card file or a settings file.
+- The file is damaged, for example because it was changed by hand or only partly downloaded. Export the lists again and use the new file.
+- The file was made by a newer version of Hobby Bingo. Reload the page on this device while you are online, wait a few seconds and reload it again to update the app, then import the file again.
+- The file holds no lists.
+- There is no room left to save the lists. Delete a list you no longer need, then try again.
+
 ## Hide your own lists
 
-If you do not want your own lists on the page, tap **Settings** and untick **Use custom lists**. They are hidden from the **Make a card** form and from **Change goal**, and new cards do not use them, even if they were ticked. Nothing is deleted: tick **Use custom lists** again to bring them back. The lists that come with the app always show.
+If you do not want your own lists on the page, tap **Settings** and untick **Use custom lists**. They are hidden from the **Make a card** form and from **Change goal**, and new cards do not use them, even if they were ticked. Nothing is deleted: tick **Use custom lists** again to bring them back. **Export lists** and **Import lists** are hidden too. The lists that come with the app always show.
 
 ## If your lists cannot fill the card
 
@@ -90,5 +126,6 @@ When you mix lists, each list gets at least one square, but no particular goal i
 
 ## Things to know
 
-- Your lists are saved in this browser on this device only, and are never sent to Midnight Sun Studio or anyone else. Clearing your browser's data deletes them.
-- **Export card** and **Export settings** do not include your lists. To copy a list to another device, tap **Change**, copy the goals from the **Goals** box and paste them into a new list there. A card you made from a list keeps its goals when you export it.
+- Your lists are saved in this browser on this device only, and are never sent to Midnight Sun Studio or anyone else. Clearing your browser's data deletes them, so export them now and then to keep a copy.
+- The goal lists file is made on your own device, and goes only where you send it. Anyone who has the file can see the lists in it.
+- **Export card** and **Export settings** do not include your lists. Use **Export lists** for those. A card you made from a list keeps its goals when you export it.

@@ -92,7 +92,9 @@ function startApp() {
 	new GoalListPanel({
 		deleteDialogEl: document.querySelector('.delete-goal-list-dialog'),
 		dialogEl: document.querySelector('.goal-list-dialog'),
+		exportDialogEl: document.querySelector('.export-lists-dialog'),
 		itemTemplateEl: document.querySelector('.goal-list-item-template'),
+		replaceDialogEl: document.querySelector('.replace-goal-list-dialog'),
 		sectionEl: formEl.querySelector('.own-goal-lists'),
 	}, goalListViewer, (lists) => goalListPicker.setCustomLists(lists));
 

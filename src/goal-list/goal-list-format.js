@@ -154,11 +154,11 @@ function readNameError(name, otherNames) {
 }
 
 /**
- * Parses JSON text that should hold the goal lists.
+ * Parses JSON text that should hold the goal lists, from storage or a file.
  * @param {string|null} text - The text to parse.
  * @returns {object} The record, or an empty object when the text does not hold one.
  */
-function readRecord(text) {
+export function readRecord(text) {
 	try {
 		const record = JSON.parse(text);
 

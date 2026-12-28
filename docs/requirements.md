@@ -1,6 +1,6 @@
 # Hobby Bingo requirements
 
-Midnight Sun Studio · Last updated 27 December 2026
+Midnight Sun Studio · Last updated 28 December 2026
 
 This file is the master copy of the requirements. Change it through pull requests.
 
@@ -34,6 +34,7 @@ Version 2 follows version 1 and includes every requirement marked v2 in the tabl
 - Choosing a challenging goal for the centre square instead of the free one
 - Making a card from a preset, with set goals in set squares
 - Creating custom goal lists, which a setting shows or hides, mixing them with the default list, and extra default lists for specific categories
+- Exporting and importing custom goal lists
 - Editing a card after it is generated: its title, year, name and goals
 - Editing completion dates, undoing completed squares, and replacing or moving their photos
 - Detecting and celebrating a bingo, except for squares completed after the card's year has ended
@@ -102,6 +103,7 @@ IDs are for reference in discussion and testing. New requirements take the next 
 | FR-58 | An app setting, "Use custom lists", shows or hides the custom goal lists. It is off by default. Hidden lists are kept, but are not offered or used. | v2 |
 | FR-59 | The user chooses the centre square from the goals offered by the lists ticked for the card: those in FR-18 and FR-19 for the default list, the centre goal of each category list, and the first goal of each custom list. | v2 |
 | FR-60 | The user can see the names of the goals in a goal list before making a card. Pointing at the list's name shows them separated by commas, and an "i" button beside it opens them, for touch and keyboard users too. | v2 |
+| FR-61 | The user can export their custom goal lists to a file, and import them into the app on another device or into another person's app. | v2 |
 
 Default goal list for a 5×5 card:
 
@@ -134,7 +136,7 @@ Goal lists for categories, each with four common goals (1–5 squares on a 5×5 
 | Skills and Techniques | Textured Base | Weathering, Edge Highlights, Painted Eyes, Textured Base | Freehand Design, Glow Effect, Wet Blending, New Colour Scheme | Non-metallic Metal, Sculpted Detail |
 | Scale Models | Military Figure | Aircraft Kit, Tank or Armour Kit, Car or Truck Kit, Military Figure | Ship or Submarine, Small Diorama, Motorbike Kit, Kit with Decals | Large-scale Kit, Kit with Etched Parts |
 
-Each goal in a custom list fills 0 to 5 squares on a 5×5 card, scaled for larger grids like the default ranges, so every goal in it is equally likely. When lists are mixed, each goal keeps its maximum but loses its minimum, because the minimums of several lists could add up to more squares than the card has. Instead, one goal from each mixed list, up to 24 lists, is sure of a square outside the centre, so a long list cannot crowd out a short one. A goal that matches the centre goal apart from its capitals counts as the centre goal. Custom lists are stored on the device and are not part of card or settings files.
+Each goal in a custom list fills 0 to 5 squares on a 5×5 card, scaled for larger grids like the default ranges, so every goal in it is equally likely. When lists are mixed, each goal keeps its maximum but loses its minimum, because the minimums of several lists could add up to more squares than the card has. Instead, one goal from each mixed list, up to 24 lists, is sure of a square outside the centre, so a long list cannot crowd out a short one. A goal that matches the centre goal apart from its capitals counts as the centre goal. Custom lists are stored on the device and are not part of card or settings files. They have a file of their own (FR-61). Importing it adds its lists to the user's own. The app asks before a list with the same ID and different contents is replaced, and a different list with a name already in use gets a number after its name.
 
 ### Marking progress
 

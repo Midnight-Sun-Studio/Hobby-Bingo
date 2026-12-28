@@ -1,6 +1,6 @@
 /*
- * Hobby Bingo goal lists: the user's own lists in the Make a card form, the box their goals are typed in, and the button
- * and dialog that show the goals in any list.
+ * Hobby Bingo goal lists: the user's own lists in the Make a card form, the box their goals are typed in, the button and
+ * dialog that show the goals in any list, and exporting lists to a file.
  */
 
 .own-goal-lists {
@@ -20,10 +20,16 @@
 }
 
 /* A preset card does not use the lists, so there is nothing to change while one is chosen. */
+.form-choices:disabled .goal-list-actions,
 .form-choices:disabled .goal-list-buttons,
-.form-choices:disabled .goal-list-new,
 .form-choices:disabled .goal-list-view {
 	display: none;
+}
+
+.goal-list-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
 }
 
 .goal-list-choice {
@@ -133,6 +139,15 @@
 .goal-list-buttons {
 	display: flex;
 	gap: 0.5rem;
+}
+
+/* The names and file name wrap rather than running off a phone's screen. The status line is not hidden while it is empty,
+   because screen readers can miss words that arrive in an element that was hidden. */
+.export-lists-name,
+.goal-list-status,
+.replace-goal-list-text {
+	min-width: 0;
+	overflow-wrap: anywhere;
 }
 
 .goal-list-goals {

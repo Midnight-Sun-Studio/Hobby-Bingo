@@ -111,11 +111,12 @@ export const GOAL_ERRORS = Object.freeze({
 });
 
 /**
- * The messages shown under the fields of the dialog that makes or changes a goal list, by field and then by the problem
- * code readGoalListFields gives.
+ * The messages shown under the fields of the goal list dialogs, by field and then by problem: the codes
+ * readGoalListFields gives for a list being made or changed, and none for an export with no list ticked.
  * @type {Readonly<Object<string, Object<string, function({goal: (string|undefined)}): string>>>}
  */
 export const GOAL_LIST_ERRORS = Object.freeze({
+	exported: { none: () => 'Choose at least one list.' },
 	goals: {
 		missing: () => 'Enter at least one goal.',
 		tooLong: ({ goal }) => `“${goal}” is too long. Keep each goal to ${GOAL_MAX_LENGTH} characters or fewer.`,
@@ -139,19 +140,38 @@ export const GOAL_LIST_SAVE_ERRORS = Object.freeze({
 });
 
 /**
+ * The messages shown under the user's goal lists when they cannot be changed, exported or imported: every
+ * GOAL_LIST_SAVE_ERRORS message, the reasons readGoalListFile gives, and one for a file that will not open.
+ * @type {Readonly<Object<string, string>>}
+ */
+export const GOAL_LIST_FILE_ERRORS = Object.freeze({
+	...GOAL_LIST_SAVE_ERRORS,
+	'damaged': 'This goal lists file is damaged, so nothing was changed. Export the lists again and import the new file.',
+	'newer-version': 'This goal lists file was made by a newer version of Hobby Bingo, so nothing was changed. To update the app, reload the page while you are online, wait a few seconds and reload it again. Then try again.',
+	'no-lists': 'This file holds no goal lists, so nothing was changed.',
+	'not-goal-lists': 'This is not a Hobby Bingo goal lists file, so nothing was changed. Choose a file that Export lists made.',
+	'unreadable': 'This file could not be opened, so nothing was changed. Choose it again.',
+});
+
+/**
  * The text of the user's own goal lists and their dialogs. goalCount says how long a list is, and whether it is too short
- * to fill a 5x5 card by itself.
+ * to fill a 5x5 card by itself. imported says what an import did, and replaceQuestion is given the list's name in the app
+ * and in the file.
  * @type {Readonly<{changeButton: function(string): string, changeHeading: string, deleteButton: function(string): string,
- *     deleteQuestion: function(string): string, goalCount: function(number, boolean): string, newHeading: string,
- *     viewButton: function(string): string}>}
+ *     deleteQuestion: function(string): string, exported: function(string): string,
+ *     goalCount: function(number, boolean): string, imported: function({added: number, left: number, replaced: number}): string,
+ *     newHeading: string, replaceQuestion: function(string, string): string, viewButton: function(string): string}>}
  */
 export const GOAL_LIST_TEXT = Object.freeze({
 	changeButton: (name) => `Change ${name}`,
 	changeHeading: 'Change goal list',
 	deleteButton: (name) => `Delete ${name}`,
 	deleteQuestion: (name) => `“${name}” will be deleted. Cards you have made from it keep their goals. This cannot be undone.`,
+	exported: (fileName) => `Your goal lists file is ready: ${fileName}`,
 	goalCount: (count, isTooShort) => `${count} ${count === 1 ? 'goal' : 'goals'}${isTooShort ? ', too few to fill a card by itself' : ''}`,
+	imported: ({ added, left, replaced }) => `Import finished. Lists added: ${added}. Replaced: ${replaced}. Left as they were: ${left}.`,
 	newHeading: 'New goal list',
+	replaceQuestion: (savedName, importedName) => `You already have “${savedName}”, and the one in the file${importedName === savedName ? '' : `, called “${importedName}”,`} is different. If you replace it, the name and goals you have now are lost. Cards you have made from it keep their goals. This cannot be undone.`,
 	viewButton: (name) => `Show the goals in ${name}`,
 });
 
