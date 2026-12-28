@@ -15,7 +15,7 @@ The **Back up or share your card** section, under your card, reminds you of this
 
 The best protection is a copy. Press **Export card** now and then for each of your cards, and keep the card files somewhere safe, such as a cloud drive or an email to yourself. If your card is ever lost, **Import card** brings it back with its photos, crosses and dates. See [[Backing Up and Sharing Your Card|Backing-Up-and-Sharing-Your-Card]].
 
-Your own goal lists are lost in the same ways, and a card file does not include them. See [[Choosing Goal Lists|Choosing-Goal-Lists]] for how to copy one.
+Your own goal lists are lost in the same ways, and a card file does not include them. Press **Export lists** under **Your goal lists** to keep a copy of those. See [[Choosing Goal Lists|Choosing-Goal-Lists]].
 
 ## Asking your browser to keep your cards
 
