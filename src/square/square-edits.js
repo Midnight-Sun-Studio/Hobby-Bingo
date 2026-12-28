@@ -7,10 +7,12 @@
  * This file is part of Hobby Bingo.
  */
 
-import { DEFAULT_GOALS } from '../card/default-goals.js';
+import { offeredLists } from '../goal-list/goal-lists.js';
 import { calendarDateOf } from '../shared/calendar-date.js';
 import { showFieldError } from '../shared/field-error.js';
 import { showOptions } from '../shared/select-options.js';
+import { loadGoalLists } from '../storage/goal-list-storage.js';
+import { loadSettings } from '../storage/settings-storage.js';
 import { DATE_ERRORS, GOAL_ERRORS, SQUARE_TEXT } from '../strings/en.js';
 import { withCompletionDate, withGoal, withMovedPhoto, withoutCompletion } from './square-changes.js';
 import { EARLIEST_DATE, GOAL_MAX_LENGTH, listMoveTargets, readCompletionDate, readGoal } from './square-fields.js';
@@ -63,7 +65,8 @@ function startDateStep(dialogEl, { getSquare, save, showStep }) {
 }
 
 /**
- * Starts the step that changes the goal of a square still to do (FR-20): one from the default list, or the user's own.
+ * Starts the step that changes the goal of a square still to do (FR-20): one from any of the goal lists,
+ * or the user's own.
  * @param {HTMLDialogElement} dialogEl - The square dialog.
  * @param {SquareDialogControls} controls - What the step needs from the dialog.
  */
@@ -71,7 +74,6 @@ function startGoalStep(dialogEl, { getSquare, save, showStep }) {
 	const formEl = dialogEl.querySelector('.square-goal-form');
 	const { choice: choiceEl, goal: goalEl } = formEl.elements;
 	const ownGoalEl = formEl.querySelector('.square-own-goal');
-	const options = [...DEFAULT_GOALS.map(({ text }) => ({ text, value: text })), { text: SQUARE_TEXT.ownGoal, value: OWN_GOAL }];
 	const showOwnGoal = () => {
 		ownGoalEl.hidden = choiceEl.value !== OWN_GOAL;
 		showFieldError(goalEl, null);
@@ -82,10 +84,13 @@ function startGoalStep(dialogEl, { getSquare, save, showStep }) {
 
 	dialogEl.querySelector('.square-edit-goal').addEventListener('click', () => {
 		const { goal } = getSquare();
-		const isDefaultGoal = DEFAULT_GOALS.some(({ text }) => text === goal);
+		// Read each time, because the lists and the setting can change while the page is open.
+		const lists = offeredLists(loadGoalLists(), loadSettings().shouldUseCustomLists);
+		const groups = lists.map(({ goals, name }) => ({ options: goals.map(({ text }) => ({ text, value: text })), text: name }));
+		const isListedGoal = lists.some(({ goals }) => goals.some(({ text }) => text === goal));
 
-		showOptions(choiceEl, options, isDefaultGoal ? goal : OWN_GOAL);
-		goalEl.value = isDefaultGoal ? '' : goal;
+		showOptions(choiceEl, [...groups, { text: SQUARE_TEXT.ownGoal, value: OWN_GOAL }], isListedGoal ? goal : OWN_GOAL);
+		goalEl.value = isListedGoal ? '' : goal;
 		showOwnGoal();
 		showStep('goal');
 	});

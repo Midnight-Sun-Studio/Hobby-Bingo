@@ -139,12 +139,7 @@ export function generateCard(details, {
  * @throws {RangeError} If a card cannot be that size.
  */
 export function goalRangesFor(goals, size, centreGoal) {
-	const multiplier = RANGE_MULTIPLIERS[size];
-
-	if (!multiplier) {
-		throw new RangeError(`A card cannot have ${size} squares along each side.`);
-	}
-
+	const multiplier = rangeMultiplierFor(size);
 	const ranges = goals.map(({ max, min, text }) => ({ max: max * multiplier, min: Math.max(min * multiplier, text === centreGoal ? 1 : 0), text }));
 
 	return ranges.some(({ text }) => text === centreGoal) ? ranges : [...ranges, { max: 1, min: 1, text: centreGoal }];
@@ -194,6 +189,22 @@ export function pickGoalCounts(goals, squareCount, random) {
 		count: min + extraPlaces.filter((goalIndex) => goalIndex === index).length,
 		text,
 	}));
+}
+
+/**
+ * Gives what each goal's range is multiplied by on a card (FR-17).
+ * @param {number} size - The number of squares along each side.
+ * @returns {number} The multiplier: 1 for a 5x5 card, and more for a larger one.
+ * @throws {RangeError} If a card cannot be that size.
+ */
+export function rangeMultiplierFor(size) {
+	const multiplier = RANGE_MULTIPLIERS[size];
+
+	if (!multiplier) {
+		throw new RangeError(`A card cannot have ${size} squares along each side.`);
+	}
+
+	return multiplier;
 }
 
 /**

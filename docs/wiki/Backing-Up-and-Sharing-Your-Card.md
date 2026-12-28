@@ -18,7 +18,7 @@ The **Back up or share your card** buttons are at the bottom of the page, under 
 
 The file is named after your card, such as **My Models 2027.json**. Symbols that some devices do not allow in file names, such as / and ?, are left out.
 
-The file holds your card's title, year, name or nickname, goals, crosses, photos, dates and watermark. It does not hold your settings, such as the date format. To copy those, see [[Settings|Settings]].
+The file holds your card's title, year, name or nickname, goals, crosses, photos, dates and watermark. It does not hold your settings, such as the date format, or your own goal lists. To copy your settings, see [[Settings|Settings]]. To copy a list, see [[Choosing Goal Lists|Choosing-Goal-Lists]].
 
 Exporting changes nothing on your card. Export again whenever you have marked more squares, so your backup stays up to date.
 

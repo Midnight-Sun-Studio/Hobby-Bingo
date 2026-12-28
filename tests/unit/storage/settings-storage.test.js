@@ -13,7 +13,7 @@ import { describe, test } from 'node:test';
 import { loadSettings, saveSettings, SETTINGS_STORAGE_KEY } from '../../../src/storage/settings-storage.js';
 import { createBlockedStorage, createFakeStorage } from './fake-storage.js';
 
-const DEFAULTS = { dateFormat: 'locale', formatVersion: 2, theme: 'system', yearEnd: 'lock' };
+const DEFAULTS = { dateFormat: 'locale', formatVersion: 3, shouldUseCustomLists: false, theme: 'system', yearEnd: 'lock' };
 const DARK = { ...DEFAULTS, theme: 'dark' };
 
 describe('loadSettings', () => {

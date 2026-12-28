@@ -24,6 +24,7 @@
 	<link rel="stylesheet" href="page-layout/page-layout.css">
 	<link rel="stylesheet" href="card/card.css">
 	<link rel="stylesheet" href="card/card-list.css">
+	<link rel="stylesheet" href="goal-list/goal-list.css">
 	<link rel="stylesheet" href="square/square.css">
 	<link rel="stylesheet" href="photo/photo-crop.css">
 	<link rel="stylesheet" href="watermark/watermark.css">
@@ -152,6 +153,22 @@
 						<!-- Announced when it changes, because a preset card also changes the title, year and centre square. -->
 						<p class="form-hint" id="card-grid-size-hint" aria-live="polite"></p>
 					</div>
+					<!-- tabindex="-1" lets the script move focus here when the lists cannot fill the card, without adding a stop to the Tab order. -->
+					<fieldset class="form-field form-choices" id="card-goal-lists" name="goalLists" tabindex="-1" aria-describedby="card-goal-lists-hint card-goal-lists-error">
+						<legend class="form-label">Goal lists</legend>
+						<p class="form-hint" id="card-goal-lists-hint"></p>
+						<div class="goal-list-choices"></div>
+						<!-- Shown only when Use custom lists is on in the settings (FR-58). -->
+						<div class="own-goal-lists" hidden>
+							<h3 class="form-label own-goal-lists-heading" id="own-goal-lists-heading">Your goal lists</h3>
+							<p class="form-hint">Lists of your own goals. They are kept only in this browser, on this device.</p>
+							<!-- role="list" because Safari does not treat a list without bullets as one. -->
+							<ul class="goal-list-items" role="list" aria-labelledby="own-goal-lists-heading" hidden></ul>
+							<button class="button-secondary goal-list-new" type="button">New goal list</button>
+							<p class="form-error goal-list-error" role="alert" hidden></p>
+						</div>
+						<p class="form-error" id="card-goal-lists-error" hidden></p>
+					</fieldset>
 					<div class="form-field">
 						<label class="form-label" for="card-centre-goal">Centre square</label>
 						<select class="form-input" id="card-centre-goal" name="centreGoal" aria-describedby="card-centre-goal-hint"></select>
@@ -222,6 +239,27 @@
 				<button class="button-secondary card-list-delete" type="button">Delete</button>
 			</li>
 		</template>
+		<template class="goal-list-choice-template">
+			<div class="goal-list-choice">
+				<label class="form-choice"><input class="form-choice-input" type="checkbox" autocomplete="off"> <span class="goal-list-choice-name"></span></label>
+				<button class="goal-list-view" type="button" title="Show goals"><span class="goal-list-view-icon" aria-hidden="true">i</span></button>
+			</div>
+		</template>
+		<template class="goal-list-item-template">
+			<li class="goal-list-item">
+				<div class="goal-list-details">
+					<div class="goal-list-choice">
+						<label class="form-choice"><input class="form-choice-input" type="checkbox" autocomplete="off"> <span class="goal-list-choice-name"></span></label>
+						<button class="goal-list-view" type="button" title="Show goals"><span class="goal-list-view-icon" aria-hidden="true">i</span></button>
+					</div>
+					<p class="goal-list-count"></p>
+				</div>
+				<div class="goal-list-buttons">
+					<button class="button-secondary goal-list-change" type="button">Change</button>
+					<button class="button-secondary goal-list-delete" type="button">Delete</button>
+				</div>
+			</li>
+		</template>
 		<template class="card-square-template">
 			<li class="card-square">
 				<button class="square-button" type="button">
@@ -250,6 +288,47 @@
 				<div class="app-dialog-buttons">
 					<button class="button-secondary" value="keep">Keep card</button>
 					<button class="button-primary" value="delete">Delete card</button>
+				</div>
+			</form>
+		</dialog>
+		<dialog class="app-dialog goal-list-dialog" aria-labelledby="goal-list-dialog-heading">
+			<!-- novalidate swaps the browser's own error bubbles, which look different in every browser, for the app's messages. -->
+			<form class="app-dialog-content goal-list-form" novalidate>
+				<h2 class="section-heading goal-list-dialog-heading" id="goal-list-dialog-heading"></h2>
+				<div class="form-field">
+					<label class="form-label" for="goal-list-name">List name</label>
+					<input class="form-input" id="goal-list-name" name="name" type="text" autocomplete="off" aria-describedby="goal-list-name-error">
+					<p class="form-error" id="goal-list-name-error" hidden></p>
+				</div>
+				<div class="form-field">
+					<label class="form-label" for="goal-list-goals">Goals</label>
+					<textarea class="form-input goal-list-goals" id="goal-list-goals" name="goals" autocomplete="off" aria-describedby="goal-list-goals-hint goal-list-goals-error"></textarea>
+					<p class="form-hint" id="goal-list-goals-hint">Type one goal on each line. Five or more can fill a 5 by 5 card, and more goals mean fewer repeats. You can choose the first goal for the centre square.</p>
+					<p class="form-error" id="goal-list-goals-error" hidden></p>
+				</div>
+				<p class="form-error goal-list-save-error" role="alert" hidden></p>
+				<div class="app-dialog-buttons">
+					<button class="button-primary" type="submit">Save list</button>
+					<button class="button-secondary goal-list-cancel" type="button">Cancel</button>
+				</div>
+			</form>
+		</dialog>
+		<dialog class="app-dialog goal-list-view-dialog" aria-labelledby="goal-list-view-heading">
+			<div class="app-dialog-content">
+				<h2 class="section-heading goal-list-view-heading" id="goal-list-view-heading"></h2>
+				<ul class="goal-list-view-goals"></ul>
+				<div class="app-dialog-buttons">
+					<button class="button-primary goal-list-view-close" type="button">Close</button>
+				</div>
+			</div>
+		</dialog>
+		<dialog class="app-dialog delete-goal-list-dialog" aria-labelledby="delete-goal-list-heading">
+			<form class="app-dialog-content" method="dialog">
+				<h2 class="section-heading" id="delete-goal-list-heading">Delete this goal list?</h2>
+				<p class="delete-goal-list-text"></p>
+				<div class="app-dialog-buttons">
+					<button class="button-secondary" value="keep">Keep list</button>
+					<button class="button-primary" value="delete">Delete list</button>
 				</div>
 			</form>
 		</dialog>
@@ -416,12 +495,16 @@
 						</select>
 						<p class="form-hint" id="settings-date-format-hint">Used for the completion dates on all your cards.</p>
 					</div>
-					<fieldset class="form-field settings-choices" aria-describedby="settings-year-end-hint">
+					<fieldset class="form-field form-choices" aria-describedby="settings-year-end-hint">
 						<legend class="form-label">When a card's year ends</legend>
-						<label class="settings-choice"><input class="settings-choice-input" type="radio" name="yearEnd" value="lock"> Lock the card</label>
-						<label class="settings-choice"><input class="settings-choice-input" type="radio" name="yearEnd" value="editable"> Keep it editable</label>
+						<label class="form-choice"><input class="form-choice-input" type="radio" name="yearEnd" value="lock"> Lock the card</label>
+						<label class="form-choice"><input class="form-choice-input" type="radio" name="yearEnd" value="editable"> Keep it editable</label>
 						<p class="form-hint" id="settings-year-end-hint">A locked card keeps its squares and watermark as they were on 31 December.</p>
 					</fieldset>
+					<div class="form-field">
+						<label class="form-choice"><input class="form-choice-input" name="shouldUseCustomLists" type="checkbox" autocomplete="off" aria-describedby="settings-custom-lists-hint"> Use custom lists</label>
+						<p class="form-hint" id="settings-custom-lists-hint">Write lists of your own goals in Make a card, and use them on your cards. Turning this off hides your lists but does not delete them.</p>
+					</div>
 				</form>
 				<section class="settings-transfer" aria-labelledby="settings-transfer-heading">
 					<h3 class="form-label settings-transfer-heading" id="settings-transfer-heading">Copy your settings to another device</h3>
@@ -445,7 +528,7 @@
 				<h2 class="section-heading" id="privacy-dialog-heading">Privacy notice</h2>
 				<p>Hobby Bingo has no accounts and does not ask who you are. The name or nickname on a card is optional, and it stays on your device with the card.</p>
 				<h3 class="privacy-heading">Your cards stay with you</h3>
-				<p>Your cards, photos and settings are stored only in this browser, on this device. They are never sent to Midnight Sun Studio or anyone else, because Hobby Bingo has no server to send them to. A card file or picture you export goes only where you save or send it.</p>
+				<p>Your cards, photos, goal lists and settings are stored only in this browser, on this device. They are never sent to Midnight Sun Studio or anyone else, because Hobby Bingo has no server to send them to. A card file or picture you export goes only where you save or send it.</p>
 				<h3 class="privacy-heading">No tracking</h3>
 				<p>Hobby Bingo uses no cookies, analytics, advertising or tracking. Everything it needs comes from its own site, and nothing is loaded from any other.</p>
 				<h3 class="privacy-heading">The website host</h3>
@@ -478,7 +561,7 @@
 		</template>
 	</main>
 	<footer class="app-footer">
-		<p>Your cards, photos and settings stay on this device.</p>
+		<p>Your cards, photos, goal lists and settings stay on this device.</p>
 		<!-- The links open in a new tab, so a half-filled form is not lost. -->
 		<p><button class="app-footer-button privacy-open" type="button">Privacy notice</button></p>
 		<p><a class="app-footer-link" href="https://github.com/Midnight-Sun-Studio/Hobby-Bingo/wiki" target="_blank" rel="noopener noreferrer">User guide on the GitHub wiki (opens in a new tab)</a></p>

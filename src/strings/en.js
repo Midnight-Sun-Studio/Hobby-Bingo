@@ -8,6 +8,7 @@
  */
 
 import { NAME_MAX_LENGTH, TITLE_MAX_LENGTH } from '../card/card-details.js';
+import { LIST_MAX_GOALS, LIST_NAME_MAX_LENGTH } from '../goal-list/goal-list-format.js';
 import { GOAL_MAX_LENGTH } from '../square/square-fields.js';
 
 /**
@@ -43,17 +44,21 @@ export const CARD_LIST_TEXT = Object.freeze({
 
 /**
  * The choices in the Make a card form's Grid size list, and the hints under the lists for an ordinary grid and a preset.
- * @type {Readonly<{gridHints: {centreGoal: string, gridSize: string}, gridSize: function(number): string,
- *     presetHints: {centreGoal: string, gridSize: string}}>}
+ * listCentreGoalHint takes the place of the centre square's hint when the free square is not on offer.
+ * @type {Readonly<{gridHints: {centreGoal: string, goalLists: string, gridSize: string}, gridSize: function(number): string,
+ *     listCentreGoalHint: string, presetHints: {centreGoal: string, goalLists: string, gridSize: string}}>}
  */
 export const CARD_OPTION_TEXT = Object.freeze({
 	gridHints: {
-		centreGoal: 'Any Model is the free square, an easy win. For a harder card, choose another goal.',
+		centreGoal: 'Any Model is the free square, an easy win. For a harder card, choose another goal. Each other goal list you tick adds one.',
+		goalLists: 'Choose where the goals come from. Choose more than one list to mix them.',
 		gridSize: 'A larger grid is a bigger challenge. Its squares are small on a phone, so tap one to read its goal in full size.',
 	},
 	gridSize: (size) => `${size} by ${size} (${size * size} squares)`,
+	listCentreGoalHint: 'Each goal list you ticked offers one goal for the centre.',
 	presetHints: {
 		centreGoal: 'This is part of the preset card you chose in Grid size.',
+		goalLists: 'A preset card has its own goals, so these lists are not used.',
 		gridSize: 'This is a 5 by 5 preset card. Its goals are always in the same squares, and its year and centre square cannot be changed here.',
 	},
 });
@@ -103,6 +108,51 @@ export const DOWNLOAD_TEXT = Object.freeze({
 export const GOAL_ERRORS = Object.freeze({
 	missing: 'Enter a goal for this square.',
 	tooLong: `Keep the goal to ${GOAL_MAX_LENGTH} characters or fewer.`,
+});
+
+/**
+ * The messages shown under the fields of the dialog that makes or changes a goal list, by field and then by the problem
+ * code readGoalListFields gives.
+ * @type {Readonly<Object<string, Object<string, function({goal: (string|undefined)}): string>>>}
+ */
+export const GOAL_LIST_ERRORS = Object.freeze({
+	goals: {
+		missing: () => 'Enter at least one goal.',
+		tooLong: ({ goal }) => `“${goal}” is too long. Keep each goal to ${GOAL_MAX_LENGTH} characters or fewer.`,
+		tooMany: () => `Keep the list to ${LIST_MAX_GOALS} goals or fewer.`,
+	},
+	name: {
+		missing: () => 'Enter a name for your list.',
+		taken: () => 'You already have a list with this name. Choose another name.',
+		tooLong: () => `Keep the name to ${LIST_NAME_MAX_LENGTH} characters or fewer.`,
+	},
+});
+
+/**
+ * The messages shown when a change to the goal lists cannot be saved, by the code changeGoalLists gives.
+ * @type {Readonly<{failed: string, full: string, newerVersion: string}>}
+ */
+export const GOAL_LIST_SAVE_ERRORS = Object.freeze({
+	failed: 'Your goal lists could not be saved. Check that your browser allows this site to store data, then try again.',
+	full: 'Your goal lists could not be saved because there is no room left for them. Delete a list you no longer need, then try again.',
+	newerVersion: 'Your goal lists were saved by a newer version of Hobby Bingo, so nothing was changed. To update the app, reload the page while you are online, wait a few seconds and reload it again. Then try again.',
+});
+
+/**
+ * The text of the user's own goal lists and their dialogs. goalCount says how long a list is, and whether it is too short
+ * to fill a 5x5 card by itself.
+ * @type {Readonly<{changeButton: function(string): string, changeHeading: string, deleteButton: function(string): string,
+ *     deleteQuestion: function(string): string, goalCount: function(number, boolean): string, newHeading: string,
+ *     viewButton: function(string): string}>}
+ */
+export const GOAL_LIST_TEXT = Object.freeze({
+	changeButton: (name) => `Change ${name}`,
+	changeHeading: 'Change goal list',
+	deleteButton: (name) => `Delete ${name}`,
+	deleteQuestion: (name) => `“${name}” will be deleted. Cards you have made from it keep their goals. This cannot be undone.`,
+	goalCount: (count, isTooShort) => `${count} ${count === 1 ? 'goal' : 'goals'}${isTooShort ? ', too few to fill a card by itself' : ''}`,
+	newHeading: 'New goal list',
+	viewButton: (name) => `Show the goals in ${name}`,
 });
 
 /**
@@ -217,10 +267,14 @@ export const WATERMARK_ERRORS = Object.freeze({
 
 /**
  * The messages shown under the Make a card form's fields, by field and then by the problem code readCardDetails or
- * readWatermark gives.
- * @type {Readonly<Object<string, Object<string, string>>>}
+ * readWatermark gives. A message that needs facts about the problem is a function that is given them.
+ * @type {Readonly<Object<string, Object<string, (string|function(object): string)>>>}
  */
 export const CARD_DETAIL_ERRORS = Object.freeze({
+	goalLists: {
+		none: 'Choose at least one goal list.',
+		tooFew: ({ canFill, moreGoals, squareCount }) => `The lists you chose can fill only ${canFill} of the card's ${squareCount} squares. Choose another list as well, or add at least ${moreGoals} more ${moreGoals === 1 ? 'goal' : 'goals'} to a list of your own.`,
+	},
 	name: { tooLong: `Keep the name to ${NAME_MAX_LENGTH} characters or fewer.` },
 	title: {
 		missing: 'Enter a title for your card.',

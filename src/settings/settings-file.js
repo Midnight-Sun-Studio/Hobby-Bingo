@@ -103,7 +103,20 @@ export function readSettingsFile(text) {
 		throw new SettingsFileError('not-settings');
 	}
 
-	checkSettings(file.settings);
+	const settings = withLaterSettings(file.settings);
 
-	return { ...file.settings, formatVersion: SETTINGS_FORMAT_VERSION };
+	checkSettings(settings);
+
+	return { ...settings, formatVersion: SETTINGS_FORMAT_VERSION };
+}
+
+/**
+ * Fills in the settings that did not exist yet when a settings file was made, so an older file can still be used.
+ * @param {*} settings - The settings from the file, not yet checked.
+ * @returns {*} The settings, with custom lists off in those from before version 3. Anything else is returned as it is.
+ */
+function withLaterSettings(settings) {
+	const isBeforeCustomLists = isPlainObject(settings) && isReadableVersion(settings.formatVersion, 2);
+
+	return isBeforeCustomLists ? { shouldUseCustomLists: false, ...settings } : settings;
 }

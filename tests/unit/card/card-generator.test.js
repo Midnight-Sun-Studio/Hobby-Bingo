@@ -18,6 +18,7 @@ import {
 	generateCard,
 	goalRangesFor,
 	pickGoalCounts,
+	rangeMultiplierFor,
 } from '../../../src/card/card-generator.js';
 import { CHALLENGING_GOALS, DEFAULT_GOALS, FREE_GOAL } from '../../../src/card/default-goals.js';
 import { DEFAULT_GRID_SIZE, GRID_SIZES } from '../../../src/card/grid-size.js';
@@ -127,6 +128,16 @@ describe('goalRangesFor', () => {
 
 	test('goalRangesFor throws when a card cannot be that size', () => {
 		assert.throws(() => goalRangesFor(goals, 6, 'A'), RangeError);
+	});
+});
+
+describe('rangeMultiplierFor', () => {
+	test('rangeMultiplierFor doubles ranges on a 7x7 card and triples them on a 9x9 card', () => {
+		assert.deepEqual(GRID_SIZES.map(rangeMultiplierFor), [1, 2, 3]);
+	});
+
+	test('rangeMultiplierFor throws when a card cannot be that size', () => {
+		assert.throws(() => rangeMultiplierFor(6), RangeError);
 	});
 });
 

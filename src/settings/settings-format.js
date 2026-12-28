@@ -12,7 +12,12 @@ import { normaliseTheme } from './theme.js';
 import { normaliseYearEnd } from './year-end-lock.js';
 
 // Turns any value of each setting into a valid one, by setting name.
-const NORMALISERS = Object.freeze({ dateFormat: normaliseDateFormat, theme: normaliseTheme, yearEnd: normaliseYearEnd });
+const NORMALISERS = Object.freeze({
+	dateFormat: normaliseDateFormat,
+	shouldUseCustomLists: (value) => value === true,
+	theme: normaliseTheme,
+	yearEnd: normaliseYearEnd,
+});
 
 /**
  * The names of the settings this version of the app knows, apart from formatVersion.
@@ -22,16 +27,18 @@ export const SETTING_NAMES = Object.freeze(Object.keys(NORMALISERS));
 
 /**
  * The version of the settings record. Raise it, and convert older records when reading, whenever the shape changes.
- * Version 2 added dateFormat and yearEnd. A version 1 record is read by filling them in with their defaults.
+ * Version 2 added dateFormat and yearEnd, and version 3 added shouldUseCustomLists. An older record is read by filling
+ * in what it lacks with the defaults.
  * @type {number}
  */
-export const SETTINGS_FORMAT_VERSION = 2;
+export const SETTINGS_FORMAT_VERSION = 3;
 
 /**
  * The app settings as they are stored.
  * @typedef {object} Settings
  * @property {string} dateFormat - One of DATE_FORMAT_CHOICES.
  * @property {number} formatVersion - The SETTINGS_FORMAT_VERSION the record was written with.
+ * @property {boolean} shouldUseCustomLists - Whether the user's own goal lists are shown and can be used (FR-58).
  * @property {string} theme - One of THEME_CHOICES.
  * @property {string} yearEnd - One of YEAR_END_CHOICES.
  */
@@ -92,7 +99,7 @@ export function serialiseSettings(settings) {
 /**
  * Gives a copy of the settings with one setting changed, leaving the original unchanged.
  * @param {Settings} settings - The current settings.
- * @param {string} name - The setting to change: 'dateFormat', 'theme' or 'yearEnd'.
+ * @param {string} name - The setting to change: 'dateFormat', 'shouldUseCustomLists', 'theme' or 'yearEnd'.
  * @param {*} value - The chosen value. An unknown value becomes that setting's default.
  * @returns {Settings} The new settings.
  * @throws {RangeError} If there is no setting with that name.

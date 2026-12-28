@@ -15,6 +15,8 @@ The **Back up or share your card** section, under your card, reminds you of this
 
 The best protection is a copy. Press **Export card** now and then for each of your cards, and keep the card files somewhere safe, such as a cloud drive or an email to yourself. If your card is ever lost, **Import card** brings it back with its photos, crosses and dates. See [[Backing Up and Sharing Your Card|Backing-Up-and-Sharing-Your-Card]].
 
+Your own goal lists are lost in the same ways, and a card file does not include them. See [[Choosing Goal Lists|Choosing-Goal-Lists]] for how to copy one.
+
 ## Asking your browser to keep your cards
 
 Browsers can delete a site's data when the device runs short of space. When you make a card or import one, Hobby Bingo asks your browser to keep its data unless you delete it yourself.
@@ -48,12 +50,12 @@ Your card does not move to the Home Screen app by itself. If you made a card in 
 
 The **Privacy notice** button at the bottom of the page explains what happens to your data. Press **Close** to go back to your card.
 
-![The privacy notice, which explains that cards, photos and settings stay on the device and that Hobby Bingo uses no tracking.](images/privacy-notice.png)
+![The privacy notice, which explains that cards, photos, goal lists and settings stay on the device and that Hobby Bingo uses no tracking.](images/privacy-notice.png)
 
 In short:
 
 - Hobby Bingo has no accounts and does not ask who you are. The name or nickname on a card is optional.
-- Your cards, photos and settings are never sent to Midnight Sun Studio or anyone else.
+- Your cards, photos, goal lists and settings are never sent to Midnight Sun Studio or anyone else.
 - Hobby Bingo uses no cookies, analytics, advertising or tracking, and loads nothing from other sites.
 - Hobby Bingo is served by GitHub Pages. GitHub records the IP address of each visitor for security, as most website hosts do. Hobby Bingo does not see or keep these records.
 - The user guide and the form for reporting a problem are on GitHub. Nothing from your card is sent when you open them. Anything you write in the form is public.

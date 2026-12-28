@@ -19,17 +19,17 @@ import {
 	withSetting,
 } from '../../../src/settings/settings-format.js';
 
-const DEFAULTS = { dateFormat: 'locale', formatVersion: 2, theme: 'system', yearEnd: 'lock' };
+const DEFAULTS = { dateFormat: 'locale', formatVersion: 3, shouldUseCustomLists: false, theme: 'system', yearEnd: 'lock' };
 
 describe('settings format version', () => {
-	test('the settings format is version 2, which added the date format and year-end settings', () => {
-		assert.equal(SETTINGS_FORMAT_VERSION, 2);
+	test('the settings format is version 3, which added the custom lists setting', () => {
+		assert.equal(SETTINGS_FORMAT_VERSION, 3);
 	});
 });
 
 describe('SETTING_NAMES', () => {
-	test('the settings are the date format, the theme and the year-end choice', () => {
-		assert.deepEqual([...SETTING_NAMES], ['dateFormat', 'theme', 'yearEnd']);
+	test('the settings are the date format, whether to use custom lists, the theme and the year-end choice', () => {
+		assert.deepEqual([...SETTING_NAMES], ['dateFormat', 'shouldUseCustomLists', 'theme', 'yearEnd']);
 	});
 });
 
@@ -100,8 +100,17 @@ describe('parseSettings', () => {
 		assert.deepEqual(parseSettings('{"formatVersion":1,"theme":"dark"}'), { ...DEFAULTS, theme: 'dark' });
 	});
 
+	test('parseSettings reads whether to use custom lists', () => {
+		assert.equal(parseSettings('{"formatVersion":3,"shouldUseCustomLists":true}').shouldUseCustomLists, true);
+	});
+
+	test('parseSettings leaves custom lists off for anything but true, and for version 2 settings, which did not have them', () => {
+		assert.equal(parseSettings('{"formatVersion":3,"shouldUseCustomLists":"yes"}').shouldUseCustomLists, false);
+		assert.deepEqual(parseSettings('{"formatVersion":2,"theme":"dark"}'), { ...DEFAULTS, theme: 'dark' });
+	});
+
 	test('parseSettings adds the format version when it is missing', () => {
-		assert.equal(parseSettings('{"theme":"light"}').formatVersion, 2);
+		assert.equal(parseSettings('{"theme":"light"}').formatVersion, 3);
 	});
 
 	test('parseSettings keeps settings it does not know, so they are not lost when saved again', () => {
@@ -111,7 +120,7 @@ describe('parseSettings', () => {
 
 describe('serialiseSettings', () => {
 	test('serialiseSettings writes text that parseSettings reads back unchanged', () => {
-		const settings = { dateFormat: 'month-first', formatVersion: 2, theme: 'dark', yearEnd: 'editable' };
+		const settings = { dateFormat: 'month-first', formatVersion: 3, shouldUseCustomLists: true, theme: 'dark', yearEnd: 'editable' };
 
 		assert.deepEqual(parseSettings(serialiseSettings(settings)), settings);
 	});
@@ -128,6 +137,11 @@ describe('withSetting', () => {
 
 	test('withSetting gives settings with the new year-end choice', () => {
 		assert.equal(withSetting(DEFAULTS, 'yearEnd', 'editable').yearEnd, 'editable');
+	});
+
+	test('withSetting turns custom lists on and off', () => {
+		assert.equal(withSetting(DEFAULTS, 'shouldUseCustomLists', true).shouldUseCustomLists, true);
+		assert.equal(withSetting({ ...DEFAULTS, shouldUseCustomLists: true }, 'shouldUseCustomLists', false).shouldUseCustomLists, false);
 	});
 
 	test('withSetting keeps the other settings', () => {
