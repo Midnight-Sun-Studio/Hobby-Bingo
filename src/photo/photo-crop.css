@@ -1,5 +1,5 @@
 /*
- * Hobby Bingo photo crop: the square preview and the sliders that zoom and move the photo.
+ * Hobby Bingo photo crop: the square preview of the photo as it is zoomed and moved.
  */
 
 /* An enlarged copy of the square. square.css lays out the photo and date banner inside it, as it does on the card. */
@@ -27,25 +27,4 @@
 	border-radius: 0;
 	font-size: calc(var(--square-date-font-size, 0.75rem) * var(--photo-crop-scale, 1));
 	pointer-events: none;
-}
-
-.photo-crop-sliders {
-	display: flex;
-	flex-direction: column;
-}
-
-.photo-crop-slider {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	justify-content: space-between;
-	gap: 0 0.75rem;
-}
-
-.photo-crop-slider input {
-	flex: 1 1 10rem;
-	max-width: 14rem;
-	min-height: 2.75rem;
-	margin: 0;
-	accent-color: var(--colour-accent);
 }

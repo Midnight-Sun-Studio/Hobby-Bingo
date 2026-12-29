@@ -14,6 +14,7 @@ import { PHOTO_FORMAT_VERSION, PHOTO_TYPES } from '../photo/photo-format.js';
 import { base64ToBytes, bytesToBase64 } from '../shared/base64.js';
 import { safeFileName } from '../shared/file-name.js';
 import { hasId, isPlainObject, isReadableVersion } from '../shared/record-checks.js';
+import { hasReadableLook } from '../watermark/watermark-look.js';
 
 /**
  * The app name every data file carries, so a file from another app is recognised and refused.
@@ -191,8 +192,8 @@ function fromFilePhoto({ data, type, ...fields }) {
 }
 
 /**
- * Tells whether a card holds the details the app needs to show it: a title and year, an optional name, and a square
- * for every place on a grid of one of the sizes a card can have.
+ * Tells whether a card holds the details the app needs to show it: a title and year, and a square for every place on a
+ * grid of one of the sizes a card can have. Its name and its watermark's size and transparency can be left out.
  * @param {import('../card/card-format.js').Card} card - A card that isValidCard accepts.
  * @returns {boolean} True when the card can be shown.
  */
@@ -201,7 +202,7 @@ function hasCardDetails(card) {
 	const hasName = card.name === undefined || (typeof card.name === 'string' && card.name.length <= NAME_MAX_LENGTH);
 
 	return hasTitle && hasName && Number.isInteger(card.year) && isGridSquareCount(card.squares.length) &&
-		isOptionalText(card.watermarkPhotoId);
+		isOptionalText(card.watermarkPhotoId) && hasReadableLook(card);
 }
 
 /**

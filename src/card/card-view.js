@@ -35,6 +35,24 @@ function buildSquare(squareTemplateEl, square) {
 }
 
 /**
+ * Copies a card's grid and watermark as they look with no square complete, so that nothing covers the watermark.
+ * @param {HTMLElement} boardEl - The element that holds the card's grid and watermark. It is left as it is.
+ * @returns {HTMLElement} The copy, to look at but not to use: its squares do nothing when they are pressed.
+ */
+export function copyUnmarkedBoard(boardEl) {
+	const copyEl = boardEl.cloneNode(true);
+
+	copyEl.querySelectorAll('.square-button').forEach((buttonEl) => {
+		delete buttonEl.dataset.mark;
+		buttonEl.querySelector('.square-date-banner').hidden = true;
+		// Not setImagePhoto, which would also give up the photo's address while the card is still using it.
+		buttonEl.querySelector('.square-photo').hidden = true;
+	});
+
+	return copyEl;
+}
+
+/**
  * Writes a completion date into a square's date banner, in the date format chosen in the settings, so that it only
  * wraps between its year and the rest.
  * @param {HTMLElement} bannerEl - The square's date banner.

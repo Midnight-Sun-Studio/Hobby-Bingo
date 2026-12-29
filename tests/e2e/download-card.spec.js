@@ -12,7 +12,7 @@ import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 
 import {
-	applyWatermark, choosePhoto, crossOff, makeFirstCard, makerField, openSquare, pressMakeCard, pressOnSlider, usePhoto,
+	applyWatermark, choosePhoto, crossOff, makeFirstCard, makerField, openSection, openSquare, pressMakeCard, pressOnSlider, usePhoto,
 } from './card-actions.js';
 import { cardSquares } from './card-squares.js';
 import { downloadName } from './download-name.js';
@@ -257,6 +257,47 @@ test.describe('what the images show', () => {
 		}
 	});
 
+	test('the images use the size and transparency chosen for the watermark', async ({ page }) => {
+		await makeFirstCard(page);
+		await applyWatermark(page, 'Add watermark', await stripedImage(page, { height: 300 }));
+		await expect(page.locator('.card-watermark')).toBeVisible();
+		await openSection(page, 'Make a card');
+		await press(page.getByRole('button', { name: 'Adjust watermark' }));
+		await page.getByRole('slider', { name: 'Size' }).press('Home');
+		await page.getByRole('slider', { name: 'Transparency' }).press('Home');
+		await press(page.getByRole('button', { name: 'Save changes' }));
+		await expect(page.getByRole('dialog')).toBeHidden();
+		const surface = await themeColour(page, '.card-square', 'backgroundColor');
+		// The smallest watermark is a fifth of the grid wide, so it only covers the centre square, at half strength.
+		const expected = [surface[0] * 0.5, (surface[1] * 0.5) + (255 * 0.5), surface[2] * 0.5];
+
+		for (const name of [CARD_BUTTON, BLANK_BUTTON]) {
+			const image = await download(page, name);
+			const colour = await colourAt(page, image, 12, TOP_EDGE);
+
+			colour.forEach((channel, index) => expect(Math.abs(channel - expected[index]), name).toBeLessThanOrEqual(3));
+			expect(await colourAt(page, image, 7, TOP_EDGE), name).toEqual(surface);
+		}
+	});
+
+	test('goals over a solid watermark are outlined in the images, as on the page', async ({ page }) => {
+		await makeFirstCard(page);
+		await applyWatermark(page, 'Add watermark', await stripedImage(page, { height: 300 }));
+		await expect(page.locator('.card-watermark')).toBeVisible();
+		const surface = await themeColour(page, '.card-square', 'backgroundColor');
+		// The watermark covers the whole centre square, so only an outline can show the square's own colour there.
+		expect(await countPixels(page, await download(page, CARD_BUTTON), 12, surface)).toBeLessThan(50);
+
+		await press(page.getByRole('button', { name: 'Adjust watermark' }));
+		await page.getByRole('slider', { name: 'Transparency' }).press('Home');
+		await press(page.getByRole('button', { name: 'Save changes' }));
+		await expect(page.getByRole('dialog')).toBeHidden();
+
+		for (const name of [CARD_BUTTON, BLANK_BUTTON]) {
+			expect(await countPixels(page, await download(page, name), 12, surface), name).toBeGreaterThan(500);
+		}
+	});
+
 	test('a photo covers the watermark', async ({ page }) => {
 		await makeFirstCard(page);
 		await addStripedPhoto(page, 12);
@@ -378,6 +419,47 @@ function colourAt(page, { buffer, height }, index, { x, y }) {
 
 		return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3);
 	}, { base64: buffer.toString('base64'), point });
+}
+
+/**
+ * Counts the pixels of one exact colour inside a square of a downloaded image, away from the square's edges.
+ * @param {import('@playwright/test').Page} page - Any page, whose canvas reads the image.
+ * @param {{buffer: Buffer, height: number}} image - The image.
+ * @param {number} index - The square's place, counting from 0 in reading order.
+ * @param {number[]} colour - The red, green and blue, from 0 to 255.
+ * @returns {Promise<number>} How many there are.
+ */
+function countPixels(page, { buffer, height }, index, colour) {
+	const inset = GRID.square * 0.05;
+	const left = GRID.margin + ((index % 5) * GRID.step) + inset;
+	const top = height - GRID.margin - GRID.width + (Math.floor(index / 5) * GRID.step) + inset;
+	const size = GRID.square - (2 * inset);
+
+	return page.evaluate(async ({ area, base64, wanted }) => {
+		const canvasEl = document.createElement('canvas');
+		const imageEl = new Image();
+
+		imageEl.src = `data:image/png;base64,${base64}`;
+		await new Promise((resolve, reject) => {
+			imageEl.onload = resolve;
+			imageEl.onerror = reject;
+		});
+		canvasEl.width = area.size;
+		canvasEl.height = area.size;
+
+		const context = canvasEl.getContext('2d');
+
+		context.drawImage(imageEl, -area.left, -area.top);
+
+		const { data } = context.getImageData(0, 0, area.size, area.size);
+		let count = 0;
+
+		for (let start = 0; start < data.length; start += 4) {
+			count += wanted.every((channel, offset) => data[start + offset] === channel) ? 1 : 0;
+		}
+
+		return count;
+	}, { area: { left, size, top }, base64: buffer.toString('base64'), wanted: colour });
 }
 
 /**

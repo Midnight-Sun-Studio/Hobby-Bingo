@@ -14,8 +14,9 @@ import { SquareDialog } from '../square/square-dialog.js';
 import { loadSettings } from '../storage/settings-storage.js';
 import { CARD_TEXT } from '../strings/en.js';
 import { startWatermarkControls } from '../watermark/watermark-controls.js';
+import { watermarkLookOf } from '../watermark/watermark-look.js';
 import { startDetailsEditor } from './card-details-editor.js';
-import { withDetails, withWatermark } from './card-format.js';
+import { withDetails, withWatermark, withWatermarkLook } from './card-format.js';
 import { openPhoto, saveCardChange } from './card-saver.js';
 import { showCard, showCardDates, showCardDetails, showSquare } from './card-view.js';
 
@@ -51,6 +52,7 @@ export class CardPanel {
 	 * @param {HTMLTemplateElement} elements.squareTemplateEl - The template holding one empty square.
 	 * @param {HTMLDialogElement} elements.watermarkDialogEl - The dialog that asks before a watermark is removed.
 	 * @param {HTMLElement} elements.watermarkFieldEl - The form field that holds the watermark's box and buttons.
+	 * @param {HTMLDialogElement} elements.watermarkLookDialogEl - The dialog that adjusts the watermark's size and transparency.
 	 * @param {object} listeners - What to tell about the card.
 	 * @param {function(import('./card-format.js').Card): void} listeners.onCardSaved - Called with a card each time it is
 	 *     shown, or a change to it is saved.
@@ -58,6 +60,7 @@ export class CardPanel {
 	 */
 	constructor({
 		backupEl, cardEl, detailsDialogEl, downloadsEl, editEl, editModeEl, squareDialogEl, squareTemplateEl, watermarkDialogEl, watermarkFieldEl,
+		watermarkLookDialogEl,
 	}, { onCardSaved, onNewCard }) {
 		this.#cardEl = cardEl;
 		this.#editEl = editEl;
@@ -73,10 +76,15 @@ export class CardPanel {
 		startDetailsEditor({ buttonEl: editEl.querySelector('.card-details-open'), dialogEl: detailsDialogEl }, () => this.#card, (details) =>
 			this.#change((card) => withDetails(card, details), null));
 
-		const watermarkEls = { dialogEl: watermarkDialogEl, fieldEl: watermarkFieldEl, imageEl: cardEl.querySelector('.card-watermark') };
-
-		this.#watermark = startWatermarkControls(watermarkEls, (photo) =>
-			this.#change((card) => withWatermark(card, photo?.id ?? null), photo));
+		this.#watermark = startWatermarkControls({
+			boardEl: cardEl.querySelector('.bingo-card-board'),
+			dialogEl: watermarkDialogEl,
+			fieldEl: watermarkFieldEl,
+			lookDialogEl: watermarkLookDialogEl,
+		}, {
+			saveLook: (look) => this.#change((card) => withWatermarkLook(card, look), null),
+			saveWatermark: (photo) => this.#change((card) => withWatermark(card, photo?.id ?? null), photo),
+		});
 
 		this.#gridEl.addEventListener('click', (event) => {
 			const squareEl = event.target.closest('.square-button')?.closest('.card-square');
@@ -144,6 +152,7 @@ export class CardPanel {
 		this.#card = card;
 		showCard(this.#cardEl, card, this.#squareTemplateEl);
 		this.#watermark.setWatermark(null);
+		this.#watermark.setLook(watermarkLookOf(card));
 		this.#showLock();
 		this.#resetDownloads(true);
 		this.#resetExport(true);
@@ -181,8 +190,8 @@ export class CardPanel {
 	}
 
 	/**
-	 * Saves a change to the card on show, then shows its title and name, and every square that is different, including
-	 * any that were changed in another tab.
+	 * Saves a change to the card on show, then shows its title, name and watermark's look, and every square
+	 * that is different, including any that were changed in another tab.
 	 * @param {function(import('./card-format.js').Card): import('./card-format.js').Card} changeCard - Gives the changed card.
 	 * @param {import('../photo/photo-format.js').Photo|null} photo - A new photo the change uses, or null.
 	 * @returns {Promise<string|null>} An error code, or null once the change is saved and showing.
@@ -211,6 +220,7 @@ export class CardPanel {
 		this.#card = card;
 		this.#onCardSaved(card);
 		showCardDetails(this.#cardEl, card);
+		this.#watermark.setLook(watermarkLookOf(card));
 		// A different year can lock or unlock the card.
 		this.#showLock();
 		this.#resetDownloads(true);

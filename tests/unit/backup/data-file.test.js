@@ -160,6 +160,13 @@ describe('readDataFile', () => {
 		assert.deepEqual(readDataFile(fileText({ cards: [{ ...CARD, name: undefined }] })).cards[0].title, CARD.title);
 	});
 
+	test('readDataFile keeps the size and transparency chosen for a card\'s watermark', () => {
+		const [card] = readDataFile(fileText({ cards: [{ ...CARD, watermarkSize: 50, watermarkTransparency: 90 }] })).cards;
+
+		assert.equal(card.watermarkSize, 50);
+		assert.equal(card.watermarkTransparency, 90);
+	});
+
 	for (const [problem, card] of [
 		['no title', { ...CARD, title: undefined }],
 		['a title that is not text', { ...CARD, title: 2027 }],
@@ -172,6 +179,8 @@ describe('readDataFile', () => {
 		['a square whose goal is not text', withSquare({ goal: null })],
 		['a square whose photo ID is not text', withSquare({ photoId: 7 })],
 		['a watermark ID that is not text', { ...CARD, watermarkPhotoId: 7 }],
+		['a watermark size that is out of range', { ...CARD, watermarkSize: 500 }],
+		['a watermark transparency that is not a number', { ...CARD, watermarkTransparency: '75' }],
 	]) {
 		test(`readDataFile rejects a file holding a card with ${problem} as damaged`, () => {
 			assertRejected(fileText({ cards: [card] }), 'damaged');

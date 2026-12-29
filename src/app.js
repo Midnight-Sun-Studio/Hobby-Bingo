@@ -76,6 +76,7 @@ function startApp() {
 		squareTemplateEl: document.querySelector('.card-square-template'),
 		watermarkDialogEl: document.querySelector('.watermark-dialog'),
 		watermarkFieldEl: document.querySelector('.watermark-field'),
+		watermarkLookDialogEl: document.querySelector('.watermark-look-dialog'),
 	}, {
 		onCardSaved: (card) => cardList.update(card),
 		onNewCard: () => sections.collapse('maker'),

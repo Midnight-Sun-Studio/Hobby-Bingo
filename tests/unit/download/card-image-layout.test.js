@@ -24,7 +24,6 @@ import {
 	OUTLINE_DIRECTIONS,
 	OUTLINE_WIDTH,
 	photoBox,
-	WATERMARK_OPACITY,
 	wrapText,
 } from '../../../src/download/card-image-layout.js';
 
@@ -138,15 +137,18 @@ describe('layoutCard', () => {
 		assert.equal(height - (last.top + last.height), squares[0].box.left);
 	});
 
-	test('the watermark fills the middle 80% of the grid', () => {
-		const { squares, watermarkBox } = layout();
-		const gridWidth = squares[4].box.left + squares[4].box.width - squares[0].box.left;
+	for (const watermarkSize of [20, 80, 100]) {
+		test(`a watermark of size ${watermarkSize} is fitted into the middle ${watermarkSize}% of the grid`, () => {
+			const { squares, watermarkBox } = layout({ watermarkSize });
+			const gridWidth = squares[4].box.left + squares[4].box.width - squares[0].box.left;
+			const space = gridWidth * ((100 - watermarkSize) / 200);
 
-		assert.equal(watermarkBox.width, gridWidth * 0.8);
-		assert.equal(watermarkBox.height, gridWidth * 0.8);
-		assert.equal(watermarkBox.left - squares[0].box.left, gridWidth * 0.1);
-		assert.equal(watermarkBox.top - squares[0].box.top, gridWidth * 0.1);
-	});
+			assert.equal(Math.round(watermarkBox.width), Math.round(gridWidth * (watermarkSize / 100)));
+			assert.equal(Math.round(watermarkBox.height), Math.round(watermarkBox.width));
+			assert.equal(Math.round(watermarkBox.left - squares[0].box.left), Math.round(space));
+			assert.equal(Math.round(watermarkBox.top - squares[0].box.top), Math.round(space));
+		});
+	}
 
 	test('the title, then the name, then the grid run down the image without overlapping', () => {
 		const { name, squares, title } = layout({ name: 'Pile of shame' });
@@ -302,10 +304,6 @@ describe('matching the page', () => {
 
 		assert.equal(banner.box.height, toImagePixels(textHeight + (2 * readRem(rule, /padding:\s*([\d.]+)rem 0;/))));
 	});
-
-	test('the watermark is as see-through as on the page', () => {
-		assert.equal(WATERMARK_OPACITY, readOpacity('watermark/watermark.css'));
-	});
 });
 
 /**
@@ -325,12 +323,13 @@ function countCharacters(text) {
  * @param {string} [details.name] - The card's name.
  * @param {number} [details.size] - The number of squares along each side.
  * @param {string} [details.title] - The card's title with its year.
+ * @param {number} [details.watermarkSize] - The watermark's size, as a percentage of the grid.
  * @returns {import('../../../src/download/card-image-layout.js').CardLayout} The layout.
  */
-function layout({ dateText = null, goal = GOAL, name, size = 5, title = 'My Models 2027' } = {}) {
+function layout({ dateText = null, goal = GOAL, name, size = 5, title = 'My Models 2027', watermarkSize = 80 } = {}) {
 	const squares = Array.from({ length: size * size }, () => ({ dateText, goal }));
 
-	return layoutCard({ name, squares, title }, { heading: measureText, text: measureText });
+	return layoutCard({ name, squares, title, watermarkSize }, { heading: measureText, text: measureText });
 }
 
 /**
