@@ -20,6 +20,30 @@
 	--colour-error: light-dark(#b3261e, #ffb4ab);
 	--colour-backdrop: light-dark(#1d1e22, #000000);
 	--colour-focus: light-dark(#1a5fb4, #8cb8ff);
+	/*
+	 * Fireworks for a bingo: every row, column and diagonal has its own colour, and a full card uses the colours of all its
+	 * lines. Smaller cards use the first of each kind, which are the easiest to tell apart.
+	 */
+	--colour-firework-row-1: light-dark(#72023a, #de4181);
+	--colour-firework-row-2: light-dark(#05961f, #76f579);
+	--colour-firework-row-3: light-dark(#560286, #a45de3);
+	--colour-firework-row-4: light-dark(#96780e, #fece36);
+	--colour-firework-row-5: light-dark(#0023a7, #457cfd);
+	--colour-firework-row-6: light-dark(#972803, #fe7550);
+	--colour-firework-row-7: light-dark(#068262, #13e5b0);
+	--colour-firework-row-8: light-dark(#0d76ad, #86cdff);
+	--colour-firework-row-9: light-dark(#7e9506, #d4f73e);
+	--colour-firework-column-1: light-dark(#cf1001, #feac9e);
+	--colour-firework-column-2: light-dark(#159ba6, #9ff6fe);
+	--colour-firework-column-3: light-dark(#a5068f, #fe7de3);
+	--colour-firework-column-4: light-dark(#055910, #29b336);
+	--colour-firework-column-5: light-dark(#7b44de, #c7b8fd);
+	--colour-firework-column-6: light-dark(#5a6b04, #a6c410);
+	--colour-firework-column-7: light-dark(#3f34cb, #8d9bfe);
+	--colour-firework-column-8: light-dark(#7c09aa, #ce79fd);
+	--colour-firework-column-9: light-dark(#b2015d, #ff89b0);
+	--colour-firework-diagonal-1: light-dark(#683e04, #d17f05);
+	--colour-firework-diagonal-2: light-dark(#0c5e7a, #03b4e9);
 	/* The app icon in the header. icons/app-icon.svg repeats these for the browser tab. */
 	--colour-icon-background: light-dark(#8a3b12, #1f222a);
 	--colour-icon-bristles: light-dark(#fafaf7, #ecedf0);

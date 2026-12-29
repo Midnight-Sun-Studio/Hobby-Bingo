@@ -26,6 +26,7 @@
 	<link rel="stylesheet" href="card/card-list.css">
 	<link rel="stylesheet" href="goal-list/goal-list.css">
 	<link rel="stylesheet" href="square/square.css">
+	<link rel="stylesheet" href="bingo/celebration.css">
 	<link rel="stylesheet" href="photo/photo-crop.css">
 	<link rel="stylesheet" href="watermark/watermark.css">
 	<link rel="stylesheet" href="download/download.css">
@@ -615,6 +616,14 @@
 				<p class="change-log-text"></p>
 			</article>
 		</template>
+		<!-- Shows for a few seconds when a bingo is completed. The message says what the fireworks celebrate. -->
+		<div class="celebration">
+			<canvas class="celebration-fireworks" aria-hidden="true" hidden></canvas>
+			<div class="celebration-message">
+				<p class="celebration-text" role="status"></p>
+				<button class="button-secondary celebration-close" type="button" hidden>Close</button>
+			</div>
+		</div>
 	</main>
 	<footer class="app-footer">
 		<p>Your cards, photos, goal lists and settings stay on this device.</p>

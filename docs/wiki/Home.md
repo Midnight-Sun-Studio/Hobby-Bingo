@@ -9,7 +9,7 @@ How to use Hobby Bingo, one page per part of the app. Pages are added here as ea
 - [[Making a Card|Making-a-Card]]: how to make a bingo card with your title, year and name, how to choose a larger grid, a harder centre square or a preset card, how to read it, how to put your own picture behind it, and how its goals are picked
 - [[Choosing Goal Lists|Choosing-Goal-Lists]]: how to choose which goals a card is drawn from, make lists of your own, mix lists, export and share your lists, and what is in the lists for terrain, vehicles, heroes, skills and scale models
 - [[Keeping Several Cards|Keeping-Several-Cards]]: how to keep more than one card, switch between them, tell them apart and delete one
-- [[Marking Squares Complete|Marking-Squares-Complete]]: how to cross off a square or add a photo of what you made, how to crop the photo, and which date is shown
+- [[Marking Squares Complete|Marking-Squares-Complete]]: how to cross off a square or add a photo of what you made, how to crop the photo, which date is shown, and the fireworks you get for a bingo
 - [[Editing Your Card|Editing-Your-Card]]: how to turn on Edit Mode, change a goal, or the card's title, year or name, correct a date, undo a square, and replace or move a photo
 - [[Downloading Your Card|Downloading-Your-Card]]: how to save your card as a picture to share or print, blank or with your progress
 - [[Backing Up and Sharing Your Card|Backing-Up-and-Sharing-Your-Card]]: how to save your card and its photos to a file, restore it or move it to another device, and open a card someone shared with you
