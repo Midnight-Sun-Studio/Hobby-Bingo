@@ -127,9 +127,12 @@ export const APP_FILES = Object.freeze([
 	'storage/settings-storage.js',
 	'strings/en.js',
 	'version.js',
+	'watermark/watermark-adjuster.js',
 	'watermark/watermark-controls.js',
 	'watermark/watermark-file.js',
+	'watermark/watermark-look.js',
 	'watermark/watermark-reader.js',
+	'watermark/watermark-view.js',
 	'watermark/watermark.css',
 ]);
 

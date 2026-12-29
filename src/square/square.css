@@ -107,8 +107,10 @@
 
 /*
  * An outline in the square's own colour, because a cross over a light watermark leaves too little contrast in the dark
- * theme. It is made of shadows on every side of the letters. Downloaded card images must draw the same outline.
+ * theme, and so does a watermark more solid than the standard one, which watermark-view.js marks on the board (FR-23).
+ * It is made of shadows on every side of the letters. Downloaded card images must draw the same outline.
  */
+.bingo-card-board[data-watermark='solid'] .card-square-goal,
 .square-button[data-mark='cross'] .card-square-goal {
 	text-shadow:
 		-0.0625rem -0.0625rem 0 var(--colour-surface),

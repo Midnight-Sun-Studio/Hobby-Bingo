@@ -9,9 +9,9 @@
 
 import { formatCardTitle } from '../card/card-details.js';
 import { displayDate } from '../settings/date-display.js';
+import { needsGoalOutline, watermarkLookOf, watermarkOpacity } from '../watermark/watermark-look.js';
 import {
 	containBox, CORNER_RADIUS, CROSS_OPACITY, CROSS_WIDTH, INNER_CORNER_RADIUS, layoutCard, OUTLINE_DIRECTIONS, OUTLINE_WIDTH, photoBox,
-	WATERMARK_OPACITY,
 } from './card-image-layout.js';
 
 /**
@@ -50,6 +50,7 @@ export class CardPainter {
 	 */
 	drawCard(card, photos) {
 		const layout = this.#layOut(card);
+		const look = watermarkLookOf(card);
 		const watermark = photos.get(card.watermarkPhotoId);
 
 		// Changing a canvas's size also clears its settings, so this comes before anything is drawn.
@@ -71,29 +72,37 @@ export class CardPainter {
 		});
 
 		if (watermark) {
-			this.#context.globalAlpha = WATERMARK_OPACITY;
+			this.#context.globalAlpha = watermarkOpacity(look);
 			this.#drawImage(watermark.imageEl, containBox(watermark.size, layout.watermarkBox));
 			this.#context.globalAlpha = 1;
 		}
 
-		layout.squares.forEach((placed, index) => this.#drawContents(placed, card.squares[index], photos));
+		const isOutlined = Boolean(watermark) && needsGoalOutline(look);
+
+		layout.squares.forEach((placed, index) => this.#drawContents(placed, card.squares[index], { isOutlined, photos }));
 	}
 
 	/**
 	 * Draws what a square holds, in the order the page stacks it: cross, goal, photo and date banner.
 	 * @param {import('./card-image-layout.js').PlacedSquare} placed - Where everything in the square goes.
 	 * @param {import('../card/card-format.js').Square} square - The square.
-	 * @param {Map<string, import('../photo/photo-image.js').OpenedImage>} photos - The card's photos, by ID.
+	 * @param {object} card - What the squares share.
+	 * @param {boolean} card.isOutlined - Whether every goal is outlined, as over a solid watermark.
+	 * @param {Map<string, import('../photo/photo-image.js').OpenedImage>} card.photos - The card's photos, by ID.
 	 */
-	#drawContents(placed, { completedOn, photoId }, photos) {
+	#drawContents(placed, { completedOn, photoId }, { isOutlined, photos }) {
+		const isCrossed = completedOn && !photoId;
 		const photo = photos.get(photoId);
 
 		this.#context.save();
 		this.#tracePath(placed.inner, INNER_CORNER_RADIUS);
 		this.#context.clip();
 
-		if (completedOn && !photoId) {
+		if (isCrossed) {
 			this.#drawCross(placed.inner);
+		}
+
+		if (isCrossed || isOutlined) {
 			this.#drawOutline(placed.goal);
 		}
 
@@ -192,7 +201,12 @@ export class CardPainter {
 			return this.#context.measureText(text).width;
 		};
 
-		return layoutCard({ name: card.name, squares, title: formatCardTitle(card) }, { heading: measureIn('bold'), text: measureIn() });
+		return layoutCard({
+			name: card.name,
+			squares,
+			title: formatCardTitle(card),
+			watermarkSize: watermarkLookOf(card).size,
+		}, { heading: measureIn('bold'), text: measureIn() });
 	}
 
 	/**

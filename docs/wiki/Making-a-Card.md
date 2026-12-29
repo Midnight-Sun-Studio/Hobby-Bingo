@@ -115,15 +115,26 @@ A watermark is a picture of your own, such as your club's badge or a favourite g
 1. Choose a picture in **Watermark image**.
 2. Tap **Add watermark**, or **Change watermark** if the card already has one. The page moves to your card, with the picture behind the goals.
 
-![The Watermark image box with a picture chosen. Under it are the Clear image, Change watermark and Remove watermark buttons.](images/watermark-buttons.png)
+![The Watermark image box with a picture chosen. Under it are the Clear image, Change watermark, Adjust watermark and Remove watermark buttons.](images/watermark-buttons.png)
 
 If you have not chosen a picture, a message says "Choose an image first."
+
+**To make it larger or smaller, or fainter or stronger:** tap **Adjust watermark**, which shows when the card has a watermark.
+
+1. Move the **Size** slider to the right to make the picture larger, up to the full width of the grid.
+2. Move the **Transparency** slider to the right to make the picture fainter, or to the left to make it stronger. If you make it stronger than usual, Hobby Bingo puts a thin outline round your goals to keep them readable.
+3. Watch the small copy of your card to see how it looks. It leaves out your photos, crosses and dates, so that nothing covers the watermark. The number beside each slider helps you give two cards the same look. **Use standard look** puts both sliders back where they started.
+4. Tap **Save changes**, or **Cancel** to leave the watermark as it was.
+
+![The Adjust the watermark box, with a small copy of the card, the Size and Transparency sliders, and the Use standard look, Save changes and Cancel buttons.](images/adjust-watermark.png)
+
+Each card has its own size and transparency. They are used in the pictures you download and saved in the files you export. If you change the picture, the new one keeps them. If you remove the watermark, the next one you add starts with the standard look.
 
 To take the picture off the card, tap **Remove watermark**, which shows when the card has a watermark. Hobby Bingo asks you first: tap **Remove watermark** to remove it, or **Keep watermark** to leave it.
 
 These buttons are hidden once a card is locked because its year has ended. See [[Settings|Settings]].
 
-The picture can be a JPEG, PNG or WebP image. If you choose another kind of file, or a picture that is damaged, a message asks you to choose a different one. The whole picture is always shown, without being stretched or cut off, so a square picture fills the most space. Its size and faintness are set by Hobby Bingo and cannot be changed yet.
+The picture can be a JPEG, PNG or WebP image. If you choose another kind of file, or a picture that is damaged, a message asks you to choose a different one. The whole picture is always shown, without being stretched or cut off, so a square picture fills the most space.
 
 ## Make a different card
 
@@ -134,7 +145,7 @@ To start again with a new set of goals, tap the **Make a card** heading to open 
 ## Things to know
 
 - Your watermark picture stays on your device. It is never sent to Midnight Sun Studio or anyone else. A large picture is saved at up to 1,000 pixels on its longest side.
-- A dark picture can be hard to see in the dark theme, and a pale one in the light theme.
+- A dark picture can be hard to see in the dark theme, and a pale one in the light theme. Making it stronger with **Adjust watermark** can help.
 - Your card and its watermark are saved in this browser on this device only. Clearing your browser's data deletes them, so export your card now and then to keep a copy. See [[Backing Up and Sharing Your Card|Backing-Up-and-Sharing-Your-Card]].
 - You can save your card as a picture to share or print, blank or with your progress. See [[Downloading Your Card|Downloading-Your-Card]].
 - To use your own ideas on a new card, make a goal list. See [[Choosing Goal Lists|Choosing-Goal-Lists]]. On a card you already have, turn on **Edit Mode** and write your own goal in any square you have not completed yet. See [[Editing Your Card|Editing-Your-Card]].

@@ -303,3 +303,11 @@ export const CARD_DETAIL_ERRORS = Object.freeze({
 	watermark: WATERMARK_ERRORS,
 	year: { notOffered: 'Choose one of the years in the list.' },
 });
+
+/**
+ * The text beside each slider in the Adjust the watermark dialog, which screen readers also give as the slider's value.
+ * @type {Readonly<{percentage: function(number): string}>}
+ */
+export const WATERMARK_LOOK_TEXT = Object.freeze({
+	percentage: (value) => `${value}%`,
+});

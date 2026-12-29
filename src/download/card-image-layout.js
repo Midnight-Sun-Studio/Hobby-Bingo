@@ -60,8 +60,8 @@ const GOAL_PADDING_SHARE = 24 / squareWidthOf(DEFAULT_GRID_SIZE);
 const NAME_FONT = { maxFontSize: 64, minFontSize: 48 };
 
 /**
- * The directions, as [x, y], of the eight shadows that outline the goal on a crossed-off square. They must match
- * square.css, which a unit test checks.
+ * The directions, as [x, y], of the eight shadows that outline a goal on a crossed-off square or over a solid
+ * watermark. They must match square.css, which a unit test checks.
  * @type {ReadonlyArray<number[]>}
  */
 export const OUTLINE_DIRECTIONS = Object.freeze([[-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0]]);
@@ -75,14 +75,6 @@ export const OUTLINE_WIDTH = 4;
 const TITLE_FONT = { maxFontSize: 120, minFontSize: 72 };
 // A long title shrinks rather than taking more height than two lines at the largest size.
 const TITLE_MAX_HEIGHT = 2 * TITLE_FONT.maxFontSize * LINE_HEIGHT;
-// The space between the watermark and the grid's edges, as a share of the grid, which must match watermark.css.
-const WATERMARK_INSET = 0.1;
-
-/**
- * How solid the watermark is, from 0 to 1. It must match watermark.css, which a unit test checks.
- * @type {number}
- */
-export const WATERMARK_OPACITY = 0.25;
 
 /**
  * A space in the image, in pixels from its top left corner.
@@ -201,10 +193,11 @@ function insetBox({ height, left, top, width }, distance) {
  * @param {{dateText: string|null, goal: string}[]} content.squares - Each square's goal, and its completion date as it
  *     should be read, or null when it is not complete. They are in reading order.
  * @param {string} content.title - The title with its year.
+ * @param {number} content.watermarkSize - The size of the space the watermark is fitted into, as a percentage of the grid.
  * @param {{heading: MeasureText, text: MeasureText}} measure - Measures the title in its bold font, and all other text.
  * @returns {CardLayout} The layout.
  */
-export function layoutCard({ name, squares, title }, measure) {
+export function layoutCard({ name, squares, title, watermarkSize }, measure) {
 	const fittedTitle = fitText(title, { ...TITLE_FONT, height: TITLE_MAX_HEIGHT, width: BOARD_WIDTH }, measure.heading);
 	const fittedName = name ? fitText(name, { ...NAME_FONT, height: NAME_FONT.maxFontSize * LINE_HEIGHT, width: BOARD_WIDTH }, measure.text) : null;
 	const nameTop = MARGIN + textHeight(fittedTitle);
@@ -217,7 +210,7 @@ export function layoutCard({ name, squares, title }, measure) {
 		name: fittedName && placeText(fittedName, MARGIN, nameTop),
 		squares: squares.map((square, index) => layoutSquare(square, squareBox(index, boardTop, size), measure.text)),
 		title: placeText(fittedTitle, MARGIN, MARGIN),
-		watermarkBox: insetBox(boardBox, BOARD_WIDTH * WATERMARK_INSET),
+		watermarkBox: insetBox(boardBox, BOARD_WIDTH * ((100 - watermarkSize) / 200)),
 		width: IMAGE_WIDTH_PX,
 	};
 }

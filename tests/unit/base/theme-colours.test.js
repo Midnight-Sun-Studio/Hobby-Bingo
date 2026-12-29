@@ -13,6 +13,8 @@ import { dirname, join, relative } from 'node:path';
 import { describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+import { needsGoalOutline, WATERMARK_LIMITS, watermarkOpacity } from '../../../src/watermark/watermark-look.js';
+
 // WCAG sets no ratio for a hover change. 1.5:1 between a button's normal and hover colour is this project's own bar
 // for a change that is plain to see at a glance, rather than a faint tint.
 const HOVER_CONTRAST = 1.5;
@@ -45,7 +47,6 @@ const TEXT_PAIRS = [
 	['--colour-error', '--colour-surface'],
 ];
 const THEME_PATH = join(SOURCE_DIR, 'base', 'theme.css');
-const WATERMARK_PATH = join(SOURCE_DIR, 'watermark', 'watermark.css');
 
 describe('theme colours', () => {
 	const palettes = readPalettes();
@@ -68,9 +69,9 @@ describe('theme colours', () => {
 
 		for (const imageColour of ['#000000', '#ffffff']) {
 			for (const background of ['--colour-surface', '--colour-surface-hover']) {
-				test(`goals stay readable over a ${imageColour} watermark on ${background} in the ${themeName} theme`, () => {
+				test(`goals stay readable over the most solid ${imageColour} watermark with no outline on ${background} in the ${themeName} theme`, () => {
 					const palette = palettes[themeName];
-					const watermarked = blend(imageColour, palette[background], readOpacity(WATERMARK_PATH));
+					const watermarked = blend(imageColour, palette[background], watermarkOpacity({ transparency: lowestPlainTransparency() }));
 
 					assertContrast({ ...palette, watermarked }, ['--colour-text', 'watermarked'], TEXT_CONTRAST);
 				});
@@ -84,7 +85,7 @@ describe('theme colours', () => {
 			assertContrast({ ...palette, crossed }, ['--colour-text', 'crossed'], TEXT_CONTRAST);
 		});
 
-		test(`goals on a crossed-off square have an outline they stand out from, whatever is behind them, in the ${themeName} theme`, () => {
+		test(`goals on a crossed-off square or over a more solid watermark have an outline they stand out from, whatever is behind them, in the ${themeName} theme`, () => {
 			const outlineColours = readGoalOutline();
 
 			// All eight directions, so every side of a letter is outlined.
@@ -182,13 +183,29 @@ function listCssFiles(dir) {
 }
 
 /**
- * Reads the colours of the outline round the goal on a crossed-off square. A cross over a light watermark can leave too
- * little contrast for the goal by itself, so the outline is what keeps it readable there.
+ * Finds the lowest transparency a watermark can have without the goals over it being outlined.
+ * @returns {number} The transparency, as a percentage.
+ */
+function lowestPlainTransparency() {
+	const { max, min } = WATERMARK_LIMITS.transparency;
+	let transparency = max;
+
+	while (transparency > min && !needsGoalOutline({ transparency: transparency - 1 })) {
+		transparency -= 1;
+	}
+
+	return transparency;
+}
+
+/**
+ * Reads the colours of the outline round the goal on a crossed-off square, which goals over a more solid watermark share.
+ * A cross over a light watermark can leave too little contrast for the goal by itself, so the outline is what keeps it
+ * readable there.
  * @returns {string[]} The variable name of each shadow that makes up the outline.
  */
 function readGoalOutline() {
 	const css = stripComments(readFileSync(SQUARE_PATH, 'utf8'));
-	const [, shadows] = css.match(/\[data-mark='cross'\] \.card-square-goal\s*\{[^}]*\btext-shadow:([^;]*);/) ?? [];
+	const [, shadows] = css.match(/\[data-watermark='solid'\] \.card-square-goal,\s*\.square-button\[data-mark='cross'\] \.card-square-goal\s*\{[^}]*\btext-shadow:([^;]*);/) ?? [];
 
 	assert.ok(shadows, 'the goal on a crossed-off square has no outline');
 
@@ -197,7 +214,7 @@ function readGoalOutline() {
 
 /**
  * Reads the first opacity a style sheet sets.
- * @param {string} path - The style sheet, which draws one see-through thing: the watermark or the cross.
+ * @param {string} path - The style sheet, which draws one see-through thing.
  * @returns {number} The opacity, from 0 to 1.
  */
 function readOpacity(path) {

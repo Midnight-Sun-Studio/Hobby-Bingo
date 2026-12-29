@@ -100,6 +100,28 @@
 	cursor: not-allowed;
 }
 
+/* Sliders one under another, each beside its label, or under it when there is no room. */
+.form-sliders {
+	display: flex;
+	flex-direction: column;
+}
+
+.form-slider {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0 0.75rem;
+}
+
+.form-slider input {
+	flex: 1 1 10rem;
+	max-width: 14rem;
+	min-height: 2.75rem;
+	margin: 0;
+	accent-color: var(--colour-accent);
+}
+
 .form-hint {
 	color: var(--colour-text-muted);
 	font-size: 0.875rem;

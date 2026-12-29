@@ -10,7 +10,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { CARD_FORMAT_VERSION, createCard, isValidCard, latestCard, listPhotoIds, stampChangedDetails, stampChangedSquares, withCompletedSquare, withDetails, withoutMarks, withWatermark } from '../../../src/card/card-format.js';
+import { CARD_FORMAT_VERSION, createCard, isValidCard, latestCard, listPhotoIds, stampChangedDetails, stampChangedSquares, withCompletedSquare, withDetails, withoutMarks, withWatermark, withWatermarkLook } from '../../../src/card/card-format.js';
 
 const EARLIER = '2027-01-02T10:00:00.000Z';
 const NOW = new Date('2027-03-04T05:06:07.000Z');
@@ -211,13 +211,13 @@ describe('listPhotoIds', () => {
 });
 
 describe('stampChangedDetails', () => {
-	const saved = validCard({ detailsUpdatedAt: EARLIER, name: 'Pile of shame', title: 'My Models', watermarkPhotoId: 'w1', year: 2027 });
+	const saved = validCard({ detailsUpdatedAt: EARLIER, name: 'Pile of shame', title: 'My Models', watermarkPhotoId: 'w1', watermarkSize: 80, watermarkTransparency: 75, year: 2027 });
 
 	test('stampChangedDetails stamps a card that has not been saved before', () => {
 		assert.equal(stampChangedDetails(validCard({ title: 'My Models' }), null, NOW).detailsUpdatedAt, NOW.toISOString());
 	});
 
-	for (const [field, value] of Object.entries({ name: 'Tanks', title: 'Tanks', watermarkPhotoId: 'w2', year: 2028 })) {
+	for (const [field, value] of Object.entries({ name: 'Tanks', title: 'Tanks', watermarkPhotoId: 'w2', watermarkSize: 50, watermarkTransparency: 90, year: 2028 })) {
 		test(`stampChangedDetails stamps a card whose ${field} changed`, () => {
 			assert.equal(stampChangedDetails({ ...saved, [field]: value }, saved, NOW).detailsUpdatedAt, NOW.toISOString());
 		});
@@ -359,6 +359,18 @@ describe('withWatermark', () => {
 		assert.equal(withWatermark(validCard({ watermarkPhotoId: 'w1' }), null).watermarkPhotoId, null);
 	});
 
+	test('withWatermark keeps the size and transparency when the image is replaced', () => {
+		const card = validCard({ watermarkPhotoId: 'w1', watermarkSize: 50, watermarkTransparency: 90 });
+
+		assert.deepEqual(withWatermark(card, 'w2'), { ...card, watermarkPhotoId: 'w2' });
+	});
+
+	test('withWatermark with null also takes off the size and transparency, so the next watermark starts with the standard look', () => {
+		const card = validCard({ watermarkPhotoId: 'w1', watermarkSize: 50, watermarkTransparency: 90 });
+
+		assert.deepEqual(withWatermark(card, null), validCard({ watermarkPhotoId: null }));
+	});
+
 	test('withWatermark leaves the squares and other details as they were', () => {
 		const card = validCard({ squares: [{ goal: 'Terrain Piece', id: 's1', photoId: 'p1', updatedAt: EARLIER }], title: 'My Models' });
 
@@ -371,6 +383,28 @@ describe('withWatermark', () => {
 		withWatermark(card, null);
 
 		assert.equal(card.watermarkPhotoId, 'w1');
+	});
+});
+
+describe('withWatermarkLook', () => {
+	test('withWatermarkLook changes the size and transparency, and leaves the rest of the card as it was', () => {
+		const card = validCard({ squares: [{ goal: 'Terrain Piece', id: 's1' }], title: 'My Models', watermarkPhotoId: 'w1' });
+
+		assert.deepEqual(withWatermarkLook(card, { size: 50, transparency: 90 }), { ...card, watermarkSize: 50, watermarkTransparency: 90 });
+	});
+
+	test('withWatermarkLook gives no look to a card with no watermark, so the next one starts with the standard look', () => {
+		const card = validCard({ watermarkPhotoId: null });
+
+		assert.deepEqual(withWatermarkLook(card, { size: 50, transparency: 90 }), card);
+	});
+
+	test('withWatermarkLook leaves the card it was given unchanged', () => {
+		const card = validCard({ watermarkPhotoId: 'w1', watermarkSize: 60 });
+
+		withWatermarkLook(card, { size: 50, transparency: 90 });
+
+		assert.equal(card.watermarkSize, 60);
 	});
 });
 

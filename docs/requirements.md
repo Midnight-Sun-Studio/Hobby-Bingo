@@ -87,7 +87,7 @@ IDs are for reference in discussion and testing. New requirements take the next 
 | FR-15 | When generating a card, the user can optionally provide an image, shown as a centred watermark on the card. | v1 |
 | FR-21 | The watermark sits in the background, in the app and in downloaded images. Completion photos cover it. | v1 |
 | FR-22 | The watermark has a fixed size and transparency, chosen by eye during development. | v1 |
-| FR-23 | The user can adjust the watermark's size and transparency. | v2 |
+| FR-23 | The user can adjust the size and transparency of each card's watermark. A watermark that has not been adjusted has the look in FR-22. Goals stay readable over a watermark that is made more solid. | v2 |
 | FR-24 | The user can add, change or remove the watermark after the card is generated. | v1 |
 
 ### Hobby goals

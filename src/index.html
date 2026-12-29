@@ -189,8 +189,9 @@
 						<p class="form-error" id="card-watermark-error" hidden></p>
 						<div class="watermark-controls">
 							<button class="button-secondary watermark-clear" type="button" hidden>Clear image</button>
-							<!-- These two change the card on show, so they stay hidden until there is one. -->
+							<!-- These three change the card on show, so they stay hidden until there is one. -->
 							<button class="button-secondary watermark-apply" type="button" hidden></button>
+							<button class="button-secondary watermark-adjust" type="button" hidden>Adjust watermark</button>
 							<button class="button-secondary watermark-remove" type="button" hidden>Remove watermark</button>
 						</div>
 					</div>
@@ -393,10 +394,10 @@
 						<!-- Hidden from screen readers because the line under the sliders gives the date. -->
 						<span class="square-date-banner photo-crop-banner" aria-hidden="true"></span>
 					</div>
-					<div class="photo-crop-sliders">
-						<label class="photo-crop-slider">Zoom <input class="photo-crop-zoom" type="range" step="5"></label>
-						<label class="photo-crop-slider">Left and right <input class="photo-crop-x" type="range" min="0" max="100"></label>
-						<label class="photo-crop-slider">Up and down <input class="photo-crop-y" type="range" min="0" max="100"></label>
+					<div class="form-sliders">
+						<label class="form-slider">Zoom <input class="photo-crop-zoom" type="range" step="5"></label>
+						<label class="form-slider">Left and right <input class="photo-crop-x" type="range" min="0" max="100"></label>
+						<label class="form-slider">Up and down <input class="photo-crop-y" type="range" min="0" max="100"></label>
 					</div>
 					<p class="square-crop-date"></p>
 					<div class="app-dialog-buttons">
@@ -515,6 +516,24 @@
 				<div class="app-dialog-buttons">
 					<button class="button-secondary" value="keep">Keep watermark</button>
 					<button class="button-primary" value="remove">Remove watermark</button>
+				</div>
+			</form>
+		</dialog>
+		<dialog class="app-dialog watermark-look-dialog" aria-labelledby="watermark-look-heading">
+			<form class="app-dialog-content watermark-look-form">
+				<h2 class="section-heading" id="watermark-look-heading">Adjust the watermark</h2>
+				<!-- Holds a copy of the card to look at. inert keeps its squares away from keyboards and screen readers. -->
+				<div class="watermark-look-preview" inert></div>
+				<div class="form-sliders">
+					<!-- The values are hidden from screen readers because aria-valuetext gives them with each slider. -->
+					<label class="form-slider">Size <input name="size" type="range"><span class="watermark-look-value" aria-hidden="true"></span></label>
+					<label class="form-slider">Transparency <input name="transparency" type="range"><span class="watermark-look-value" aria-hidden="true"></span></label>
+				</div>
+				<button class="button-secondary watermark-look-standard" type="button">Use standard look</button>
+				<p class="form-error watermark-look-save-error" role="alert" hidden></p>
+				<div class="app-dialog-buttons">
+					<button class="button-primary" type="submit">Save changes</button>
+					<button class="button-secondary watermark-look-cancel" type="button">Cancel</button>
 				</div>
 			</form>
 		</dialog>

@@ -17,7 +17,7 @@ import { hasId, isPlainObject, isReadableVersion } from '../shared/record-checks
 export const CARD_FORMAT_VERSION = 1;
 
 // The fields that detailsUpdatedAt covers. Each square has a change time of its own.
-const DETAIL_FIELDS = ['name', 'title', 'watermarkPhotoId', 'year'];
+const DETAIL_FIELDS = ['name', 'title', 'watermarkPhotoId', 'watermarkSize', 'watermarkTransparency', 'year'];
 
 /**
  * One square of a card. Later features add their own fields; fields this version does not know are kept when the
@@ -45,6 +45,9 @@ const DETAIL_FIELDS = ['name', 'title', 'watermarkPhotoId', 'year'];
  * @property {string} [title] - The card's title.
  * @property {number} [year] - The calendar year the card is for.
  * @property {string|null} [watermarkPhotoId] - The ID of the watermark image's photo record, if there is one.
+ * @property {number} [watermarkSize] - The watermark's size, as a percentage of the grid. Left out until it is adjusted.
+ * @property {number} [watermarkTransparency] - How see-through the watermark is, as a percentage. Left out until it is
+ *     adjusted. watermarkLookOf in watermark-look.js gives the standard value in place of either.
  */
 
 /**
@@ -213,11 +216,33 @@ export function withoutMarks(card) {
 }
 
 /**
- * Gives a copy of a card with a different watermark (FR-24). Its squares and other details stay as they are.
+ * Gives a copy of a card with a different watermark (FR-24). Its squares and other details stay as they are. A new image
+ * keeps the size and transparency the last one had, and taking the watermark off clears them.
  * @param {Card} card - The card.
  * @param {string|null} photoId - The ID of the new watermark image's photo record, or null for no watermark.
  * @returns {Card} The changed card. The card passed in is left unchanged.
  */
 export function withWatermark(card, photoId) {
-	return { ...card, watermarkPhotoId: photoId };
+	if (photoId) {
+		return { ...card, watermarkPhotoId: photoId };
+	}
+
+	const { watermarkSize: _size, watermarkTransparency: _transparency, ...plainCard } = card;
+
+	return { ...plainCard, watermarkPhotoId: null };
+}
+
+/**
+ * Gives a copy of a card whose watermark has a different size and transparency (FR-23). The rest stays as it is. A card with no
+ * watermark, such as one whose watermark was removed in another tab, is given no look, so its next one starts standard.
+ * @param {Card} card - The card.
+ * @param {import('../watermark/watermark-look.js').WatermarkLook} look - The new size and transparency.
+ * @returns {Card} The changed card. The card passed in is left unchanged.
+ */
+export function withWatermarkLook(card, { size, transparency }) {
+	if (!card.watermarkPhotoId) {
+		return { ...card };
+	}
+
+	return { ...card, watermarkSize: size, watermarkTransparency: transparency };
 }

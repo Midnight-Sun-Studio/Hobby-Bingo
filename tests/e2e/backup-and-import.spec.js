@@ -144,6 +144,25 @@ test.describe('importing a card', () => {
 		await otherDevice.context().close();
 	});
 
+	test('an imported card keeps the size and transparency of its watermark', async ({ browser, page }) => {
+		await makeFirstCard(page);
+		await applyWatermark(page, 'Add watermark', await stripedImage(page));
+		await press(page.getByRole('button', { name: 'Adjust watermark' }));
+		await page.getByRole('slider', { name: 'Size' }).press('End');
+		await page.getByRole('slider', { name: 'Transparency' }).press('Home');
+		await press(page.getByRole('button', { name: 'Save changes' }));
+		await expect(page.getByRole('dialog')).toBeHidden();
+		const { file } = await exportCard(page);
+		const otherDevice = await openOtherDevice(browser);
+
+		await importCard(otherDevice, file);
+
+		await expect(otherDevice.locator('.card-watermark')).toBeVisible();
+		await expect(otherDevice.locator('.card-watermark')).toHaveCSS('opacity', '0.5');
+		expect(await otherDevice.locator('.card-watermark').evaluate((el) => el.offsetWidth / el.parentElement.offsetWidth)).toBeCloseTo(1, 1);
+		await otherDevice.context().close();
+	});
+
 	test('an imported card is still there after the page is reloaded', async ({ browser, page }) => {
 		await makeFirstCard(page);
 		await crossOff(page, 1);
