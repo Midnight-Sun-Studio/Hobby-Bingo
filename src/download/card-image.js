@@ -10,6 +10,7 @@
 import { listPhotoIds } from '../card/card-format.js';
 import { openPhoto } from '../card/card-saver.js';
 import { openImage } from '../photo/photo-image.js';
+import { readColour } from '../shared/theme-colour.js';
 import { CardPainter } from './card-painter.js';
 
 // The theme's colours the image uses, which theme.css defines, by the names CardPainter knows them by.
@@ -92,26 +93,6 @@ async function openPictures(photoIds) {
 	const entries = await Promise.all(photoIds.map(async (photoId) => [photoId, await openPicture(photoId)]));
 
 	return new Map(entries.filter(([, picture]) => picture));
-}
-
-/**
- * Reads one of the theme's colours as the page is showing it now. A canvas does not understand CSS variables or
- * light-dark(), so the browser works the colour out on an element.
- * @param {string} variable - The colour's CSS variable.
- * @returns {string} The colour, in a form a canvas understands.
- */
-function readColour(variable) {
-	// A new element each time, because changing the colour of one already on the page can start a transition, and the
-	// colour read would then be the old one.
-	const probeEl = document.createElement('span');
-
-	probeEl.style.color = `var(${variable})`;
-	document.body.append(probeEl);
-
-	const { color } = getComputedStyle(probeEl);
-
-	probeEl.remove();
-	return color;
 }
 
 /**

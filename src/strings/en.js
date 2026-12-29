@@ -12,6 +12,21 @@ import { LIST_MAX_GOALS, LIST_NAME_MAX_LENGTH } from '../goal-list/goal-list-for
 import { GOAL_MAX_LENGTH } from '../square/square-fields.js';
 
 /**
+ * The message that celebrates a bingo, and the names of the lines in it. lines is given the names to join, and diagonals
+ * is given how many diagonals were completed at once.
+ * @type {Readonly<{column: function(number): string, diagonals: function(number): string, fullCard: string,
+ *     lines: function(string[]): string, row: function(number): string}>}
+ */
+export const BINGO_TEXT = Object.freeze({
+	column: (number) => `column ${number}`,
+	diagonals: (count) => (count === 1 ? 'a diagonal' : 'both diagonals'),
+	fullCard: 'Full card! You have completed every square.',
+	// British English, because American English adds a comma before "and".
+	lines: (names) => `Bingo! You have completed ${new Intl.ListFormat('en-GB').format(names)}.`,
+	row: (number) => `row ${number}`,
+});
+
+/**
  * The messages shown as a card file is exported or imported.
  * replaceQuestion asks before an imported card replaces the saved copy of the same card.
  * @type {Readonly<{exported: function(string): string, imported: string, replaceQuestion: function(string): string}>}

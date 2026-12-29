@@ -8,6 +8,7 @@
  */
 
 import { startCardImport } from './backup/card-import.js';
+import { startCelebrations } from './bingo/celebration.js';
 import { cardToOpen } from './card/card-collection.js';
 import { CardList } from './card/card-list.js';
 import { startCardMaker } from './card/card-maker.js';
@@ -65,6 +66,7 @@ function startApp() {
 		itemTemplateEl: document.querySelector('.card-list-item-template'),
 		sectionEl: document.querySelector('.card-list'),
 	}, sections);
+	const celebrations = startCelebrations(document.querySelector('.celebration'));
 	const cardPanel = new CardPanel({
 		backupEl,
 		cardEl: document.querySelector('.bingo-card'),
@@ -78,7 +80,9 @@ function startApp() {
 		watermarkFieldEl: document.querySelector('.watermark-field'),
 		watermarkLookDialogEl: document.querySelector('.watermark-look-dialog'),
 	}, {
+		onBingo: celebrations.celebrate,
 		onCardSaved: (card) => cardList.update(card),
+		onCardSwitched: celebrations.end,
 		onNewCard: () => sections.collapse('maker'),
 	});
 

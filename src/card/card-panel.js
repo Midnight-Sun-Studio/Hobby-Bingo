@@ -8,6 +8,7 @@
  */
 
 import { startCardExport } from '../backup/card-export.js';
+import { findNewBingos } from '../bingo/bingo-lines.js';
 import { startDownloadControls } from '../download/download-controls.js';
 import { isCardLocked } from '../settings/year-end-lock.js';
 import { SquareDialog } from '../square/square-dialog.js';
@@ -31,7 +32,9 @@ export class CardPanel {
 	#gridEl;
 	#hintEl;
 	#isEditMode = false;
+	#onBingo;
 	#onCardSaved;
+	#onCardSwitched;
 	#onNewCard;
 	#resetDownloads;
 	#resetExport;
@@ -54,20 +57,26 @@ export class CardPanel {
 	 * @param {HTMLElement} elements.watermarkFieldEl - The form field that holds the watermark's box and buttons.
 	 * @param {HTMLDialogElement} elements.watermarkLookDialogEl - The dialog that adjusts the watermark's size and transparency.
 	 * @param {object} listeners - What to tell about the card.
+	 * @param {function(import('../bingo/bingo-lines.js').Bingo): void} listeners.onBingo - Called when a change completes a
+	 *     row, column or diagonal of the card on show, once the change is showing.
 	 * @param {function(import('./card-format.js').Card): void} listeners.onCardSaved - Called with a card each time it is
 	 *     shown, or a change to it is saved.
+	 * @param {function(): void} listeners.onCardSwitched - Called when another card takes the place of the one on show, or
+	 *     the last card has been deleted.
 	 * @param {function(): void} listeners.onNewCard - Called each time a card has been made or imported, as it is shown.
 	 */
 	constructor({
 		backupEl, cardEl, detailsDialogEl, downloadsEl, editEl, editModeEl, squareDialogEl, squareTemplateEl, watermarkDialogEl, watermarkFieldEl,
 		watermarkLookDialogEl,
-	}, { onCardSaved, onNewCard }) {
+	}, { onBingo, onCardSaved, onCardSwitched, onNewCard }) {
 		this.#cardEl = cardEl;
 		this.#editEl = editEl;
 		this.#editModeEl = editModeEl;
 		this.#gridEl = cardEl.querySelector('.bingo-card-grid');
 		this.#hintEl = cardEl.querySelector('.bingo-card-hint');
+		this.#onBingo = onBingo;
 		this.#onCardSaved = onCardSaved;
+		this.#onCardSwitched = onCardSwitched;
 		this.#onNewCard = onNewCard;
 		this.#resetDownloads = startDownloadControls(downloadsEl, () => this.#card);
 		this.#resetExport = startCardExport(backupEl, () => this.#card);
@@ -108,6 +117,7 @@ export class CardPanel {
 	 */
 	clear() {
 		this.#card = null;
+		this.#onCardSwitched();
 		this.#cardEl.hidden = true;
 		this.#editEl.hidden = true;
 		this.#editModeEl.hidden = true;
@@ -150,6 +160,7 @@ export class CardPanel {
 	 */
 	async show(card) {
 		this.#card = card;
+		this.#onCardSwitched();
 		showCard(this.#cardEl, card, this.#squareTemplateEl);
 		this.#watermark.setWatermark(null);
 		this.#watermark.setLook(watermarkLookOf(card));
@@ -203,7 +214,12 @@ export class CardPanel {
 			return 'locked';
 		}
 
-		const { card, errorCode } = await saveCardChange(this.#card.id, changeCard, photo);
+		let savedCard;
+		// A bingo is worked out from the copy in storage, so one completed in another tab is not celebrated again here.
+		const { card, errorCode } = await saveCardChange(this.#card.id, (storedCard) => {
+			savedCard = storedCard;
+			return changeCard(storedCard);
+		}, photo);
 
 		if (errorCode) {
 			return errorCode;
@@ -231,6 +247,13 @@ export class CardPanel {
 
 			return isShown ? null : this.#showSquare(square, index);
 		}));
+
+		const bingo = findNewBingos(savedCard, card);
+
+		// Another card may have been shown while the photos loaded.
+		if (bingo.lines.length > 0 && card.id === this.#card?.id) {
+			this.#onBingo(bingo);
+		}
 
 		return null;
 	}

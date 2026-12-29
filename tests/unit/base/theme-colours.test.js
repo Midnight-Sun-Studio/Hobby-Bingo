@@ -13,8 +13,13 @@ import { dirname, join, relative } from 'node:path';
 import { describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+import { listLines } from '../../../src/bingo/bingo-lines.js';
+import { GRID_SIZES } from '../../../src/card/grid-size.js';
+
 import { needsGoalOutline, WATERMARK_LIMITS, watermarkOpacity } from '../../../src/watermark/watermark-look.js';
 
+// The colour of each line of the largest card. Smaller cards use the first of these.
+const FIREWORK_COLOURS = listLines(Math.max(...GRID_SIZES)).map(({ kind, number }) => `--colour-firework-${kind}-${number}`);
 // WCAG sets no ratio for a hover change. 1.5:1 between a button's normal and hover colour is this project's own bar
 // for a change that is plain to see at a glance, rather than a faint tint.
 const HOVER_CONTRAST = 1.5;
@@ -25,6 +30,8 @@ const NON_TEXT_PAIRS = [
 	['--colour-focus', '--colour-background'],
 	['--colour-focus', '--colour-surface'],
 	['--colour-control-border', '--colour-surface'],
+	// Fireworks fly over both the page and the card.
+	...FIREWORK_COLOURS.flatMap((name) => [[name, '--colour-background'], [name, '--colour-surface']]),
 ];
 const RAW_COLOUR_KEYWORD_PATTERN = /:\s*(?:black|white|red|green|blue|gray|grey|yellow|orange|purple)\s*[;!]/i;
 // A hex colour, or a colour function such as rgb() or hsl(). Named colours are caught by the separate keyword check.
@@ -57,6 +64,10 @@ describe('theme colours', () => {
 	});
 
 	for (const themeName of ['light', 'dark']) {
+		test(`every firework colour is different in the ${themeName} theme`, () => {
+			assert.equal(new Set(FIREWORK_COLOURS.map((name) => palettes[themeName][name])).size, FIREWORK_COLOURS.length);
+		});
+
 		for (const [foreground, background] of TEXT_PAIRS) {
 			test(`${foreground} on ${background} meets AA text contrast in the ${themeName} theme`, () => {
 				assertContrast(palettes[themeName], [foreground, background], TEXT_CONTRAST);
@@ -233,7 +244,7 @@ function readPalettes() {
 	const css = stripComments(readFileSync(THEME_PATH, 'utf8'));
 	const palettes = { dark: {}, light: {} };
 
-	for (const [, name, light, dark] of css.matchAll(/(--colour-[a-z-]+)\s*:\s*light-dark\(\s*(#[0-9a-f]{6})\s*,\s*(#[0-9a-f]{6})\s*\)/gi)) {
+	for (const [, name, light, dark] of css.matchAll(/(--colour-[a-z0-9-]+)\s*:\s*light-dark\(\s*(#[0-9a-f]{6})\s*,\s*(#[0-9a-f]{6})\s*\)/gi)) {
 		palettes.light[name] = light;
 		palettes.dark[name] = dark;
 	}

@@ -1,6 +1,6 @@
 # Hobby Bingo requirements
 
-Midnight Sun Studio · Last updated 28 December 2026
+Midnight Sun Studio · Last updated 29 December 2026
 
 This file is the master copy of the requirements. Change it through pull requests.
 
@@ -152,8 +152,8 @@ Each goal in a custom list fills 0 to 5 squares on a 5×5 card, scaled for large
 | FR-32 | A photo square's completion date is the photo's own date when it has one, otherwise the upload date. A crossed-off square's date is the day it was crossed off. | v1 |
 | FR-33 | The user can edit a square's completion date. | v2 |
 | FR-34 | The user can undo a completed square, replace its photo, or move the photo to a better-suited square. | v2 |
-| FR-35 | The app detects and celebrates a bingo. | v2 |
-| FR-49 | Squares completed after the card's year has ended do not trigger bingo celebrations. | v2 |
+| FR-35 | The app detects and celebrates a bingo: a completed row, column or diagonal, or a full card. A firework display has a different colour for every row, column and diagonal, and a full card uses the colours of all its lines. A message at the top of the screen says what was completed. People whose device asks for reduced motion see the message without the fireworks. | v2 |
+| FR-49 | Squares completed after the card's year has ended do not trigger bingo celebrations, and do not count towards a line or a full card. The square's completion date decides this (see FR-32). | v2 |
 
 ### Downloads
 

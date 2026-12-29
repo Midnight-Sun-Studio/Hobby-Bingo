@@ -45,6 +45,23 @@ The date is shown before you tap **Use photo**, so there are no surprises.
 
 To change how dates are written, such as day first or month first, see [[Settings|Settings]].
 
+## Get a bingo
+
+Complete every square in a row, a column or a diagonal and you have a bingo. Hobby Bingo celebrates with fireworks over your card, and a message at the top of the screen says which line you completed.
+
+![A card with its middle row crossed off. Purple fireworks burst over the card, and a message at the top says: Bingo! You have completed row 3.](images/bingo-fireworks.png)
+
+Every row, column and diagonal has fireworks in a colour of its own, so row 1 looks different from row 2. If one square completes more than one line, you see the colours of each.
+
+Complete every square and you have a full card. It gets a longer display, in the colours of all the card's rows, columns and diagonals.
+
+The fireworks end by themselves after a few seconds, and you can carry on using your card while they play. To end them sooner, tap **Close** on the message, or press **Esc** on a keyboard.
+
+- **Prefer less movement?** If your device is set to reduce motion or turn off animations, you see the message without the fireworks.
+- **Finished late?** Squares dated after the card's year do not count towards a bingo, even if you chose **Keep it editable** in [[Settings|Settings]]. A photo taken before the year ended still counts, because the square gets the photo's date.
+- **Lots of colours to collect.** A 5 by 5 card has 12, a 7 by 7 card has 16 and a 9 by 9 card has 20. They are a little darker in light mode and brighter in dark mode, so they stand out in both.
+- **Each line is celebrated once**, when you complete it. If you undo a square and complete it again, the line is celebrated again.
+
 ## Look at a completed square
 
 Tap a completed square to see its goal, its date and a larger view of its photo. Tap **Close** to go back to your card.
