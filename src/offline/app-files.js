@@ -119,6 +119,7 @@ export const APP_FILES = Object.freeze([
 	'shell/shell.css',
 	'square/long-words.js',
 	'square/square-changes.js',
+	'square/square-date.js',
 	'square/square-dialog.js',
 	'square/square-edits.js',
 	'square/square-fields.js',

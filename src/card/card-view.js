@@ -9,8 +9,8 @@
 
 import { placePhoto, setImagePhoto } from '../photo/photo-image.js';
 import { displayDate } from '../settings/date-display.js';
-import { splitAtYear } from '../settings/date-format.js';
 import { hasLongWord } from '../square/long-words.js';
+import { showSquareDate } from '../square/square-date.js';
 import { SQUARE_TEXT } from '../strings/en.js';
 import { formatCardTitle } from './card-details.js';
 import { gridSizeOf } from './grid-size.js';
@@ -53,34 +53,15 @@ export function copyUnmarkedBoard(boardEl) {
 }
 
 /**
- * Writes a completion date into a square's date banner, in the date format chosen in the settings, so that it only
- * wraps between its year and the rest.
+ * Writes a completion date into a square's date banner, in the date format chosen in the settings.
  * @param {HTMLElement} bannerEl - The square's date banner.
  * @param {string} completedOn - The completion date, as YYYY-MM-DD.
  */
 function showBannerDate(bannerEl, completedOn) {
 	const dateEl = bannerEl.querySelector('.square-date');
-	const parts = splitAtYear(displayDate(completedOn));
 
 	dateEl.dateTime = completedOn;
-
-	// A date in words is left to wrap between its words like any other text.
-	if (parts.length === 1) {
-		dateEl.textContent = parts[0];
-		return;
-	}
-
-	const partEls = parts.map((part) => {
-		const partEl = document.createElement('span');
-
-		partEl.className = 'square-date-part';
-		partEl.textContent = part;
-
-		return partEl;
-	});
-
-	// Each part stays on one line, and <wbr> lets a narrow square wrap the date between them.
-	dateEl.replaceChildren(...partEls.flatMap((partEl, index) => (index === 0 ? [partEl] : [document.createElement('wbr'), partEl])));
+	showSquareDate(dateEl, displayDate(completedOn));
 }
 
 /**
