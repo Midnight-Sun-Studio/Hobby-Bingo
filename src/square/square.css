@@ -16,18 +16,22 @@
 
 /*
  * The date's text on a larger grid, for the card's squares and the enlarged one a photo is cropped in. card-view.js and
- * photo-cropper.js set data-grid-size. Tablets and desktops have room for the usual size.
+ * photo-cropper.js set data-grid-size. On phones a date on one line would be too small to read in these squares, so its
+ * smallest size is its usual one (1em) and it wraps instead. Tablets and desktops have room for the usual size.
  */
 [data-grid-size='7'] {
+	--square-date-min-font-size: 1em;
 	--square-date-font-size: 0.625rem;
 }
 
 [data-grid-size='9'] {
+	--square-date-min-font-size: 1em;
 	--square-date-font-size: 0.5625rem;
 }
 
 @media (min-width: 48rem) {
 	[data-grid-size] {
+		--square-date-min-font-size: 0rem;
 		--square-date-font-size: 0.75rem;
 	}
 }
@@ -152,7 +156,9 @@
 	display: none;
 }
 
+/* The container lets the date inside be sized from the banner's width. */
 .square-date-banner {
+	container-type: inline-size;
 	position: relative;
 	z-index: 1;
 	grid-row: 2;
@@ -168,7 +174,25 @@
 	display: none;
 }
 
-/* A date in numbers wraps only between its parts (see splitAtYear in date-format.js), never as 2027-03- over 04. */
+/*
+ * Shrinks a date that is too wide for its square, so that it stays on one line (FR-14). The banner keeps its own text
+ * size, so every banner is the same height. --square-date-width is the room left for the date, in ems: the widest date
+ * in English in a wide font, and a little over. A date in words can be longer in a few languages, and wraps there.
+ * Digits are all made as wide as each other, because in some fonts, such as the iPhone's, a 1 is narrower than a 0, so
+ * some dates would fit and others not.
+ */
+.square-date {
+	--square-date-width: 7.4;
+
+	font-size: max(var(--square-date-min-font-size, 0rem), min(1em, 100cqi / var(--square-date-width)));
+	font-variant-numeric: tabular-nums;
+}
+
+.square-date[data-numeric] {
+	--square-date-width: 6.7;
+}
+
+/* A date in numbers wraps only between its parts (see square-date.js), never as 2027-03- over 04. */
 .square-date-part {
 	white-space: nowrap;
 }

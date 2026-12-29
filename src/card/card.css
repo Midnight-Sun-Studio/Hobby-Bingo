@@ -1,7 +1,7 @@
 /*
  * Hobby Bingo card: the Make a card form and the 5x5, 7x7 or 9x9 grid of goals.
  * Phone layout first. The grid always fits the screen width, and its text shrinks on phones, but on a 5x5 card never
- * below 0.75rem, or 0.625rem for a goal with a long word.
+ * below 0.75rem, or 0.625rem for a goal with a long word. A completion date shrinks further (see square.css).
  */
 
 .section-heading {

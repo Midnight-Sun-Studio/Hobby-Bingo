@@ -7,6 +7,7 @@
  * This file is part of Hobby Bingo.
  */
 
+import { showSquareDate } from '../square/square-date.js';
 import { cropArea, dragShare, fitWithin, MAX_PHOTO_SIZE_PX, MAX_ZOOM, minZoom, moveCrop, START_CROP } from './crop.js';
 import { drawArea, encodeArea, placePhoto } from './photo-image.js';
 
@@ -20,9 +21,9 @@ const PREVIEW_SIZE_PX = 600;
  * cropped by keyboard, by screen reader, or by anyone who finds dragging hard.
  */
 export class PhotoCropper {
-	#bannerEl;
 	#canvasEl;
 	#crop = START_CROP;
+	#dateEl;
 	#frameEl;
 	#image = null;
 	#sliderEls;
@@ -32,8 +33,8 @@ export class PhotoCropper {
 	 * @param {HTMLElement} cropEl - The element holding the preview and the three sliders.
 	 */
 	constructor(cropEl) {
-		this.#bannerEl = cropEl.querySelector('.photo-crop-banner');
 		this.#canvasEl = cropEl.querySelector('.photo-crop-preview');
+		this.#dateEl = cropEl.querySelector('.photo-crop-banner .square-date');
 		this.#frameEl = cropEl.querySelector('.photo-crop-frame');
 		this.#sliderEls = {
 			x: cropEl.querySelector('.photo-crop-x'),
@@ -74,7 +75,7 @@ export class PhotoCropper {
 		this.#image = image;
 		// Rounded down to a whole step, so the slider's lowest stop always shows the whole photo. The crop maths stops there.
 		zoomEl.min = String(Math.floor(minZoom(image.size) * PERCENT / step) * step);
-		this.#bannerEl.textContent = dateText;
+		showSquareDate(this.#dateEl, dateText);
 		// The preview is an enlarged square, so its banner is enlarged to match and covers as much of the photo.
 		this.#frameEl.dataset.gridSize = String(gridSize);
 		this.#frameEl.style.setProperty('--photo-crop-scale', String(this.#frameEl.clientWidth / width));

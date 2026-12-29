@@ -120,7 +120,7 @@ test.describe('date format', () => {
 		});
 	}
 
-	test('a date in the browser\'s own style can still wrap between its words, so it fits the square', async ({ page }) => {
+	test('a date in the browser\'s own style fits inside its square', async ({ page }) => {
 		const isOverflowing = await dateBanner(page, 3).evaluate((bannerEl) => bannerEl.scrollWidth > bannerEl.clientWidth);
 
 		expect(isOverflowing).toBe(false);
