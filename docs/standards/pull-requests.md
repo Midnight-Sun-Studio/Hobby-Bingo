@@ -65,6 +65,43 @@ approves each commit message and the pull request text before anything is
 committed, pushed or opened. Once the pull request is open, set the Status of
 the Feature issue and its sub-issues to **In review**.
 
+## Bug Workflow
+
+Follow these steps, in order, whenever work starts on a Bug issue.
+
+1. **Assign:** assign the Bug issue, and any sub-issues, to the contributor
+   picking up the work.
+2. **Set the status:** set the Status of the Bug issue and any sub-issues to
+   **In progress**, as for a feature.
+3. **Create the branch:** create `bug/{issue}-{short-name}` from `main`, push
+   it while it is still empty, and link it to the Bug issue. Then pull it to
+   the local clone and work there.
+4. **Reproduce the bug:** find the cause, then write a test that fails because
+   of the bug, and confirm that it fails before changing the code. Some bugs
+   cannot be fully shown by an automated test, such as one that only appears
+   on a real phone. For those, test as much of the cause or the new behaviour
+   as you can, and record in the pull request's Testing section what the tests
+   cannot show. If you cannot reproduce the bug or find its cause, tell the
+   maintainer what you tried before attempting a fix.
+5. **Fix the bug:** make the smallest change that fixes the cause and makes
+   the test pass. Look for the same fault elsewhere in the app. Update any
+   user guide page in `docs/wiki/` that the fix makes out of date.
+6. **Run all tests:** run every unit and Playwright test with
+   `scripts/run-tests.ps1` (or `npm test`), and confirm that they pass and
+   that the fix does what the issue asks.
+7. **Check the fix where the bug was reported:** repeat the steps in the issue
+   on the affected device and browser, including the installed app if the bug
+   was seen there. A test browser or a resized window does not replace a real
+   phone. If you do not have the device, ask the maintainer to check it. If
+   nobody can, say so in the Testing section.
+8. **Review the code:** review the fix as in step 6 of the Feature Workflow.
+   Present the findings to the maintainer and wait for their approval before
+   applying any. If an approved change affects the fix, repeat steps 6 and 7.
+
+After that, the rules in "Before You Commit or Push" apply, as for a feature.
+Once the pull request is open, set the Status of the Bug issue and any
+sub-issues to **In review**.
+
 ## Versions and Releases
 
 The app shows its version in the page footer as `VERSION.BUILD.ISSUE`, for

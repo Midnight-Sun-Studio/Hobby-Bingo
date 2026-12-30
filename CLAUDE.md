@@ -43,6 +43,10 @@ Follow all of these. Each line imports the file, so it is loaded with these inst
    set them to In progress, create and link the branch, make the changes
    with their wiki pages, run all tests, then review the code and wait for
    approval of the findings before applying them.
+7. **Follow the bug workflow** in `docs/standards/pull-requests.md` whenever
+   work starts on a Bug issue. It follows the feature workflow, and adds two
+   steps: reproduce the bug with a failing test before fixing it, and check
+   the fix on the affected device or browser.
 
 ## Privacy and data
 
