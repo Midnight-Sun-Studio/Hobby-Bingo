@@ -108,12 +108,15 @@ export const DOWNLOAD_ERRORS = Object.freeze({
 
 /**
  * The text shown while a card is downloaded as an image, and the title its blank version is named after.
- * @type {Readonly<{blankTitle: function(string): string, making: string, ready: function(string): string}>}
+ * @type {Readonly<{blankTitle: function(string): string, making: string, needsTap: function(string): string,
+ *     ready: function(string): string, sharing: string}>}
  */
 export const DOWNLOAD_TEXT = Object.freeze({
 	blankTitle: (title) => `${title} blank`,
 	making: 'Making your picture…',
+	needsTap: (fileName) => `Your picture is ready: ${fileName}. Tap Save picture, then choose Save Image to put it in Photos.`,
 	ready: (fileName) => `Your picture is ready: ${fileName}`,
+	sharing: 'Your picture is ready. To put it in Photos, choose Save Image.',
 });
 
 /**

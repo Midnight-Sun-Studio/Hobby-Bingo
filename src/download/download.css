@@ -15,3 +15,8 @@
 .download-status {
 	overflow-wrap: anywhere;
 }
+
+/* It keeps its own width, as the buttons above it do, instead of stretching across the section. */
+.download-save {
+	align-self: flex-start;
+}
