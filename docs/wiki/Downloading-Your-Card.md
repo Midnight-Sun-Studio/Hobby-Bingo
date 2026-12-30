@@ -11,12 +11,25 @@ The **Download your card** buttons are under your card. They show once you have 
 1. Tap or click one of the buttons:
    - **Download card** gives you the card as it is now, with your photos, crosses and dates. You can use it at any time, whether you have finished one square or all of them. The dates are written in the format you chose in [[Settings|Settings]].
    - **Download blank card** gives you the card with its goals and nothing marked, so none of your photos, crosses or dates. If it has a watermark now, that is in the picture too.
-2. Wait a moment while the picture is made. A message says "Your picture is ready" and gives the name of the file.
-3. Find the picture where your browser saves downloads. Your browser may ask you first whether to download it, or where to save it.
+2. Wait a moment while the picture is made. On an iPhone or iPad, carry on from [Save the picture to Photos on an iPhone or iPad](#save-the-picture-to-photos-on-an-iphone-or-ipad). On other devices, a message says "Your picture is ready" and gives the name of the file.
+3. Find the picture where your browser saves downloads. Your browser may ask you first whether to download it, or where to save it. On an Android phone or tablet, you can also find it in Google Photos: tap **Collections**, then **On this device**, then **Download**.
 
 The picture is named after your card, such as **My Models 2027.png**. The blank one has "blank" at the end of its name, such as **My Models 2027 blank.png**. Symbols that some devices do not allow in file names, such as / and ?, are left out.
 
 Downloading changes nothing on your card. Your progress stays as it is, even when you download the blank card.
+
+## Save the picture to Photos on an iPhone or iPad
+
+On an iPhone or iPad, the share sheet opens when your picture is ready. This works in Safari and in the app on your Home Screen.
+
+1. If the share sheet does not open by itself, tap **Save picture** under the download buttons. This can happen when a card has a lot of photos, because the picture takes longer to make, or when you do something else on the page while you wait.
+2. Choose **Save Image** in the share sheet. You may need to scroll down to see it. The picture goes into your Photos library.
+
+You can also use the share sheet to send the picture straight to someone, or choose **Save to Files** to keep it with your files. If you close the share sheet without choosing anything, the picture is not saved. Tap the download button again when you want it.
+
+If you change your card while its picture is being made, the picture shows the card as it was when you tapped the button. The same goes for opening another card: the message gives the name of the card in the picture.
+
+If the share sheet cannot open, your device downloads the picture instead. Tap the share icon on the page that opens to find **Save Image**.
 
 ## What is in the picture
 
@@ -33,4 +46,4 @@ The picture is 2,400 pixels wide, which prints sharply at up to about 8 inches (
 - The picture is made on your own device, so your photos are not sent to Midnight Sun Studio or anyone else. Once you share the picture, anyone who has it can see the photos in it.
 - A picture is not a backup. You cannot turn it back into a card in Hobby Bingo. To back up your card, see [[Backing Up and Sharing Your Card|Backing-Up-and-Sharing-Your-Card]].
 - If a message says the picture could not be made, your device has probably run short of memory. Close some other tabs or apps, then try again.
-- If a message says at least one of your photos, or your watermark, could not be opened, the picture is still saved, with those left out.
+- If a message says at least one of your photos, or your watermark, could not be opened, you still get the picture, with those left out.

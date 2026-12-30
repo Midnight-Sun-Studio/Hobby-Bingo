@@ -7,10 +7,7 @@
  * This file is part of Hobby Bingo.
  */
 
-// Every browser on an iPhone or iPod touch names it. Older iPads name themselves too.
-const APPLE_MOBILE = /\b(?:iPhone|iPod|iPad)\b/;
-// iPads ask for desktop sites by default, so they name a Mac. Macs have no touch screen, so touch tells them apart.
-const MAC = /\bMacintosh\b/;
+import { isAppleMobile } from '../shared/apple-mobile.js';
 
 /**
  * What the app knows about the browser it is running in.
@@ -33,5 +30,5 @@ export function shouldOfferHomeScreen({ isHidden, isStandalone, maxTouchPoints, 
 		return false;
 	}
 
-	return APPLE_MOBILE.test(userAgent) || (MAC.test(userAgent) && maxTouchPoints > 1);
+	return isAppleMobile({ maxTouchPoints, userAgent });
 }

@@ -17,7 +17,7 @@ import { fileOrderRule } from './scripts/eslint-rules/file-order.js';
 // BROWSER_NAMES, NODE_NAMES and PAGE_TEST_NAMES are the built-in names each kind of code uses. ESLint reports any other name as undefined, which catches typos.
 // Add a name when the code first needs it, once it is checked against the supported browsers.
 const BROWSER_NAMES = [
-	'atob', 'Blob', 'btoa', 'cancelAnimationFrame', 'clearTimeout', 'crypto', 'document', 'DOMException', 'getComputedStyle', 'Image',
+	'atob', 'Blob', 'btoa', 'cancelAnimationFrame', 'clearTimeout', 'crypto', 'document', 'DOMException', 'File', 'getComputedStyle', 'Image',
 	'matchMedia', 'Request', 'requestAnimationFrame', 'setTimeout', 'URL',
 ];
 
@@ -66,7 +66,7 @@ const MISTAKE_RULES = [
 	'use-isnan', 'valid-typeof',
 ];
 
-const NODE_NAMES = ['Blob', 'Buffer', 'console', 'DOMException', 'process', 'setTimeout', 'structuredClone', 'URL'];
+const NODE_NAMES = ['Blob', 'Buffer', 'console', 'DOMException', 'File', 'process', 'setTimeout', 'structuredClone', 'URL'];
 // Playwright tests hold functions that run in the page, so they use both kinds of name.
 const PAGE_TEST_NAMES = [
 	...BROWSER_NAMES, ...NODE_NAMES, 'caches', 'Event', 'HTMLCanvasElement', 'IDBFactory', 'IDBObjectStore', 'indexedDB',

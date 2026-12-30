@@ -15,6 +15,7 @@ import {
 	applyWatermark, choosePhoto, crossOff, makeFirstCard, makerField, openSection, openSquare, pressMakeCard, pressOnSlider, usePhoto,
 } from './card-actions.js';
 import { cardSquares } from './card-squares.js';
+import { BLANK_BUTTON, CARD_BUTTON, downloadButton, downloads, holdImages, releaseImages } from './download-actions.js';
 import { downloadName } from './download-name.js';
 import { stripedImage } from './image-files.js';
 import { press } from './press.js';
@@ -22,8 +23,6 @@ import { watchRequests } from './watch-requests.js';
 
 // BANNER_EDGE, MIDDLE, ON_CROSS and TOP_EDGE are places in a square, as shares of its width and height.
 const BANNER_EDGE = { x: 0.03, y: 0.95 };
-const BLANK_BUTTON = 'Download blank card';
-const CARD_BUTTON = 'Download card';
 // Where the grid is in the image, in pixels: the space round it, a square's width, and the distance between two squares.
 const GRID = { margin: 60, square: 440, step: 460, width: 2280 };
 const MIDDLE = { x: 0.5, y: 0.5 };
@@ -480,51 +479,6 @@ async function download(page, buttonName) {
 	expect(buffer.subarray(1, 4).toString('latin1')).toBe('PNG');
 
 	return { buffer, height: buffer.readUInt32BE(20), name: downloadName(file), width: buffer.readUInt32BE(16) };
-}
-
-/**
- * Finds one of the download buttons.
- * @param {import('@playwright/test').Page} page - The app page.
- * @param {string} name - BLANK_BUTTON or CARD_BUTTON.
- * @returns {import('@playwright/test').Locator} The button.
- */
-function downloadButton(page, name) {
-	return page.getByRole('button', { name });
-}
-
-/**
- * Finds the section that holds the download buttons and their messages.
- * @param {import('@playwright/test').Page} page - The app page.
- * @returns {import('@playwright/test').Locator} The section.
- */
-function downloads(page) {
-	return page.getByRole('region', { name: 'Download your card' });
-}
-
-/**
- * Makes every image wait until releaseImages is called, as a full card can on a slow phone.
- * @param {import('@playwright/test').Page} page - The app page.
- */
-async function holdImages(page) {
-	await page.evaluate(() => {
-		const { toBlob } = HTMLCanvasElement.prototype;
-		const released = new Promise((resolve) => {
-			document.addEventListener('release-images', resolve, { once: true });
-		});
-
-		HTMLCanvasElement.prototype.toBlob = async function toBlobHeld(...options) {
-			await released;
-			toBlob.apply(this, options);
-		};
-	});
-}
-
-/**
- * Lets the images held by holdImages be made.
- * @param {import('@playwright/test').Page} page - The app page.
- */
-async function releaseImages(page) {
-	await page.evaluate(() => document.dispatchEvent(new Event('release-images')));
 }
 
 /**
